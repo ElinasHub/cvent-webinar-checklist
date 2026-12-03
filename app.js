@@ -25,6 +25,8 @@
   let confirmResolver = null;
   let returnFocus = null;
   let muteForm = false;
+  let muteBriefing = false;
+  let holdRoute = false;
 
   function newId() {
     if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
@@ -41,6 +43,7 @@
       fields: {
         name: "",
         eventDate: "",
+        timeEt: "",
         cventEvent: "",
         marketingOwner: "",
         eventCode: "",
@@ -49,6 +52,9 @@
       checks: {},
       notes: {},
       decisions: {},
+      scheduleOverrides: null,
+      briefing: null,
+      importSummary: null,
     };
   }
 
@@ -86,6 +92,7 @@
       fields: {
         name: stringField(fields.name),
         eventDate: stringField(fields.eventDate),
+        timeEt: stringField(fields.timeEt),
         cventEvent: stringField(fields.cventEvent),
         marketingOwner: stringField(fields.marketingOwner),
         eventCode: stringField(fields.eventCode),
@@ -94,6 +101,9 @@
       checks: boolMap(raw.checks),
       notes: stringMap(raw.notes),
       decisions: stringMap(raw.decisions),
+      scheduleOverrides: raw.scheduleOverrides && typeof raw.scheduleOverrides === "object" ? raw.scheduleOverrides : null,
+      briefing: raw.briefing && typeof raw.briefing === "object" ? raw.briefing : null,
+      importSummary: raw.importSummary && typeof raw.importSummary === "object" ? raw.importSummary : null,
     };
   }
 
@@ -261,9 +271,28 @@
     fill.style.width = pct + "%";
   }
 
+  function sectionTargetDate(section, webinar) {
+    const override = webinar.scheduleOverrides && webinar.scheduleOverrides[section.id];
+    const parsed = override ? schedule.parseISODate(override) : null;
+    if (parsed) return parsed;
+    return schedule.targetDate(section.schedule, webinar.fields.eventDate);
+  }
+
+  function sectionIsOverdue(section, webinar, complete) {
+    if (complete) return false;
+    const date = sectionTargetDate(section, webinar);
+    if (!date) return false;
+    return date.getTime() < schedule.today().getTime();
+  }
+
+  function sectionTargetLabel(section, webinar) {
+    if (webinar.scheduleOverrides && webinar.scheduleOverrides[section.id]) return "Dry run from the briefing";
+    return section.schedule.label;
+  }
+
   function targetParts(section, webinar, complete) {
-    const date = schedule.targetDate(section.schedule, webinar.fields.eventDate);
-    const label = section.schedule.label;
+    const date = sectionTargetDate(section, webinar);
+    const label = sectionTargetLabel(section, webinar);
     if (!date) {
       return { overdue: false, nodes: ["Add an event date · " + label] };
     }
@@ -293,7 +322,7 @@
         const stats = sectionStats(section, webinar);
         return {
           section: section,
-          date: schedule.targetDate(section.schedule, webinar.fields.eventDate),
+          date: sectionTargetDate(section, webinar),
           complete: stats.done === stats.total,
         };
       })
@@ -305,7 +334,7 @@
       });
     if (!open.length) return "Every section is complete.";
     const overdue = open.filter(function (row) {
-      return schedule.isOverdue(row.section.schedule, webinar.fields.eventDate, false);
+      return sectionIsOverdue(row.section, webinar, false);
     });
     const pick = (overdue.length ? overdue : open)[0];
     const prefix = overdue.length ? "Overdue" : "Next target";
@@ -342,6 +371,7 @@
       "</div>" +
       '<label class="toggle" for="hide-completed"><input id="hide-completed" type="checkbox"> Hide completed</label>' +
       '<div class="toolbar-actions">' +
+      '<button type="button" id="briefing-btn" class="btn btn-primary">New from briefing</button>' +
       '<button type="button" id="export-btn" class="btn">Export</button>' +
       '<button type="button" id="import-btn" class="btn">Import</button>' +
       '<button type="button" id="print-btn" class="btn">Print</button>' +
@@ -358,9 +388,11 @@
       '<button type="button" id="delete-btn" class="btn danger">Delete</button>' +
       "</div></div>" +
       '<p id="archive-banner" class="banner" hidden></p>' +
+      '<div id="import-summary" class="summary" hidden></div>' +
       '<div class="fields">' +
       '<div class="field field-wide"><label for="webinar-name">Webinar</label><input id="webinar-name" type="text" autocomplete="off" placeholder="Name of this webinar"></div>' +
-      '<div class="field"><label for="event-date">Event date</label><input id="event-date" type="date"></div>' +
+      '<div class="field"><label for="event-date">Event date</label><input id="event-date" type="date"><p id="date-warning" class="field-hint" hidden></p></div>' +
+      '<div class="field"><label for="time-et">Time (ET) <span class="optional">(optional)</span></label><input id="time-et" type="text" autocomplete="off"></div>' +
       '<div class="field"><label for="cvent-event">Cvent event/template</label><input id="cvent-event" type="text" autocomplete="off"></div>' +
       '<div class="field"><label for="marketing-owner">Marketing owner</label><input id="marketing-owner" type="text" autocomplete="off"></div>' +
       '<div class="field"><label for="event-code">Cvent event code <span class="optional">(optional)</span></label><input id="event-code" type="text" autocomplete="off"></div>' +
@@ -369,7 +401,13 @@
       '<a id="landing-open" class="btn" target="_blank" rel="noopener noreferrer" hidden>Open</a></div>' +
       '<p id="landing-hint" class="field-hint" hidden>Use an http or https link.</p></div>' +
       "</div>" +
+      '<div class="link-row">' +
+      '<button type="button" id="copy-webinar-link" class="btn">Copy link</button>' +
+      '<button type="button" id="copy-share-link" class="btn">Copy share link</button>' +
+      '<p class="fine">The share link contains this webinar\'s details, including names, emails, and campaign fields.</p>' +
+      '</div>' +
       '<p id="next-target" class="next-target"></p>' +
+      '<details id="briefing-panel"><summary>Briefing details</summary><div id="briefing-body"></div></details>' +
       '<details id="schedule-help"><summary>How target dates are calculated</summary><ol id="schedule-list"></ol>' +
       '<p class="fine">A section is overdue when it still has open items after its target day. Business-day targets skip weekends. Holidays are not skipped.</p></details>' +
       "</form>" +
@@ -379,6 +417,7 @@
       "</main>" +
       '<footer class="site-footer"><p>Solventum HIS Marketing Ops. Checklist progress is saved in this browser only. Export a JSON file before switching computers or clearing site data.</p></footer>' +
       '<input id="import-file" class="visually-hidden" type="file" accept="application/json,.json" tabindex="-1" aria-hidden="true">' +
+      '<input id="briefing-file" class="visually-hidden" type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" tabindex="-1" aria-hidden="true">' +
       '<dialog id="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-body">' +
       '<h2 id="confirm-title"></h2><p id="confirm-body"></p>' +
       '<div class="dialog-actions"><button type="button" id="confirm-cancel" class="btn">Cancel</button>' +
@@ -391,10 +430,14 @@
     });
 
     bind();
-    renderAll();
-    save();
+    if (location.hash.indexOf("#/s/") === 0 || location.hash.indexOf("#/w/") === 0) applyRoute();
+    else {
+      renderAll();
+      save();
+    }
     syncHeaderOffset();
     window.addEventListener("resize", syncHeaderOffset);
+    window.addEventListener("hashchange", applyRoute);
   }
 
   function syncHeaderOffset() {
@@ -411,6 +454,7 @@
     const fields = [
       ["webinar-name", "name"],
       ["event-date", "eventDate"],
+      ["time-et", "timeEt"],
       ["cvent-event", "cventEvent"],
       ["marketing-owner", "marketingOwner"],
       ["event-code", "eventCode"],
@@ -423,10 +467,17 @@
         touch();
         save();
         if (pair[1] === "name") {
+          setBriefingValue(current(), "descriptions", "title", event.target.value);
           renderSwitcher();
           document.title = displayName(current()) + " · Cvent Webinar Checklist";
         }
-        if (pair[1] === "eventDate") renderChecklist();
+        if (pair[1] === "timeEt") setBriefingValue(current(), "dates", "time", event.target.value);
+        if (pair[1] === "eventDate") {
+          setBriefingValue(current(), "dates", "date", event.target.value);
+          if (current().briefing) current().briefing.dateWarning = "";
+          renderChecklist();
+          renderDateWarning(current());
+        }
         if (pair[1] === "landingPage") syncLanding();
       });
     });
@@ -476,6 +527,30 @@
       event.target.value = "";
       if (file) importJson(file);
     });
+    document.getElementById("briefing-btn").addEventListener("click", function () {
+      document.getElementById("briefing-file").click();
+    });
+    document.getElementById("briefing-file").addEventListener("change", function (event) {
+      const file = event.target.files && event.target.files[0];
+      event.target.value = "";
+      if (file) importBriefing(file);
+    });
+    document.getElementById("copy-webinar-link").addEventListener("click", copyWebinarLink);
+    document.getElementById("copy-share-link").addEventListener("click", copyShareLink);
+    document.getElementById("import-summary").addEventListener("click", function (event) {
+      if (event.target.id !== "dismiss-summary") return;
+      if (current().importSummary) current().importSummary.dismissed = true;
+      save();
+      renderSummary(current());
+    });
+    document.getElementById("briefing-panel").addEventListener("toggle", function () {
+      if (muteBriefing) return;
+      const webinar = current();
+      if (!webinar.briefing) return;
+      webinar.briefing.expanded = document.getElementById("briefing-panel").open;
+      save();
+    });
+    document.getElementById("briefing-body").addEventListener("input", onBriefingEdit);
     document.getElementById("print-btn").addEventListener("click", printChecklist);
     document.getElementById("copy-btn").addEventListener("click", copyChecklist);
 
@@ -631,10 +706,381 @@
     }
   }
 
+  function noteField(id, labelText, webinar) {
+    const noteId = "note-" + id;
+    const area = h("textarea", { id: noteId, rows: "2", placeholder: "Add a note", "data-note": id, spellcheck: "true" });
+    area.value = (webinar.notes && webinar.notes[id]) || "";
+    return h("div", { class: "note" },
+      h("label", { htmlFor: noteId }, "Note", h("span", { class: "visually-hidden", text: " for " + labelText })),
+      area
+    );
+  }
+
+  function briefingField(sections, sectionId, key) {
+    const section = (sections || []).filter(function (item) { return item.id === sectionId; })[0];
+    if (!section || !section.fields) return null;
+    return section.fields.filter(function (item) { return item.key === key; })[0] || null;
+  }
+
+  function setBriefingValue(webinar, sectionId, key, value) {
+    if (!webinar.briefing) return;
+    const item = briefingField(webinar.briefing.sections, sectionId, key);
+    if (item) item.value = value;
+    const selector = '[data-briefing-section="' + sectionId + '"][data-briefing-key="' + key + '"]';
+    const input = document.querySelector(selector);
+    if (input && document.activeElement !== input) input.value = value;
+  }
+
+  function syncLinkedFields(webinar) {
+    if (!webinar.briefing) return;
+    const sections = webinar.briefing.sections;
+    const title = window.Briefing.valueOf(sections, "descriptions", "title");
+    const time = window.Briefing.valueOf(sections, "dates", "time");
+    const dateText = window.Briefing.valueOf(sections, "dates", "date");
+    const dryText = window.Briefing.valueOf(sections, "dates", "dryRun");
+    webinar.fields.name = title;
+    webinar.fields.timeEt = time;
+    const parsed = window.Briefing.parseEventDate(dateText);
+    if (dateText && !parsed) {
+      webinar.fields.eventDate = "";
+      webinar.briefing.dateWarning = 'Could not read the event date from "' + dateText + '". It was left blank.';
+    } else {
+      webinar.fields.eventDate = parsed;
+      webinar.briefing.dateWarning = "";
+    }
+    const dry = window.Briefing.parseEventDate(dryText);
+    if (dry) {
+      webinar.scheduleOverrides = Object.assign({}, webinar.scheduleOverrides, { s9: dry });
+    } else if (webinar.scheduleOverrides) {
+      delete webinar.scheduleOverrides.s9;
+      if (!Object.keys(webinar.scheduleOverrides).length) webinar.scheduleOverrides = null;
+    }
+  }
+
+  function refreshCounts(webinar) {
+    if (!webinar.briefing) return;
+    ["long", "short"].forEach(function (key) {
+      const node = document.querySelector('[data-count-for="' + key + '"]');
+      const item = briefingField(webinar.briefing.sections, "descriptions", key);
+      if (!node || !item) return;
+      const count = window.Briefing.cventLength(item.value);
+      const over = key === "short" && item.value && count > 550;
+      node.className = "char-count" + (over ? " is-over" : "");
+      node.textContent = over
+        ? count + " characters. Over the 550-character calendar limit."
+        : count + (key === "short" ? " characters of 550 for the calendar invite." : " characters.");
+    });
+  }
+
+  function renderDateWarning(webinar) {
+    const node = document.getElementById("date-warning");
+    const warning = webinar.briefing && webinar.briefing.dateWarning;
+    node.hidden = !warning;
+    node.textContent = warning || "";
+  }
+
+  function renderSummary(webinar) {
+    const node = document.getElementById("import-summary");
+    const summary = webinar.importSummary;
+    if (!summary || summary.dismissed) {
+      node.hidden = true;
+      node.replaceChildren();
+      return;
+    }
+    node.hidden = false;
+    const kids = [h("h3", { text: "From the briefing" })];
+    if (summary.filled && summary.filled.length) {
+      kids.push(h("p", {}, h("strong", { text: "Filled: " }), summary.filled.join(", ") + "."));
+    }
+    if (summary.missing && summary.missing.length) {
+      kids.push(h("p", {}, h("strong", { text: "Missing required: " }), summary.missing.join(", ") + "."));
+    } else {
+      kids.push(h("p", {}, h("strong", { text: "Missing required: " }), "none."));
+    }
+    (summary.warnings || []).forEach(function (warning) {
+      kids.push(h("p", { class: "summary-warn", text: warning }));
+    });
+    kids.push(h("button", { type: "button", id: "dismiss-summary", class: "btn" }, "Dismiss"));
+    node.replaceChildren.apply(node, kids);
+  }
+
+  function briefingControl(sectionId, item, speakerIndex) {
+    const multiline = item.multiline || (item.value && item.value.length > 80);
+    const slug = String(item.label || item.key || "field").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 48) || "field";
+    const controlId = "bf-" + sectionId + "-" + (speakerIndex != null ? speakerIndex + "-" : "") + slug;
+    const attrs = {
+      id: controlId,
+      "data-briefing-section": sectionId,
+      "data-briefing-key": item.key,
+      spellcheck: "true",
+    };
+    if (speakerIndex != null) attrs["data-speaker-index"] = String(speakerIndex);
+    const control = multiline
+      ? h("textarea", Object.assign({ rows: "4" }, attrs))
+      : h("input", Object.assign({ type: "text", autocomplete: "off" }, attrs));
+    control.value = item.value || "";
+    const count = sectionId === "descriptions" && (item.key === "long" || item.key === "short")
+      ? (function () {
+        const n = window.Briefing.cventLength(item.value || "");
+        const over = item.key === "short" && item.value && n > 550;
+        return h("p", {
+          class: "char-count" + (over ? " is-over" : ""),
+          "data-count-for": item.key,
+          text: over
+            ? n + " characters. Over the 550-character calendar limit."
+            : n + (item.key === "short" ? " characters of 550 for the calendar invite." : " characters."),
+        });
+      })()
+      : null;
+    return h("div", { class: "field" },
+      h("label", { htmlFor: controlId, text: item.label || item.key }),
+      control,
+      count
+    );
+  }
+
+  function renderBriefing(webinar) {
+    const details = document.getElementById("briefing-panel");
+    const body = document.getElementById("briefing-body");
+    muteBriefing = true;
+    if (!webinar.briefing) {
+      details.hidden = true;
+      details.open = false;
+      body.replaceChildren();
+      muteBriefing = false;
+      return;
+    }
+    details.hidden = false;
+    const root = h("div", { class: "briefing-sections" });
+    (webinar.briefing.sections || []).forEach(function (section) {
+      const block = h("section", { class: "briefing-section" }, h("h3", { text: section.title }));
+      if (section.speakers) {
+        if (!section.speakers.length) block.append(h("p", { class: "fine", text: "No speakers in the briefing." }));
+        section.speakers.forEach(function (speaker, index) {
+          const group = h("fieldset", { class: "speaker-fields" }, h("legend", { text: "Speaker " + (index + 1) }));
+          speaker.fields.forEach(function (item) { group.append(briefingControl(section.id, item, index)); });
+          block.append(group);
+        });
+      }
+      (section.fields || []).forEach(function (item) { block.append(briefingControl(section.id, item, null)); });
+      if (section.columns && section.columns.length) {
+        const table = h("table", { class: "briefing-grid" });
+        table.append(h("thead", {}, h("tr", {}, section.columns.map(function (column) {
+          return h("th", { scope: "col", text: column });
+        }))));
+        const tbody = h("tbody");
+        (section.rows || []).forEach(function (row, rowIndex) {
+          tbody.append(h("tr", {}, row.map(function (value, colIndex) {
+            const controlId = "bf-" + section.id + "-" + rowIndex + "-" + colIndex;
+            const input = h("input", {
+              type: "text",
+              id: controlId,
+              autocomplete: "off",
+              "aria-label": section.columns[colIndex] + ", row " + (rowIndex + 1),
+              "data-briefing-section": section.id,
+              "data-briefing-row": String(rowIndex),
+              "data-briefing-col": String(colIndex),
+            });
+            input.value = value || "";
+            return h("td", {}, input);
+          })));
+        });
+        table.append(tbody);
+        block.append(table);
+      }
+      root.append(block);
+    });
+    body.replaceChildren(root);
+    details.open = webinar.briefing.expanded !== false;
+    muteBriefing = false;
+  }
+
+  function onBriefingEdit(event) {
+    const input = event.target;
+    if (!input.dataset || !input.dataset.briefingSection) return;
+    const webinar = current();
+    if (!webinar.briefing) return;
+    const section = webinar.briefing.sections.filter(function (item) { return item.id === input.dataset.briefingSection; })[0];
+    if (!section) return;
+    if (input.dataset.briefingKey) {
+      const list = input.dataset.speakerIndex != null
+        ? section.speakers[Number(input.dataset.speakerIndex)].fields
+        : section.fields;
+      const item = list.filter(function (entry) { return entry.key === input.dataset.briefingKey; })[0];
+      if (item) item.value = input.value;
+    } else if (input.dataset.briefingCol != null) {
+      section.rows[Number(input.dataset.briefingRow)][Number(input.dataset.briefingCol)] = input.value;
+    }
+    syncLinkedFields(webinar);
+    refreshCounts(webinar);
+    touch(webinar);
+    save();
+    muteForm = true;
+    setIfIdle("webinar-name", webinar.fields.name);
+    setIfIdle("event-date", webinar.fields.eventDate);
+    setIfIdle("time-et", webinar.fields.timeEt);
+    muteForm = false;
+    renderDateWarning(webinar);
+    if (input.dataset.briefingKey === "date" || input.dataset.briefingKey === "dryRun" || input.dataset.briefingKey === "title" || input.dataset.briefingKey === "time") {
+      renderSwitcher();
+      document.title = displayName(webinar) + " · Cvent Webinar Checklist";
+      renderChecklist();
+    }
+  }
+
+  function setIfIdle(id, value) {
+    const node = document.getElementById(id);
+    if (node && document.activeElement !== node) node.value = value || "";
+  }
+
+  function pageLink(hash) {
+    return location.origin + location.pathname + location.search + hash;
+  }
+
+  function syncRoute() {
+    if (holdRoute) return;
+    const next = "#/w/" + current().id;
+    if (location.hash !== next) history.replaceState(null, "", next);
+  }
+
+  async function applyRoute() {
+    const hash = location.hash || "";
+    if (hash.indexOf("#/s/") === 0) {
+      const payload = hash.slice(4);
+      holdRoute = true;
+      renderAll();
+      save();
+      holdRoute = false;
+      await offerShare(decodeURIComponent(payload));
+      return;
+    }
+    if (hash.indexOf("#/w/") === 0) {
+      const id = decodeURIComponent(hash.slice(4));
+      if (state.webinars.some(function (webinar) { return webinar.id === id; })) state.activeId = id;
+      else setStatus("That checklist link isn't in this browser. Use a share link to import it here.");
+    }
+    renderAll();
+    save();
+  }
+
+  async function offerShare(payload) {
+    let data;
+    try {
+      data = await window.Briefing.decodeShare(payload);
+    } catch (error) {
+      setStatus("That share link could not be read.");
+      syncRoute();
+      return;
+    }
+    const imported = normalizeWebinar(data);
+    if (!imported) {
+      setStatus("That share link did not contain a checklist.");
+      syncRoute();
+      return;
+    }
+    const name = imported.fields.name.trim() || "Untitled webinar";
+    const ok = await askConfirm({
+      title: "Import this shared checklist?",
+      body: 'Import "' + name + '" as a new checklist in this browser? This share link contains the webinar\'s details.',
+      confirmLabel: "Import checklist",
+      danger: false,
+    });
+    if (!ok) {
+      syncRoute();
+      return;
+    }
+    dropUntouchedWebinar();
+    imported.id = newId();
+    imported.archived = false;
+    imported.createdAt = new Date().toISOString();
+    imported.updatedAt = imported.createdAt;
+    state.webinars.push(imported);
+    state.activeId = imported.id;
+    save();
+    renderAll();
+    setStatus("Imported the shared checklist into this browser.");
+  }
+
+  async function copyWebinarLink() {
+    const link = pageLink("#/w/" + current().id);
+    await copyText(link);
+    setStatus("Copied the link to this checklist.");
+  }
+
+  async function copyShareLink() {
+    try {
+      const payload = await window.Briefing.encodeShare(current());
+      const link = pageLink("#/s/" + payload);
+      await copyText(link);
+      setStatus("Copied a share link. It contains this webinar's details.");
+    } catch (error) {
+      setStatus("Could not build a share link in this browser.");
+    }
+  }
+
+  async function copyText(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return;
+    } catch (error) {
+      const area = h("textarea", { readonly: "true" });
+      area.value = text;
+      document.body.append(area);
+      area.select();
+      document.execCommand("copy");
+      area.remove();
+    }
+  }
+
+  function dropUntouchedWebinar() {
+    if (state.webinars.length !== 1) return;
+    const only = state.webinars[0];
+    const empty = !only.fields.name && !only.fields.eventDate && !only.fields.timeEt && !only.briefing && !only.importSummary;
+    const noWork = !Object.keys(only.notes).length && !Object.keys(only.checks).length && !Object.keys(only.decisions).length;
+    if (empty && noWork) state.webinars = [];
+  }
+
+  async function importBriefing(file) {
+    if (!window.DocxRead || !window.Briefing) {
+      setStatus("The briefing reader did not load.");
+      return;
+    }
+    let built;
+    try {
+      const blocks = await window.DocxRead.readDocx(await file.arrayBuffer());
+      built = window.Briefing.interpretBlocks(blocks);
+    } catch (error) {
+      setStatus(error && error.message ? error.message : "Could not read that Word file.");
+      return;
+    }
+    if (!built.summary.filled.length && !built.summary.missing.length) {
+      setStatus("That Word file does not look like a Cvent webinar briefing.");
+      return;
+    }
+    dropUntouchedWebinar();
+    const webinar = blankWebinar();
+    webinar.fields.name = built.fields.name;
+    webinar.fields.eventDate = built.fields.eventDate;
+    webinar.fields.timeEt = built.fields.timeEt;
+    webinar.notes = built.notes;
+    webinar.scheduleOverrides = built.scheduleOverrides;
+    webinar.briefing = built.briefing;
+    webinar.importSummary = built.summary;
+    state.webinars.push(webinar);
+    state.activeId = webinar.id;
+    touch(webinar);
+    save();
+    renderAll();
+    const summary = document.getElementById("import-summary");
+    if (summary) summary.scrollIntoView({ block: "nearest" });
+    setStatus("Created a checklist from the briefing. No boxes were checked.");
+  }
+
   function fillForm(webinar) {
     muteForm = true;
     document.getElementById("webinar-name").value = webinar.fields.name;
     document.getElementById("event-date").value = webinar.fields.eventDate;
+    document.getElementById("time-et").value = webinar.fields.timeEt || "";
     document.getElementById("cvent-event").value = webinar.fields.cventEvent;
     document.getElementById("marketing-owner").value = webinar.fields.marketingOwner;
     document.getElementById("event-code").value = webinar.fields.eventCode;
@@ -740,15 +1186,13 @@
         if (prefs.hideCompleted && webinar.checks[sub.id]) return;
         const subBox = h("input", { type: "checkbox", id: "check-" + sub.id, "data-id": sub.id });
         subBox.checked = webinar.checks[sub.id] === true;
-        subList.append(h("li", {}, h("label", { class: "check" }, subBox, h("span", { class: "item-text", text: sub.text }))));
+        const subChildren = [h("label", { class: "check" }, subBox, h("span", { class: "item-text", text: sub.text }))];
+        if (webinar.notes[sub.id]) subChildren.push(noteField(sub.id, sub.text, webinar));
+        subList.append(h("li", {}, subChildren));
       });
     }
 
-    const noteId = "note-" + item.id;
-    const note = h("div", { class: "note" },
-      h("label", { htmlFor: noteId }, "Note", h("span", { class: "visually-hidden", text: " for " + itemPlain(item) })),
-      Object.assign(h("textarea", { id: noteId, rows: "2", placeholder: "Add a note", "data-note": item.id, spellcheck: "true" }), { value: webinar.notes[item.id] || "" })
-    );
+    const note = noteField(item.id, itemPlain(item), webinar);
 
     return h("li", { class: "item", "data-item": item.id }, line, subList, note);
   }
@@ -871,8 +1315,12 @@
     const webinar = current();
     document.title = displayName(webinar) + " · Cvent Webinar Checklist";
     fillForm(webinar);
+    renderDateWarning(webinar);
+    renderSummary(webinar);
+    renderBriefing(webinar);
     renderChecklist();
     renderDecisions(webinar);
+    syncRoute();
   }
 
   function checkboxIds() {
@@ -1013,6 +1461,7 @@
       "",
       "Webinar: " + fields.name,
       "Event date: " + fields.eventDate,
+      "Time (ET): " + (fields.timeEt || ""),
       "Cvent event/template: " + fields.cventEvent,
       "Marketing owner: " + fields.marketingOwner,
       "Cvent event code: " + fields.eventCode,
@@ -1023,12 +1472,12 @@
     checklist.sections.forEach(function (section) {
       const count = sectionStats(section, webinar);
       const complete = count.done === count.total;
-      const date = schedule.targetDate(section.schedule, fields.eventDate);
+      const date = sectionTargetDate(section, webinar);
       lines.push("");
       lines.push(section.number + ". " + section.title);
       if (date) {
-        let extra = section.schedule.label;
-        if (schedule.isOverdue(section.schedule, fields.eventDate, complete)) extra += ", overdue";
+        let extra = sectionTargetLabel(section, webinar);
+        if (sectionIsOverdue(section, webinar, complete)) extra += ", overdue";
         else if (complete) extra += ", complete";
         lines.push("Target: " + schedule.formatLong(date) + " (" + extra + ")");
       } else {

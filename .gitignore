@@ -3,3 +3,5 @@ _site/
 .DS_Store
 test-results/
 playwright-report/
+*.docx
+!fixtures/sample-briefing.docx
