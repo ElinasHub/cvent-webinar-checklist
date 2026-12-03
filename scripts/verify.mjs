@@ -15,7 +15,7 @@ function assert(condition, message) {
 }
 
 assert(checklist.sections.length === 11, "expected 11 sections");
-assert(checklist.decisions.length === 7, "expected 7 decisions");
+assert(checklist.decisions.length === 6, "expected 6 decisions");
 
 const ids = new Set();
 let leaves = 0;
@@ -40,7 +40,7 @@ checklist.sections.forEach(function (section) {
       }
       links += item.sources.length;
       item.sources.forEach(function (source) {
-        assert(source.url.startsWith("https://teams.microsoft.com/"), source.url);
+        assert(/^https:\/\/(teams\.microsoft\.com|web\.cvent\.com|events\.app\.cvent\.com)\//.test(source.url), source.url);
       });
     });
   });
@@ -54,19 +54,21 @@ checklist.sections.forEach(function (section) {
   }
 });
 
-assert(leaves === 154, "expected 154 checkboxes, got " + leaves);
-assert(links === 14, "expected 14 source links, got " + links);
-assert(checklist.sections[0].groups.map(function (group) { return group.owner; }).join(",") === "Elina,Lisa", "section 1 owners");
-assert(checklist.sections[1].groups.map(function (group) { return group.owner; }).join(",") === "Lisa,Elina", "section 2 owners");
-assert(checklist.sections[6].groups[0].owner === "Elina and Lisa", "section 7 owner");
-assert(checklist.sections[5].notes.length === 1, "survey note");
+assert(leaves === 64, "expected 64 checkboxes, got " + leaves);
+assert(links === 18, "expected 18 source links, got " + links);
+assert(checklist.sections[0].groups[0].owner === "Elina", "section 1 owner");
+assert(checklist.sections[2].groups.map(function (group) { return group.owner; }).join(",") === "Lisa,Elina", "section 3 owners");
+assert(checklist.sections[7].groups[0].owner === "Lisa", "final QA is Lisa");
+assert(checklist.sections[8].groups[0].owner === "Lisa", "rehearsal is Lisa");
+assert(checklist.sections[6].notes.length >= 1, "survey note");
 assert(checklist.sections[9].troubleshooting.lines.length === 7, "troubleshooting lines");
+assert(!checklist.decisions.some(function (item) { return item.text.indexOf("certificates always") !== -1; }), "certificate decision removed");
 
 function iso(event, index) {
   return schedule.formatISODate(schedule.targetDate(checklist.sections[index].schedule, event));
 }
 
-assert(iso("2026-06-03", 0) === "2026-04-22", "six weeks");
+assert(iso("2026-06-03", 1) === "2026-04-22", "six weeks");
 assert(iso("2026-06-03", 7) === "2026-06-02", "final QA Wednesday event");
 assert(iso("2026-06-03", 8) === "2026-05-29", "rehearsal before QA");
 assert(iso("2026-06-03", 9) === "2026-06-03", "webinar day");
@@ -87,11 +89,11 @@ assert(iso("2026-06-08", 10) === "2026-06-09", "post Monday");
   }
 });
 
-const overdue = schedule.isOverdue(checklist.sections[0].schedule, "2026-06-03", false, new Date(2026, 4, 1));
+const overdue = schedule.isOverdue(checklist.sections[1].schedule, "2026-06-03", false, new Date(2026, 4, 1));
 assert(overdue === true, "past target is overdue");
-const notYet = schedule.isOverdue(checklist.sections[0].schedule, "2026-06-03", false, new Date(2026, 3, 22));
+const notYet = schedule.isOverdue(checklist.sections[1].schedule, "2026-06-03", false, new Date(2026, 3, 22));
 assert(notYet === false, "due today is not overdue");
-const done = schedule.isOverdue(checklist.sections[0].schedule, "2026-06-03", true, new Date(2026, 4, 1));
+const done = schedule.isOverdue(checklist.sections[1].schedule, "2026-06-03", true, new Date(2026, 4, 1));
 assert(done === false, "complete work is not overdue");
 
 console.log("verify ok");

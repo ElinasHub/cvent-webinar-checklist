@@ -47,19 +47,19 @@ Counted back from the event date:
 
 | Section | Target |
 | --- | --- |
-| 1. Initial setup | 6 weeks before (stated) |
-| 2. Webinar description and content | 5 weeks before |
-| 3. Registration page and speakers | 4 weeks before |
-| 4. Cvent emails | 3 weeks before |
-| 5. Calendar invitation check | 2 weeks before |
-| 6. Survey setup | 10 days before |
-| 7. Attendee Hub and webinar-room testing | 1 week before |
+| 1. Submit the meeting request | 7 weeks before |
+| 2. Create the event | 6 weeks before |
+| 3. Webinar description and content | 5 weeks before |
+| 4. Registration, website, speakers, and session | 4 weeks before |
+| 5. Cvent emails | 3 weeks before |
+| 6. Calendar invitation | 2 weeks before |
+| 7. Survey setup | 10 days before |
 | 9. Rehearsal | 3 business days before, ahead of final QA |
-| 8. Final quality check | 1 to 2 business days before; due the last business day before the event |
+| 8. Final quality check | 1 to 2 business days before |
 | 10. Webinar day | The event date |
 | 11. Post-webinar | The next business day |
 
-Sections 2 through 7 are inferred from the checklist order. Rehearsal is scheduled before the final quality check, then webinar day, then post-webinar. Business-day targets skip weekends and do not skip holidays. A section is overdue only when it still has open items after its target day.
+Rehearsal is scheduled before the final quality check. Business-day targets skip weekends and do not skip holidays. Items hidden because certificates or polls are set to No are not counted.
 
 ## Checklist wording
 

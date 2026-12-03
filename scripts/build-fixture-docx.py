@@ -60,6 +60,14 @@ def pair(label, value):
     return row([cell(label), cell(value)])
 
 
+def highlighted_cell(parts):
+    runs = []
+    for text, highlighted in parts:
+        props = "<w:rPr><w:highlight w:val=\"yellow\"/></w:rPr>" if highlighted else ""
+        runs.append("<w:r>" + props + "<w:t xml:space=\"preserve\">" + escape(text) + "</w:t></w:r>")
+    return cell_xml("<w:p>" + "".join(runs) + "</w:p>")
+
+
 def stacked(label, value):
     return row([cell(label, 2)]) + row([cell(value, 2)])
 
@@ -183,8 +191,17 @@ parts.append(
     table(
         [
             pair("SFDC campaign name", "SAMPLE-Quality-Webinar"),
-            pair("SFDC campaign ID", "SAMPLE-0001"),
-            pair("Eloqua campaign name", "SAMPLE-202703-webinar"),
+            pair("SFDC campaign ID", "701Jw00001KsHW8IAN"),
+            row([
+                cell("Eloqua campaign name"),
+                highlighted_cell([
+                    ("HIS-", False),
+                    ("202701", True),
+                    ("-us_en_", False),
+                    ("Jan2027", True),
+                    (" Quality Webinar", False),
+                ]),
+            ]),
         ]
     )
 )
@@ -193,7 +210,16 @@ parts.append(
     table(
         [
             row([cell("Email"), cell("Send date"), cell("Subject line"), cell("Preview text")]),
-            row([cell("Email 1 (first promo)"), cell("March 1, 2027"), cell("Sample: register for the fictional webinar"), cell("A sample preview")]),
+            row([
+                cell("Email 1 (first promo)"),
+                cell("March 1, 2027"),
+                highlighted_cell([
+                    ("Register today I ", False),
+                    ("January", True),
+                    (" 2027 Solventum Quality Webinar", False),
+                ]),
+                cell("A sample preview"),
+            ]),
             row([cell("Email 2"), cell(""), cell("Sample reminder for the fictional webinar"), cell("Sample reminder preview")]),
             row([cell("Email 3 (last call)"), cell("March 18, 2027"), cell("Sample last call"), cell("Sample last-call preview")]),
         ]

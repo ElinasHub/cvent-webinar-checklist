@@ -7,7 +7,72 @@
     {
       "id": "s1",
       "number": 1,
-      "title": "Initial setup: approximately six weeks before",
+      "title": "Submit the meeting request",
+      "schedule": {
+        "kind": "calendar",
+        "days": -49,
+        "label": "7 weeks before",
+        "reason": "The meeting request starts the setup, about a week before the event is built."
+      },
+      "groups": [
+        {
+          "owner": "Elina",
+          "items": [
+            {
+              "text": "Open the HIS Standard Meeting Request Form and submit it for this webinar. In Business information select HIS - Health Information Systems and the area from the brief. In Requester information enter the requester's name and email. In Technical configurations select the language, enter the public title, and choose Virtual. In Program specifics enter the audience country, lead source, Salesforce L5 tactic name and ID, and Eloqua campaign name. Enter the launch date, session start and end, time zone, and description. Set Platform Used to Cvent and the event to External.",
+              "showWhen": null,
+              "subs": null,
+              "sources": [
+                {
+                  "label": "HIS Standard Meeting Request Form | Cvent",
+                  "url": "https://web.cvent.com/p/673ca1de-3181-487a-8693-c8949ac51c22/meetings_management/874c17a9-ba83-4d67-8b37-2a5451a997a2?goToSMMFormId=874c17a9-ba83-4d67-8b37-2a5451a997a2"
+                }
+              ],
+              "id": "s1-g1-i1"
+            },
+            {
+              "text": "In Webinar details, select Live and enter this program's duration, replay window, series status, captions, and attendance. Finish the submission, then open the request in Cvent and use Links for the event.",
+              "showWhen": null,
+              "subs": null,
+              "sources": [
+                {
+                  "label": "Reference webinar | Cvent",
+                  "url": "https://events.app.cvent.com/events/home?evtstub=30351f35-2110-420f-b12c-771191112eb7"
+                }
+              ],
+              "id": "s1-g1-i2"
+            }
+          ]
+        }
+      ],
+      "notes": [
+        {
+          "text": "Tip (not a checkbox): The meeting form defaults to Central. For an Eastern schedule, set Eastern [US & Canada].",
+          "sources": [],
+          "id": "s1-note1"
+        },
+        {
+          "text": "Tip (not a checkbox): Check the Salesforce name and ID by their field labels. A past request had those two values swapped.",
+          "sources": [],
+          "id": "s1-note2"
+        },
+        {
+          "text": "Tip (not a checkbox): Do not copy duration or attendance from an older request. One past request used 1.5 hours, 30 days on demand, and an attendance range.",
+          "sources": [],
+          "id": "s1-note3"
+        },
+        {
+          "text": "Tip (not a checkbox): For a rehearsal only, prefix the title with TEST, use future dates and approved test campaign values, invite only internal testers, and keep the event out of production promotion.",
+          "sources": [],
+          "id": "s1-note4"
+        }
+      ],
+      "troubleshooting": null
+    },
+    {
+      "id": "s2",
+      "number": 2,
+      "title": "Create the event: approximately six weeks before",
       "schedule": {
         "kind": "calendar",
         "days": -42,
@@ -19,19 +84,27 @@
           "owner": "Elina",
           "items": [
             {
-              "text": "Create or confirm the webinar event in Cvent.",
+              "text": "Open the event linked from the meeting request, or create it from the request. If Create Event is missing, ask the planner who owns the request to create or link the event.",
+              "showWhen": null,
               "subs": null,
               "sources": [],
-              "id": "s1-g1-i1"
+              "id": "s2-g1-i1"
             },
             {
-              "text": "Confirm the correct webinar template was applied.",
+              "text": "Apply the approved Quality webinar template when creating the event. If the list is ambiguous, confirm the name with the planner. If an event already exists, see which template it used before you create a duplicate.",
+              "showWhen": null,
               "subs": null,
-              "sources": [],
-              "id": "s1-g1-i2"
+              "sources": [
+                {
+                  "label": "Reference webinar | Cvent",
+                  "url": "https://events.app.cvent.com/events/home?evtstub=30351f35-2110-420f-b12c-771191112eb7"
+                }
+              ],
+              "id": "s2-g1-i2"
             },
             {
               "text": "When applying the template, select hiswebinars@solventum.com as the email sender. Otherwise, each email may need to be updated manually.",
+              "showWhen": null,
               "subs": null,
               "sources": [
                 {
@@ -39,102 +112,55 @@
                   "url": "https://teams.microsoft.com/l/message/19:37a7cf9be10e459ba2ff68bf21f3e9d3@thread.v2/1796308147230?context=%7B%22contextType%22:%22chat%22%7D"
                 }
               ],
-              "id": "s1-g1-i3"
+              "id": "s2-g1-i3"
             },
             {
-              "text": "Enter and verify:",
-              "subs": [
-                {
-                  "text": "Webinar title",
-                  "id": "s1-g1-i4-s1"
-                },
-                {
-                  "text": "Date",
-                  "id": "s1-g1-i4-s2"
-                },
-                {
-                  "text": "Start and end time",
-                  "id": "s1-g1-i4-s3"
-                },
-                {
-                  "text": "Time zone",
-                  "id": "s1-g1-i4-s4"
-                },
-                {
-                  "text": "Webinar description",
-                  "id": "s1-g1-i4-s5"
-                },
-                {
-                  "text": "Speakers",
-                  "id": "s1-g1-i4-s6"
-                },
-                {
-                  "text": "Speaker email addresses",
-                  "id": "s1-g1-i4-s7"
-                },
-                {
-                  "text": "Registration fields",
-                  "id": "s1-g1-i4-s8"
-                }
-              ],
+              "text": "Open Details -> Event Information and enter the public title, description, virtual format, language, dates, time zone, archive date, and planner contact. Record the event code and the Cvent admin URL.",
+              "showWhen": null,
+              "subs": null,
               "sources": [],
-              "id": "s1-g1-i4"
+              "id": "s2-g1-i4"
             },
             {
-              "text": "Keep the title, date, and time connected to Cvent's dynamic fields. Avoid manually overriding them because future changes may not update everywhere.",
+              "text": "Open Details -> Event Features and turn on Registration, Website, Speakers, Agenda, Attendee Hub, and Surveys.",
+              "showWhen": null,
               "subs": null,
-              "sources": [
-                {
-                  "label": "Lisa Paulenich in chat | Teams",
-                  "url": "https://teams.microsoft.com/l/message/19:37a7cf9be10e459ba2ff68bf21f3e9d3@thread.v2/1796308147230?context=%7B%22contextType%22:%22chat%22%7D"
-                }
-              ],
-              "id": "s1-g1-i5"
+              "sources": [],
+              "id": "s2-g1-i5"
             },
             {
               "text": "Record any changes made to the standard template in the template-change tracker.",
+              "showWhen": null,
               "subs": null,
               "sources": [],
-              "id": "s1-g1-i6"
-            }
-          ]
-        },
-        {
-          "owner": "Lisa",
-          "items": [
-            {
-              "text": "Confirm the title, description, date, time, speakers, and intended audience against the marketing request.",
-              "subs": null,
-              "sources": [],
-              "id": "s1-g2-i1"
-            },
-            {
-              "text": "Confirm whether any special registration questions or campaign-specific fields are needed.",
-              "subs": null,
-              "sources": [],
-              "id": "s1-g2-i2"
-            },
-            {
-              "text": "Confirm whether a certificate of attendance will be offered as a downloadable resource.",
-              "subs": null,
-              "sources": [],
-              "id": "s1-g2-i3"
+              "id": "s2-g1-i6"
             }
           ]
         }
       ],
-      "notes": [],
+      "notes": [
+        {
+          "text": "Tip (not a checkbox): Keep the title, date, and time on Cvent's dynamic fields. Avoid typing over them, because later edits may not update everywhere.",
+          "sources": [
+            {
+              "label": "Lisa Paulenich in chat | Teams",
+              "url": "https://teams.microsoft.com/l/message/19:37a7cf9be10e459ba2ff68bf21f3e9d3@thread.v2/1796308147230?context=%7B%22contextType%22:%22chat%22%7D"
+            }
+          ],
+          "id": "s2-note1"
+        }
+      ],
       "troubleshooting": null
     },
     {
-      "id": "s2",
-      "number": 2,
+      "id": "s3",
+      "number": 3,
       "title": "Webinar description and content",
       "schedule": {
         "kind": "calendar",
         "days": -35,
         "label": "5 weeks before",
-        "reason": "Inferred from checklist order: description and content follow initial setup and come before the registration page is built."
+        "reason": "Inferred from checklist order: description and content follow event creation and come before the registration page is built."
       },
       "groups": [
         {
@@ -142,26 +168,17 @@
           "items": [
             {
               "text": "Provide the final webinar-specific description.",
+              "showWhen": null,
               "subs": null,
               "sources": [],
-              "id": "s2-g1-i1"
+              "id": "s3-g1-i1"
             },
             {
               "text": "Keep the webinar-specific content to approximately 602 characters when the standard joining instructions will also be included.",
+              "showWhen": null,
               "subs": null,
               "sources": [],
-              "id": "s2-g1-i2"
-            },
-            {
-              "text": "Remember that line breaks may increase the Cvent character count.",
-              "subs": null,
-              "sources": [
-                {
-                  "label": "Lisa Paulenich in chat | Teams",
-                  "url": "https://teams.microsoft.com/l/message/19:37a7cf9be10e459ba2ff68bf21f3e9d3@thread.v2/1794229673578?context=%7B%22contextType%22:%22chat%22%7D"
-                }
-              ],
-              "id": "s2-g1-i3"
+              "id": "s3-g1-i2"
             }
           ]
         },
@@ -170,282 +187,126 @@
           "items": [
             {
               "text": "Add the standard How to Join the Webinar instructions.",
-              "subs": null,
-              "sources": [],
-              "id": "s2-g2-i1"
-            },
-            {
-              "text": "Keep the full description within the current internal guideline:",
-              "subs": [
-                {
-                  "text": "Approximately 602 characters for webinar content",
-                  "id": "s2-g2-i2-s1"
-                },
-                {
-                  "text": "Approximately 298 characters for joining instructions",
-                  "id": "s2-g2-i2-s2"
-                },
-                {
-                  "text": "Approximately 900 characters total",
-                  "id": "s2-g2-i2-s3"
-                }
-              ],
-              "sources": [
-                {
-                  "label": "Lisa Paulenich in chat | Teams",
-                  "url": "https://teams.microsoft.com/l/message/19:37a7cf9be10e459ba2ff68bf21f3e9d3@thread.v2/1794229673578?context=%7B%22contextType%22:%22chat%22%7D"
-                }
-              ],
-              "id": "s2-g2-i2"
-            },
-            {
-              "text": "Verify the description displays correctly on:",
-              "subs": [
-                {
-                  "text": "Registration page",
-                  "id": "s2-g2-i3-s1"
-                },
-                {
-                  "text": "Cvent emails",
-                  "id": "s2-g2-i3-s2"
-                },
-                {
-                  "text": "Attendee Hub",
-                  "id": "s2-g2-i3-s3"
-                }
-              ],
-              "sources": [],
-              "id": "s2-g2-i3"
-            },
-            {
-              "text": "Keep the description captured in the main event record rather than independently maintaining different copies in Site Designer. This reduces inconsistencies across the website, emails, and Attendee Hub.",
-              "subs": null,
-              "sources": [
-                {
-                  "label": "Kathryn Hallgren in chat | Teams",
-                  "url": "https://teams.microsoft.com/l/message/19:970d488d-a827-493a-9bad-a21eaa90af37_b587f611-9611-4034-9de3-13c9023f71c2@unq.gbl.spaces/1793627585513?context=%7B%22contextType%22:%22chat%22%7D"
-                }
-              ],
-              "id": "s2-g2-i4"
-            }
-          ]
-        }
-      ],
-      "notes": [],
-      "troubleshooting": null
-    },
-    {
-      "id": "s3",
-      "number": 3,
-      "title": "Registration page and speakers",
-      "schedule": {
-        "kind": "calendar",
-        "days": -28,
-        "label": "4 weeks before",
-        "reason": "Inferred from checklist order: registration page and speakers follow the description and come before emails."
-      },
-      "groups": [
-        {
-          "owner": "Elina",
-          "items": [
-            {
-              "text": "Confirm each speaker is created as a speaker in Cvent.",
-              "subs": null,
-              "sources": [],
-              "id": "s3-g1-i1"
-            },
-            {
-              "text": "Verify each speaker's:",
-              "subs": [
-                {
-                  "text": "Full name",
-                  "id": "s3-g1-i2-s1"
-                },
-                {
-                  "text": "Email address",
-                  "id": "s3-g1-i2-s2"
-                },
-                {
-                  "text": "Job title or job role, as required",
-                  "id": "s3-g1-i2-s3"
-                },
-                {
-                  "text": "Company",
-                  "id": "s3-g1-i2-s4"
-                },
-                {
-                  "text": "Biography",
-                  "id": "s3-g1-i2-s5"
-                },
-                {
-                  "text": "Headshot",
-                  "id": "s3-g1-i2-s6"
-                }
-              ],
-              "sources": [],
-              "id": "s3-g1-i2"
-            },
-            {
-              "text": "Send each speaker the correct presenter access information.",
-              "subs": null,
-              "sources": [],
-              "id": "s3-g1-i3"
-            },
-            {
-              "text": "Test the registration form.",
-              "subs": null,
-              "sources": [],
-              "id": "s3-g1-i4"
-            },
-            {
-              "text": "Submit a test registration and confirm:",
-              "subs": [
-                {
-                  "text": "Confirmation page displays correctly",
-                  "id": "s3-g1-i5-s1"
-                },
-                {
-                  "text": "Confirmation email is received",
-                  "id": "s3-g1-i5-s2"
-                },
-                {
-                  "text": "Webinar title, date, time, and time zone are correct",
-                  "id": "s3-g1-i5-s3"
-                },
-                {
-                  "text": "Calendar-download option works",
-                  "id": "s3-g1-i5-s4"
-                },
-                {
-                  "text": "Required fields flow into the appropriate systems",
-                  "id": "s3-g1-i5-s5"
-                }
-              ],
-              "sources": [],
-              "id": "s3-g1-i5"
-            }
-          ]
-        },
-        {
-          "owner": "Lisa",
-          "items": [
-            {
-              "text": "Confirm the speaker information matches the approved marketing content.",
+              "showWhen": null,
               "subs": null,
               "sources": [],
               "id": "s3-g2-i1"
-            },
-            {
-              "text": "Confirm the registration questions capture the information the marketing team needs.",
-              "subs": null,
-              "sources": [],
-              "id": "s3-g2-i2"
-            },
-            {
-              "text": "Review the registration page for formatting, typos, and missing content.",
-              "subs": null,
-              "sources": [],
-              "id": "s3-g2-i3"
             }
           ]
         }
       ],
-      "notes": [],
+      "notes": [
+        {
+          "text": "Tip (not a checkbox): Line breaks may increase the Cvent character count. The internal guideline is about 602 characters for webinar content, about 298 for joining instructions, and about 900 total.",
+          "sources": [
+            {
+              "label": "Lisa Paulenich in chat | Teams",
+              "url": "https://teams.microsoft.com/l/message/19:37a7cf9be10e459ba2ff68bf21f3e9d3@thread.v2/1794229673578?context=%7B%22contextType%22:%22chat%22%7D"
+            }
+          ],
+          "id": "s3-note1"
+        },
+        {
+          "text": "Tip (not a checkbox): Keep the description in the main event record. Do not maintain a separate copy in Site Designer.",
+          "sources": [
+            {
+              "label": "Kathryn Hallgren in chat | Teams",
+              "url": "https://teams.microsoft.com/l/message/19:970d488d-a827-493a-9bad-a21eaa90af37_b587f611-9611-4034-9de3-13c9023f71c2@unq.gbl.spaces/1793627585513?context=%7B%22contextType%22:%22chat%22%7D"
+            }
+          ],
+          "id": "s3-note2"
+        }
+      ],
       "troubleshooting": null
     },
     {
       "id": "s4",
       "number": 4,
-      "title": "Cvent emails",
+      "title": "Registration, website, speakers, and session",
       "schedule": {
         "kind": "calendar",
-        "days": -21,
-        "label": "3 weeks before",
-        "reason": "Inferred from checklist order: Cvent emails follow the registration page and come before the calendar check."
+        "days": -28,
+        "label": "4 weeks before",
+        "reason": "Inferred from checklist order: registration, website, speakers, and the session follow the description and come before emails."
       },
       "groups": [
         {
           "owner": "Elina",
           "items": [
             {
-              "text": "Confirm all emails use hiswebinars@solventum.com.",
+              "text": "Under Registration -> Admission Items, set the registration deadline, capacity, and registration types.",
+              "showWhen": null,
               "subs": null,
               "sources": [],
               "id": "s4-g1-i1"
             },
             {
-              "text": "Review and test:",
-              "subs": [
-                {
-                  "text": "Registration confirmation",
-                  "id": "s4-g1-i2-s1"
-                },
-                {
-                  "text": "Webinar-is-tomorrow reminder",
-                  "id": "s4-g1-i2-s2"
-                },
-                {
-                  "text": "Webinar-is-starting-soon reminder",
-                  "id": "s4-g1-i2-s3"
-                },
-                {
-                  "text": "Attendee follow-up",
-                  "id": "s4-g1-i2-s4"
-                },
-                {
-                  "text": "No-show follow-up",
-                  "id": "s4-g1-i2-s5"
-                }
-              ],
+              "text": "Under Registration -> Registration Process, open Site Designer and set the Register now and Confirmation pages, including required fields and consent text.",
+              "showWhen": null,
+              "subs": null,
               "sources": [],
               "id": "s4-g1-i2"
             },
             {
-              "text": "Confirm email subject lines and headers say webinar, not generic terms such as event or program.",
-              "subs": null,
-              "sources": [],
-              "id": "s4-g1-i3"
-            },
-            {
-              "text": "Confirm the follow-up wording says future webinars rather than a future program.",
+              "text": "Under Marketing -> Weblinks, create a tracked registration link for each approved campaign placement.",
+              "showWhen": null,
               "subs": null,
               "sources": [
                 {
-                  "label": "Lisa Paulenich in chat | Teams",
-                  "url": "https://teams.microsoft.com/l/message/19:5503662f04e74d00ba282a3479f2228a@thread.v2/1796320505994?context=%7B%22contextType%22:%22chat%22%7D"
+                  "label": "Reference webinar | Cvent",
+                  "url": "https://events.app.cvent.com/events/home?evtstub=30351f35-2110-420f-b12c-771191112eb7"
                 }
               ],
+              "id": "s4-g1-i3"
+            },
+            {
+              "text": "Under Speakers -> Speaker List, add or update each speaker's name, email, title, company, bio, and headshot, and set Display to Attendees when they should be visible.",
+              "showWhen": null,
+              "subs": null,
+              "sources": [],
               "id": "s4-g1-i4"
             },
             {
-              "text": "Remove any unused or empty content widgets.",
+              "text": "Send each speaker the correct presenter access information.",
+              "showWhen": null,
               "subs": null,
               "sources": [],
               "id": "s4-g1-i5"
             },
             {
-              "text": "Remove the certificate section when a certificate will not be provided through that email.",
+              "text": "Under Agenda -> Session List, add or update one Included virtual session with the approved public title, start and end, description, and How to Join instructions. Set Display on agenda to Yes and assign the speakers.",
+              "showWhen": null,
               "subs": null,
               "sources": [],
               "id": "s4-g1-i6"
             },
             {
-              "text": "Confirm all buttons and links work.",
+              "text": "Under the session Video Settings, choose Live -> Live stream -> Studio -> Cvent Video Player. Turn recording on when a replay is required, and set when attendees can watch it.",
+              "showWhen": null,
               "subs": null,
               "sources": [],
               "id": "s4-g1-i7"
             },
             {
-              "text": "Send test copies to yourself and Lisa.",
+              "text": "Under the session Attendee Hub tab, add the live-event moderators and assign Video host and Audience engagement permissions.",
+              "showWhen": null,
               "subs": null,
               "sources": [],
               "id": "s4-g1-i8"
             },
             {
-              "text": "Confirm scheduled send dates and times.",
+              "text": "Engagement: Add this webinar's poll questions to the session. Confirm the poll setup path in Cvent.",
+              "showWhen": "polls",
               "subs": null,
               "sources": [],
               "id": "s4-g1-i9"
+            },
+            {
+              "text": "Submit a test registration from the new registration link.",
+              "showWhen": null,
+              "subs": null,
+              "sources": [],
+              "id": "s4-g1-i10"
             }
           ]
         },
@@ -453,50 +314,164 @@
           "owner": "Lisa",
           "items": [
             {
-              "text": "Review all email content and approve it.",
+              "text": "Get the registration page approved by stakeholders.",
+              "showWhen": null,
               "subs": null,
               "sources": [],
               "id": "s4-g2-i1"
-            },
-            {
-              "text": "Confirm whether the certificate section should remain or be removed.",
-              "subs": null,
-              "sources": [],
-              "id": "s4-g2-i2"
-            },
-            {
-              "text": "Confirm the destination for links to upcoming and on-demand webinars.",
-              "subs": null,
-              "sources": [],
-              "id": "s4-g2-i3"
-            },
-            {
-              "text": "Verify the post-event email timing and recipient groups.",
-              "subs": null,
-              "sources": [],
-              "id": "s4-g2-i4"
-            },
-            {
-              "text": "Confirm whether the recording email will be sent the next day. The recording may require approximately one hour to process after the webinar.",
-              "subs": null,
-              "sources": [
-                {
-                  "label": "Webinar Briefing Workshop | Teams",
-                  "url": "https://teams.microsoft.com/l/message/19:meeting_ZmE1YWJiYmYtNGEyMS00OWU5LTg1MDQtMzdmZWI0OTc1OWMx@thread.v2/1795038639182?context=%7B%22contextType%22:%22chat%22%7D"
-                }
-              ],
-              "id": "s4-g2-i5"
             }
           ]
         }
       ],
-      "notes": [],
+      "notes": [
+        {
+          "text": "Tip (not a checkbox): Use the approved public title on the event, website, session, and emails. Do not leave a working title on the agenda.",
+          "sources": [],
+          "id": "s4-note1"
+        },
+        {
+          "text": "Tip (not a checkbox): A past session was set to Not available as an on-demand video even though the follow-up promised a replay. Set replay here, and play it back before the replay email goes out.",
+          "sources": [
+            {
+              "label": "Reference webinar | Cvent",
+              "url": "https://events.app.cvent.com/events/home?evtstub=30351f35-2110-420f-b12c-771191112eb7"
+            }
+          ],
+          "id": "s4-note2"
+        },
+        {
+          "text": "Tip (not a checkbox): Mobile attendees may not see surveys, polls, and resources.",
+          "sources": [
+            {
+              "label": "Kathryn Hallgren in chat | Teams",
+              "url": "https://teams.microsoft.com/l/message/19:e536569a2eac4a389c0773d31abc5466@thread.v2/1793106140096?context=%7B%22contextType%22:%22chat%22%7D"
+            }
+          ],
+          "id": "s4-note3"
+        }
+      ],
       "troubleshooting": null
     },
     {
       "id": "s5",
       "number": 5,
-      "title": "Calendar invitation check",
+      "title": "Cvent emails",
+      "schedule": {
+        "kind": "calendar",
+        "days": -21,
+        "label": "3 weeks before",
+        "reason": "Inferred from checklist order: Cvent and Eloqua emails follow registration and come before the calendar check."
+      },
+      "groups": [
+        {
+          "owner": "Elina",
+          "items": [
+            {
+              "text": "Communications / Eloqua: Build 3 invitation emails and get approvals.",
+              "showWhen": null,
+              "subs": null,
+              "sources": [],
+              "id": "s5-g1-i1"
+            },
+            {
+              "text": "Communications / Cvent: Build thank you for signing up email in Cvent and get it approved. One email to all who attended and did not attend.",
+              "showWhen": null,
+              "subs": null,
+              "sources": [],
+              "id": "s5-g1-i2"
+            },
+            {
+              "text": "Open Email -> Event Emails and set up registration confirmation, cancellation confirmation, and the day-before and day-of reminders. Set From and Reply-To to hiswebinars@solventum.com.",
+              "showWhen": null,
+              "subs": null,
+              "sources": [],
+              "id": "s5-g1-i3"
+            },
+            {
+              "text": "Set up the certificate of completion:",
+              "showWhen": "certificates",
+              "subs": [
+                {
+                  "text": "Create it under Attendees, then Badges and Certificates, or Certificates if that is the label in this account",
+                  "showWhen": null,
+                  "id": "s5-g1-i4-s1"
+                },
+                {
+                  "text": "On the certificate Details tab, choose Edit and turn on self-printing for the attendee registration type only",
+                  "showWhen": null,
+                  "id": "s5-g1-i4-s2"
+                },
+                {
+                  "text": "In the follow-up email, keep the certificate section and insert the certificate link",
+                  "showWhen": null,
+                  "id": "s5-g1-i4-s3"
+                },
+                {
+                  "text": "Register as a test attendee and download the certificate",
+                  "showWhen": null,
+                  "id": "s5-g1-i4-s4"
+                }
+              ],
+              "sources": [],
+              "id": "s5-g1-i4"
+            },
+            {
+              "text": "Remove any unused or empty content widgets.",
+              "showWhen": null,
+              "subs": null,
+              "sources": [],
+              "id": "s5-g1-i5"
+            },
+            {
+              "text": "Send test copies to yourself and Lisa.",
+              "showWhen": null,
+              "subs": null,
+              "sources": [],
+              "id": "s5-g1-i6"
+            },
+            {
+              "text": "Set the scheduled send dates and times.",
+              "showWhen": null,
+              "subs": null,
+              "sources": [],
+              "id": "s5-g1-i7"
+            }
+          ]
+        }
+      ],
+      "notes": [
+        {
+          "text": "Tip (not a checkbox): Cvent's public help documents certificates under Attendees, then Badges and Certificates or Certificates, then Details and Self-Printing. If this account also stores the file as an Attendee Hub resource, confirm that upload path in Cvent.",
+          "sources": [],
+          "id": "s5-note1"
+        },
+        {
+          "text": "Tip (not a checkbox): Write subject lines and headers so they say webinar, not event or program. Write the follow-up so it says future webinars rather than a future program.",
+          "sources": [
+            {
+              "label": "Lisa Paulenich in chat | Teams",
+              "url": "https://teams.microsoft.com/l/message/19:5503662f04e74d00ba282a3479f2228a@thread.v2/1796320505994?context=%7B%22contextType%22:%22chat%22%7D"
+            }
+          ],
+          "id": "s5-note2"
+        },
+        {
+          "text": "Tip (not a checkbox): The thank-you for signing up goes to Accepted Registrants with no additional filter, so attendees and no-shows are both included. It typically sends the next day at 10:00 AM ET. Use the approved resource name, URL, and Claravine CID. A past preview showed a different resource than the brief.",
+          "sources": [
+            {
+              "label": "Webinar Briefing Workshop | Teams",
+              "url": "https://teams.microsoft.com/l/message/19:meeting_ZmE1YWJiYmYtNGEyMS00OWU5LTg1MDQtMzdmZWI0OTc1OWMx@thread.v2/1795038639182?context=%7B%22contextType%22:%22chat%22%7D"
+            }
+          ],
+          "id": "s5-note3"
+        }
+      ],
+      "troubleshooting": null
+    },
+    {
+      "id": "s6",
+      "number": 6,
+      "title": "Calendar invitation",
       "schedule": {
         "kind": "calendar",
         "days": -14,
@@ -508,56 +483,32 @@
           "owner": "Elina",
           "items": [
             {
-              "text": "Test the calendar invitation from:",
-              "subs": [
-                {
-                  "text": "Registration confirmation page",
-                  "id": "s5-g1-i1-s1"
-                },
-                {
-                  "text": "Confirmation email",
-                  "id": "s5-g1-i1-s2"
-                },
-                {
-                  "text": "Attendee Hub",
-                  "id": "s5-g1-i1-s3"
-                }
-              ],
-              "sources": [],
-              "id": "s5-g1-i1"
-            },
-            {
-              "text": "Confirm the invitation contains the session-access link.",
+              "text": "Send the calendar invite when the brief calls for one, and include people who register later.",
+              "showWhen": null,
               "subs": null,
               "sources": [],
-              "id": "s5-g1-i2"
-            },
-            {
-              "text": "Be aware that Cvent confirmed calendar invitations downloaded from the registration confirmation page or event emails include the session link, but downloads from Attendee Hub may omit it.",
-              "subs": null,
-              "sources": [
-                {
-                  "label": "Cvent Connect | Teams",
-                  "url": "https://teams.microsoft.com/l/message/19:meeting_MzQ1ZjliYjEtYTFjMS00N2RhLTgzNWUtYjQ1YjZlNjg5OWQx@thread.v2/1794949668106?context=%7B%22contextType%22:%22chat%22%7D"
-                }
-              ],
-              "id": "s5-g1-i3"
-            },
-            {
-              "text": "If the Attendee Hub calendar option remains visible, make sure the confirmation and reminder emails clearly explain how to join.",
-              "subs": null,
-              "sources": [],
-              "id": "s5-g1-i4"
+              "id": "s6-g1-i1"
             }
           ]
         }
       ],
-      "notes": [],
+      "notes": [
+        {
+          "text": "Tip (not a checkbox): Calendar files from the registration confirmation page or event emails include the session link. Downloads from Attendee Hub may omit it, so say how to join in the confirmation and reminder emails if that option stays visible.",
+          "sources": [
+            {
+              "label": "Cvent Connect | Teams",
+              "url": "https://teams.microsoft.com/l/message/19:meeting_MzQ1ZjliYjEtYTFjMS00N2RhLTgzNWUtYjQ1YjZlNjg5OWQx@thread.v2/1794949668106?context=%7B%22contextType%22:%22chat%22%7D"
+            }
+          ],
+          "id": "s6-note1"
+        }
+      ],
       "troubleshooting": null
     },
     {
-      "id": "s6",
-      "number": 6,
+      "id": "s7",
+      "number": 7,
       "title": "Survey setup",
       "schedule": {
         "kind": "calendar",
@@ -570,84 +521,18 @@
           "owner": "Elina",
           "items": [
             {
-              "text": "Confirm the survey exists for the correct webinar.",
+              "text": "Under Surveys -> Feedback Surveys, create or link this webinar's evaluation, turn it on, and set who can open it and when it is available.",
+              "showWhen": null,
               "subs": null,
               "sources": [],
-              "id": "s6-g1-i1"
+              "id": "s7-g1-i1"
             },
             {
-              "text": "Turn the survey on.",
+              "text": "Submit a test survey response.",
+              "showWhen": null,
               "subs": null,
               "sources": [],
-              "id": "s6-g1-i2"
-            },
-            {
-              "text": "Verify the survey audience:",
-              "subs": [
-                {
-                  "text": "Registrants, if everyone should be able to access it and advance testing is needed",
-                  "id": "s6-g1-i3-s1"
-                },
-                {
-                  "text": "Participants, if only people who attended should have access",
-                  "id": "s6-g1-i3-s2"
-                }
-              ],
-              "sources": [],
-              "id": "s6-g1-i3"
-            },
-            {
-              "text": "Verify whether the survey is:",
-              "subs": [
-                {
-                  "text": "Always available",
-                  "id": "s6-g1-i4-s1"
-                },
-                {
-                  "text": "Scheduled for release",
-                  "id": "s6-g1-i4-s2"
-                }
-              ],
-              "sources": [],
-              "id": "s6-g1-i4"
-            },
-            {
-              "text": "Check the Automatically closes on date. This date can carry forward from the template and must be updated for each webinar.",
-              "subs": null,
-              "sources": [
-                {
-                  "label": "Kathryn Hallgren in chat | Teams",
-                  "url": "https://teams.microsoft.com/l/message/19:37a7cf9be10e459ba2ff68bf21f3e9d3@thread.v2/1796322615610?context=%7B%22contextType%22:%22chat%22%7D"
-                }
-              ],
-              "id": "s6-g1-i5"
-            },
-            {
-              "text": "Test the survey link from:",
-              "subs": [
-                {
-                  "text": "Follow-up email",
-                  "id": "s6-g1-i6-s1"
-                },
-                {
-                  "text": "Attendee Hub",
-                  "id": "s6-g1-i6-s2"
-                }
-              ],
-              "sources": [],
-              "id": "s6-g1-i6"
-            },
-            {
-              "text": "Submit a test response.",
-              "subs": null,
-              "sources": [],
-              "id": "s6-g1-i7"
-            },
-            {
-              "text": "Confirm the response was recorded.",
-              "subs": null,
-              "sources": [],
-              "id": "s6-g1-i8"
+              "id": "s7-g1-i2"
             }
           ]
         },
@@ -655,47 +540,35 @@
           "owner": "Lisa",
           "items": [
             {
-              "text": "Decide whether the survey should go to:",
-              "subs": [
-                {
-                  "text": "All registrants",
-                  "id": "s6-g2-i1-s1"
-                },
-                {
-                  "text": "Attendees only",
-                  "id": "s6-g2-i1-s2"
-                }
-              ],
+              "text": "Decide whether the survey should go to all registrants or attendees only.",
+              "showWhen": null,
+              "subs": null,
               "sources": [],
-              "id": "s6-g2-i1"
-            },
-            {
-              "text": "If it is for attendees only, confirm separate communications:",
-              "subs": [
-                {
-                  "text": "Attendee email with recording and survey",
-                  "id": "s6-g2-i2-s1"
-                },
-                {
-                  "text": "No-show email with recording only",
-                  "id": "s6-g2-i2-s2"
-                }
-              ],
-              "sources": [],
-              "id": "s6-g2-i2"
+              "id": "s7-g2-i1"
             },
             {
               "text": "Approve the survey questions.",
+              "showWhen": null,
               "subs": null,
               "sources": [],
-              "id": "s6-g2-i3"
+              "id": "s7-g2-i2"
             }
           ]
         }
       ],
       "notes": [
         {
-          "text": "Recommended default (note, not a checkbox): Use Registrants + Always Available when advance testing and access for all registrants are required. If only attendees should complete the survey, use separate attendee and no-show follow-up emails.",
+          "text": "Tip (not a checkbox): Check the Automatically closes on date. It can carry forward from the template and must be updated for each webinar.",
+          "sources": [
+            {
+              "label": "Kathryn Hallgren in chat | Teams",
+              "url": "https://teams.microsoft.com/l/message/19:37a7cf9be10e459ba2ff68bf21f3e9d3@thread.v2/1796322615610?context=%7B%22contextType%22:%22chat%22%7D"
+            }
+          ],
+          "id": "s7-note1"
+        },
+        {
+          "text": "Recommended default (note, not a checkbox): Use Registrants + Always Available when advance testing and access for all registrants are required. If only attendees should complete the survey, use separate attendee and no-show follow-up emails. The usual Cvent follow-up is still one thank-you to everyone who registered, attended or not, unless the brief says otherwise.",
           "sources": [
             {
               "label": "Lisa Paulenich in chat | Teams",
@@ -706,111 +579,9 @@
               "url": "https://teams.microsoft.com/l/message/19:37a7cf9be10e459ba2ff68bf21f3e9d3@thread.v2/1796322615610?context=%7B%22contextType%22:%22chat%22%7D"
             }
           ],
-          "id": "s6-note1"
+          "id": "s7-note2"
         }
       ],
-      "troubleshooting": null
-    },
-    {
-      "id": "s7",
-      "number": 7,
-      "title": "Attendee Hub and webinar-room testing",
-      "schedule": {
-        "kind": "calendar",
-        "days": -7,
-        "label": "1 week before",
-        "reason": "Inferred from checklist order: Attendee Hub and webinar-room testing is the full pass before rehearsal and final QA."
-      },
-      "groups": [
-        {
-          "owner": "Elina and Lisa",
-          "items": [
-            {
-              "text": "Register as test attendees.",
-              "subs": null,
-              "sources": [],
-              "id": "s7-g1-i1"
-            },
-            {
-              "text": "Open Attendee Hub using the same process attendees will use.",
-              "subs": null,
-              "sources": [],
-              "id": "s7-g1-i2"
-            },
-            {
-              "text": "Verify:",
-              "subs": [
-                {
-                  "text": "Webinar title",
-                  "id": "s7-g1-i3-s1"
-                },
-                {
-                  "text": "Date and time",
-                  "id": "s7-g1-i3-s2"
-                },
-                {
-                  "text": "Speaker information",
-                  "id": "s7-g1-i3-s3"
-                },
-                {
-                  "text": "Session access button",
-                  "id": "s7-g1-i3-s4"
-                },
-                {
-                  "text": "Resources",
-                  "id": "s7-g1-i3-s5"
-                },
-                {
-                  "text": "Survey",
-                  "id": "s7-g1-i3-s6"
-                },
-                {
-                  "text": "Recording area",
-                  "id": "s7-g1-i3-s7"
-                }
-              ],
-              "sources": [],
-              "id": "s7-g1-i3"
-            },
-            {
-              "text": "Test the experience in a standard browser.",
-              "subs": null,
-              "sources": [],
-              "id": "s7-g1-i4"
-            },
-            {
-              "text": "Test the reminder and access links from outside the Cvent admin environment.",
-              "subs": null,
-              "sources": [],
-              "id": "s7-g1-i5"
-            },
-            {
-              "text": "Confirm no old dates or content remain from the template.",
-              "subs": null,
-              "sources": [],
-              "id": "s7-g1-i6"
-            },
-            {
-              "text": "Confirm the correct webinar opens from every link.",
-              "subs": null,
-              "sources": [],
-              "id": "s7-g1-i7"
-            },
-            {
-              "text": "Review the mobile experience, while recognizing that mobile attendees may not see all engagement tools, including surveys, polls, and resources.",
-              "subs": null,
-              "sources": [
-                {
-                  "label": "Kathryn Hallgren in chat | Teams",
-                  "url": "https://teams.microsoft.com/l/message/19:e536569a2eac4a389c0773d31abc5466@thread.v2/1793106140096?context=%7B%22contextType%22:%22chat%22%7D"
-                }
-              ],
-              "id": "s7-g1-i8"
-            }
-          ]
-        }
-      ],
-      "notes": [],
       "troubleshooting": null
     },
     {
@@ -821,100 +592,32 @@
         "kind": "business",
         "days": -1,
         "label": "1 to 2 business days before",
-        "reason": "Stated on the section: one to two business days before. The due date is the last business day before the event, the end of that window. Weekends are skipped."
+        "reason": "Stated on the section: one to two business days before. The due date is the last business day before the event. Weekends are skipped."
       },
       "groups": [
         {
-          "owner": "Elina",
+          "owner": "Lisa",
           "items": [
             {
-              "text": "Confirm all scheduled emails are enabled.",
+              "text": "Website & App: Review final attendee and moderator experiences, including resources and survey.",
+              "showWhen": null,
               "subs": null,
               "sources": [],
               "id": "s8-g1-i1"
             },
             {
-              "text": "Confirm the sender address one final time.",
+              "text": "End-to-end QA: Complete final attendee QA, approve follow-up emails, resolve rehearsal issues, and retest changed content/settings.",
+              "showWhen": null,
               "subs": null,
               "sources": [],
               "id": "s8-g1-i2"
             },
             {
-              "text": "Confirm presenter email addresses and roles.",
+              "text": "Final review: Hold final readiness review; confirm owners, run of show, support contacts, reminder schedules, and no unresolved launch-blocking issues.",
+              "showWhen": null,
               "subs": null,
               "sources": [],
               "id": "s8-g1-i3"
-            },
-            {
-              "text": "Confirm presenters can access the webinar.",
-              "subs": null,
-              "sources": [],
-              "id": "s8-g1-i4"
-            },
-            {
-              "text": "Confirm the survey is active and has the correct close date.",
-              "subs": null,
-              "sources": [],
-              "id": "s8-g1-i5"
-            },
-            {
-              "text": "Confirm resources are uploaded and open correctly.",
-              "subs": null,
-              "sources": [],
-              "id": "s8-g1-i6"
-            },
-            {
-              "text": "Confirm no placeholder or template content remains.",
-              "subs": null,
-              "sources": [],
-              "id": "s8-g1-i7"
-            },
-            {
-              "text": "Confirm the webinar is enabled for the correct date and time.",
-              "subs": null,
-              "sources": [],
-              "id": "s8-g1-i8"
-            },
-            {
-              "text": "Confirm the recording setting is enabled, if required.",
-              "subs": null,
-              "sources": [],
-              "id": "s8-g1-i9"
-            }
-          ]
-        },
-        {
-          "owner": "Lisa",
-          "items": [
-            {
-              "text": "Complete a final content review.",
-              "subs": null,
-              "sources": [],
-              "id": "s8-g2-i1"
-            },
-            {
-              "text": "Confirm speakers know the rehearsal and live-event times.",
-              "subs": null,
-              "sources": [],
-              "id": "s8-g2-i2"
-            },
-            {
-              "text": "Confirm the moderator and producer roles.",
-              "subs": null,
-              "sources": [],
-              "id": "s8-g2-i3"
-            },
-            {
-              "text": "Confirm whether certificates, handouts, or other resources will be mentioned during the webinar.",
-              "subs": null,
-              "sources": [],
-              "id": "s8-g2-i4"
-            },
-            {
-              "text": "Approve the final follow-up emails.",
-              "subs": null,
-              "sources": [],
-              "id": "s8-g2-i5"
             }
           ]
         }
@@ -930,109 +633,74 @@
         "kind": "business",
         "days": -3,
         "label": "Before final QA (3 business days before)",
-        "reason": "Targeted before the final quality check. Three business days before the event, ahead of the 1–2 business day QA window. Weekends are skipped."
+        "reason": "Targeted before the final quality check. Three business days before the event. Weekends are skipped."
       },
       "groups": [
         {
-          "owner": "Elina and Lisa",
+          "owner": "Lisa",
           "items": [
             {
-              "text": "Hold a speaker and producer rehearsal.",
+              "text": "Session List: Create the dry-run test session; keep it out of the public attendee agenda.",
+              "showWhen": null,
               "subs": null,
               "sources": [],
               "id": "s9-g1-i1"
             },
             {
-              "text": "Ask every speaker to join using the actual presenter process.",
+              "text": "Studio: Configure dry-run Studio settings: upload session presentation PDF, stage background, and stock content.",
+              "showWhen": null,
               "subs": null,
               "sources": [],
               "id": "s9-g1-i2"
             },
             {
-              "text": "Test:",
-              "subs": [
-                {
-                  "text": "Audio",
-                  "id": "s9-g1-i3-s1"
-                },
-                {
-                  "text": "Camera",
-                  "id": "s9-g1-i3-s2"
-                },
-                {
-                  "text": "Screen sharing",
-                  "id": "s9-g1-i3-s3"
-                },
-                {
-                  "text": "Slide advancement",
-                  "id": "s9-g1-i3-s4"
-                },
-                {
-                  "text": "Polls",
-                  "id": "s9-g1-i3-s5"
-                },
-                {
-                  "text": "Q&A",
-                  "id": "s9-g1-i3-s6"
-                },
-                {
-                  "text": "Survey",
-                  "id": "s9-g1-i3-s7"
-                },
-                {
-                  "text": "Resources",
-                  "id": "s9-g1-i3-s8"
-                },
-                {
-                  "text": "Recording",
-                  "id": "s9-g1-i3-s9"
-                }
-              ],
+              "text": "Attendee List: Register testers and rehearsal participants for the event.",
+              "showWhen": null,
+              "subs": null,
               "sources": [],
               "id": "s9-g1-i3"
             },
             {
-              "text": "Confirm who will:",
-              "subs": [
-                {
-                  "text": "Start and end the webinar",
-                  "id": "s9-g1-i4-s1"
-                },
-                {
-                  "text": "Introduce speakers",
-                  "id": "s9-g1-i4-s2"
-                },
-                {
-                  "text": "Monitor Q&A",
-                  "id": "s9-g1-i4-s3"
-                },
-                {
-                  "text": "Handle technical issues",
-                  "id": "s9-g1-i4-s4"
-                },
-                {
-                  "text": "Launch polls",
-                  "id": "s9-g1-i4-s5"
-                },
-                {
-                  "text": "Mention the survey",
-                  "id": "s9-g1-i4-s6"
-                }
-              ],
+              "text": "Attendee List: Add testers & rehearsal participants to the dry run session.",
+              "showWhen": null,
+              "subs": null,
               "sources": [],
               "id": "s9-g1-i4"
             },
             {
-              "text": "Remind speakers to turn off VPN if it interferes with access.",
+              "text": "Permissions: Assign dry-run moderator, host, and speaker permissions.",
+              "showWhen": null,
               "subs": null,
               "sources": [],
               "id": "s9-g1-i5"
             },
             {
-              "text": "Have speakers test an alternate browser or incognito window if they cannot join.",
+              "text": "Joining instructions: Share the appropriate joining link and instructions with rehearsal participants.",
+              "showWhen": null,
               "subs": null,
               "sources": [],
               "id": "s9-g1-i6"
+            },
+            {
+              "text": "Studio: Conduct rehearsal: verify assignments, permissions, slide control, microphones, cameras, video/audio, and engagement activities; confirm backup arrangements.",
+              "showWhen": null,
+              "subs": null,
+              "sources": [],
+              "id": "s9-g1-i7"
+            },
+            {
+              "text": "Remind speakers to turn off VPN if it interferes with access.",
+              "showWhen": null,
+              "subs": null,
+              "sources": [],
+              "id": "s9-g1-i8"
+            },
+            {
+              "text": "Have speakers test an alternate browser or incognito window if they cannot join.",
+              "showWhen": null,
+              "subs": null,
+              "sources": [],
+              "id": "s9-g1-i9"
             }
           ]
         }
@@ -1052,72 +720,56 @@
       },
       "groups": [
         {
-          "owner": "Elina",
+          "owner": "Lisa",
           "items": [
             {
-              "text": "Join at least 30 minutes early.",
+              "text": "Production call: Join 30 minutes early; confirm presenter access, microphones, cameras, final content, permissions, and backup arrangements.",
+              "showWhen": null,
               "subs": null,
               "sources": [],
               "id": "s10-g1-i1"
             },
             {
-              "text": "Confirm the webinar room opens correctly.",
+              "text": "Communications: Verify scheduled reminders and any selected day-of invitation; resolve delivery or attendee access issues.",
+              "showWhen": null,
               "subs": null,
               "sources": [],
               "id": "s10-g1-i2"
             },
             {
-              "text": "Confirm presenters are assigned the correct roles.",
+              "text": "Studio: Start the stream at the agreed time.",
+              "showWhen": null,
               "subs": null,
               "sources": [],
               "id": "s10-g1-i3"
             },
             {
-              "text": "Recheck audio, slides, recording, resources, survey, and Q&A.",
+              "text": "Studio: Manage stage, slides, videos, and speakers.",
+              "showWhen": null,
               "subs": null,
               "sources": [],
               "id": "s10-g1-i4"
             },
             {
-              "text": "Verify the attendee-access link.",
+              "text": "Q&A: Monitor and manage Q&A; route unanswered questions for follow-up if Q&A is used.",
+              "showWhen": null,
               "subs": null,
               "sources": [],
               "id": "s10-g1-i5"
             },
             {
-              "text": "Monitor technical issues.",
+              "text": "Polls: Launch polls and display results if used.",
+              "showWhen": "polls",
               "subs": null,
               "sources": [],
               "id": "s10-g1-i6"
-            }
-          ]
-        },
-        {
-          "owner": "Lisa",
-          "items": [
-            {
-              "text": "Confirm all speakers are present.",
-              "subs": null,
-              "sources": [],
-              "id": "s10-g2-i1"
             },
             {
-              "text": "Review timing and speaking order.",
+              "text": "Studio: Prompt the survey if applicable, close on the final slide, stop the stream, and confirm the broadcast has ended.",
+              "showWhen": null,
               "subs": null,
               "sources": [],
-              "id": "s10-g2-i2"
-            },
-            {
-              "text": "Confirm the opening and closing messages.",
-              "subs": null,
-              "sources": [],
-              "id": "s10-g2-i3"
-            },
-            {
-              "text": "Remind attendees about the recording, resources, and survey, as applicable.",
-              "subs": null,
-              "sources": [],
-              "id": "s10-g2-i4"
+              "id": "s10-g1-i7"
             }
           ]
         }
@@ -1174,94 +826,72 @@
         "kind": "business",
         "days": 1,
         "label": "Next business day",
-        "reason": "Post-webinar work, including the recording email the checklist says may go out the next day. The due date is the next business day. Weekends are skipped."
+        "reason": "Post-webinar work. The due date is the next business day. Weekends are skipped."
       },
       "groups": [
         {
-          "owner": "Elina",
+          "owner": "Lisa",
           "items": [
             {
-              "text": "Confirm the recording processed successfully.",
+              "text": "Recording: Review recording; make approved updates and confirm on-demand access and availability before sharing replay links.",
+              "showWhen": null,
               "subs": null,
               "sources": [],
               "id": "s11-g1-i1"
             },
             {
-              "text": "Open the recording and verify audio and video.",
+              "text": "Reporting: Validate attendance classifications and follow-up audience segmentation.",
+              "showWhen": null,
               "subs": null,
               "sources": [],
               "id": "s11-g1-i2"
             },
             {
-              "text": "Confirm the recording is available in Attendee Hub.",
+              "text": "Reporting: Validate certificate eligibility.",
+              "showWhen": "certificates",
               "subs": null,
               "sources": [],
               "id": "s11-g1-i3"
             },
             {
-              "text": "Re-test every link in the follow-up emails.",
+              "text": "Lead flow: Validate post-event attendance/engagement flow to Eloqua for fields supported by the integration.",
+              "showWhen": null,
               "subs": null,
               "sources": [],
               "id": "s11-g1-i4"
             },
             {
-              "text": "Confirm the survey remains available for the intended audience.",
+              "text": "Follow-up: Send approved follow-up from the selected platform after audience and link validation; include replay only when ready.",
+              "showWhen": null,
               "subs": null,
               "sources": [],
               "id": "s11-g1-i5"
             },
             {
-              "text": "Send or verify the scheduled follow-up emails.",
+              "text": "Q&A follow-up: Route and resolve unanswered attendee questions with the appropriate owner.",
+              "showWhen": null,
               "subs": null,
               "sources": [],
               "id": "s11-g1-i6"
-            },
-            {
-              "text": "Export or route registration and attendance data as required.",
-              "subs": null,
-              "sources": [],
-              "id": "s11-g1-i7"
-            },
-            {
-              "text": "Record technical issues and template changes for the next webinar.",
-              "subs": null,
-              "sources": [],
-              "id": "s11-g1-i8"
             }
           ]
         },
         {
-          "owner": "Lisa",
+          "owner": "Elina",
           "items": [
             {
-              "text": "Confirm the attendee and no-show audiences are correct.",
+              "text": "Reporting: Compile registration, attendance, engagement, and available survey reports.",
+              "showWhen": null,
               "subs": null,
               "sources": [],
               "id": "s11-g2-i1"
             },
             {
-              "text": "Review follow-up email content before release.",
+              "text": "Closeout: Share performance, lessons learned, outstanding actions, and the agreed on-demand closure date.",
+              "showWhen": null,
               "subs": null,
               "sources": [],
               "id": "s11-g2-i2"
-            },
-            {
-              "text": "Confirm whether attendees and no-shows should receive different messages.",
-              "subs": null,
-              "sources": [],
-              "id": "s11-g2-i3"
-            },
-            {
-              "text": "Review survey responses and engagement results.",
-              "subs": null,
-              "sources": [],
-              "id": "s11-g2-i4"
-            },
-            {
-              "text": "Document lessons learned and recommended content changes.",
-              "subs": null,
-              "sources": [],
-              "id": "s11-g2-i5"
             }
           ]
         }
@@ -1289,24 +919,19 @@
       "id": "d3"
     },
     {
-      "text": "Are certificates always offered, sometimes offered, or never offered?",
+      "text": "What is the standard destination for the upcoming/on-demand webinar link?",
       "sources": [],
       "id": "d4"
     },
     {
-      "text": "What is the standard destination for the upcoming/on-demand webinar link?",
+      "text": "Who owns the final go/no-go approval?",
       "sources": [],
       "id": "d5"
     },
     {
-      "text": "Who owns the final go/no-go approval?",
-      "sources": [],
-      "id": "d6"
-    },
-    {
       "text": "Where will the master checklist and template-change tracker be stored?",
       "sources": [],
-      "id": "d7"
+      "id": "d6"
     }
   ]
 };
