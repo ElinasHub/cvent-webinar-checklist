@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cvent Webinar Checklist · Solventum HIS</title>
+    <meta
+      name="description"
+      content="Internal checklist Elina Glazer and Lisa Paulenich use to run each Solventum HIS Cvent webinar."
+    />
+    <meta name="theme-color" content="#01332B" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <script>
+      /* Project Pages live at /cvent-webinar-checklist/. Relative assets work
+         when that URL ends with a slash. If it does not, point <base> at the
+         directory so styles and scripts still resolve. */
+      (function () {
+        var path = location.pathname;
+        if (path.endsWith("/")) return;
+        var base = /\.html?$/i.test(path) ? path.replace(/[^/]*$/, "") : path + "/";
+        var el = document.createElement("base");
+        el.href = base;
+        document.head.appendChild(el);
+      })();
+    </script>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div id="app"></div>
+    <noscript>
+      <p>This checklist needs JavaScript. It stores webinars in this browser only.</p>
+    </noscript>
+    <script src="schedule.js"></script>
+    <script src="checklist-data.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
