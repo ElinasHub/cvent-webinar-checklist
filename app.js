@@ -56,8 +56,8 @@
       scheduleOverrides: null,
       briefing: null,
       importSummary: null,
-      settings: { certificates: "", polls: "", pollQuestions: "" },
-      checklistVersion: 2,
+      settings: { certificates: "", polls: "", pollQuestions: "", category: "" },
+      checklistVersion: 3,
     };
   }
 
@@ -113,8 +113,9 @@
         certificates: settings.certificates === "yes" || settings.certificates === "no" ? settings.certificates : "",
         polls: settings.polls === "yes" || settings.polls === "no" ? settings.polls : "",
         pollQuestions: stringField(settings.pollQuestions),
+        category: ["CDI Innovation", "Quality", "Spanish", "Italian", "Other"].indexOf(settings.category) === -1 ? "" : settings.category,
       },
-      checklistVersion: 2,
+      checklistVersion: 3,
     };
   }
 
@@ -817,25 +818,30 @@
   function syncLinkedFields(webinar) {
     if (!webinar.briefing) return;
     const sections = webinar.briefing.sections;
-    const title = window.Briefing.valueOf(sections, "descriptions", "title");
-    const time = window.Briefing.valueOf(sections, "dates", "time");
-    const dateText = window.Briefing.valueOf(sections, "dates", "date");
-    const dryText = window.Briefing.valueOf(sections, "dates", "dryRun");
-    webinar.fields.name = title;
-    webinar.fields.timeEt = time;
-    const parsed = window.Briefing.parseEventDate(dateText);
-    if (dateText && !parsed) {
-      webinar.fields.eventDate = "";
-      webinar.briefing.dateWarning = 'Could not read the event date from "' + dateText + '". It was left blank.';
-    } else {
-      webinar.fields.eventDate = parsed;
-      webinar.briefing.dateWarning = "";
+    const titleItem = briefingField(sections, "descriptions", "title");
+    const timeItem = briefingField(sections, "dates", "time");
+    const dateItem = briefingField(sections, "dates", "date");
+    const dryItem = briefingField(sections, "dates", "dryRun");
+    if (titleItem) webinar.fields.name = titleItem.value;
+    if (timeItem) webinar.fields.timeEt = timeItem.value;
+    const dateText = dateItem ? dateItem.value : "";
+    const dryText = dryItem ? dryItem.value : "";
+    if (!dateItem && !dryItem) return;
+    if (dateItem) {
+      const parsed = window.Briefing.parseEventDate(dateText);
+      if (dateText && !parsed) {
+        webinar.fields.eventDate = "";
+        webinar.briefing.dateWarning = 'Could not read the event date from "' + dateText + '". It was left blank.';
+      } else {
+        webinar.fields.eventDate = parsed;
+        webinar.briefing.dateWarning = "";
+      }
     }
     const dry = window.Briefing.parseEventDate(dryText);
     if (dry) {
-      webinar.scheduleOverrides = Object.assign({}, webinar.scheduleOverrides, { s9: dry });
+      webinar.scheduleOverrides = Object.assign({}, webinar.scheduleOverrides, { s10: dry });
     } else if (webinar.scheduleOverrides) {
-      delete webinar.scheduleOverrides.s9;
+      delete webinar.scheduleOverrides.s10;
       if (!Object.keys(webinar.scheduleOverrides).length) webinar.scheduleOverrides = null;
     }
   }
@@ -874,6 +880,9 @@
     const kids = [h("h3", { text: "From the briefing" })];
     if (summary.filled && summary.filled.length) {
       kids.push(h("p", {}, h("strong", { text: "Filled: " }), summary.filled.join(", ") + "."));
+    }
+    if (summary.toFill && summary.toFill.length) {
+      kids.push(h("p", {}, h("strong", { text: "To fill in: " }), summary.toFill.join(", ") + "."));
     }
     if (summary.missing && summary.missing.length) {
       kids.push(h("p", {}, h("strong", { text: "Missing: " }), summary.missing.join(", ") + "."));
@@ -1174,12 +1183,13 @@
     const webinar = blankWebinar();
     webinar.fields.name = built.fields.name;
     webinar.fields.eventDate = built.fields.eventDate;
-    webinar.fields.timeEt = built.fields.timeEt;
+    webinar.fields.timeEt = window.Briefing.formatTimeRange(built.fields.timeStart, built.fields.timeEnd).replace(/\s*ET$/, "");
     webinar.notes = built.notes;
     webinar.scheduleOverrides = built.scheduleOverrides;
     webinar.briefing = built.briefing;
     webinar.importSummary = built.summary;
     webinar.settings = built.settings || webinar.settings;
+    if (built.category) webinar.settings.category = built.category;
     currentTab = "details";
     state.webinars.push(webinar);
     state.activeId = webinar.id;

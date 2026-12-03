@@ -38,6 +38,97 @@
     return "";
   }
 
+  function clockToken(token) {
+    const match = String(token || "").trim().match(/^(\d{1,2})(?::(\d{2}))?\s*(a\.?m\.?|p\.?m\.?)?$/i);
+    if (!match) return null;
+    const hour = Number(match[1]);
+    const minute = match[2] == null ? 0 : Number(match[2]);
+    if (minute > 59 || hour > 23) return null;
+    let period = "";
+    if (match[3]) {
+      period = match[3].toLowerCase().replace(/\./g, "").charAt(0) === "p" ? "pm" : "am";
+      if (hour < 1 || hour > 12) return null;
+    } else if (hour > 12) {
+      period = "24";
+    }
+    return { hour: hour, minute: minute, period: period };
+  }
+
+  function toMinutes(clock, inherited) {
+    if (!clock) return null;
+    let hour = clock.hour;
+    let period = clock.period || inherited || "";
+    if (period === "am" || period === "pm") {
+      if (hour < 1 || hour > 12) return null;
+      if (hour === 12) hour = period === "am" ? 0 : 12;
+      else if (period === "pm") hour += 12;
+    }
+    if (hour > 23) return null;
+    return hour * 60 + clock.minute;
+  }
+
+  function formatMinutes(mins) {
+    let hour = Math.floor(mins / 60);
+    const minute = mins % 60;
+    const period = hour >= 12 ? "PM" : "AM";
+    hour %= 12;
+    if (hour === 0) hour = 12;
+    return hour + ":" + pad(minute) + " " + period;
+  }
+
+  function parseTimeRange(text) {
+    const cleaned = String(text || "")
+      .replace(/\u00a0/g, " ")
+      .replace(/\([^)]*\)/g, " ")
+      .replace(/\b(?:e\.?t\.?|eastern(?:\s+time)?)\b/ig, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (!cleaned) return { start: "", end: "" };
+    const parts = cleaned.split(/\s*(?:\u2013|\u2014|-|\bto\b)\s*/i).filter(Boolean);
+    if (parts.length === 1) {
+      const clock = clockToken(parts[0]);
+      const mins = clock ? toMinutes(clock, "") : null;
+      if (mins == null) return { start: cleaned, end: "" };
+      return { start: formatMinutes(mins), end: "" };
+    }
+    const startClock = clockToken(parts[0]);
+    const endClock = clockToken(parts[1]);
+    if (!startClock || !endClock) return { start: cleaned, end: "" };
+    let inherited = "";
+    if (!startClock.period && (endClock.period === "am" || endClock.period === "pm")) {
+      const endMins = toMinutes(endClock, "");
+      const same = toMinutes(startClock, endClock.period);
+      if (same != null && endMins != null && same < endMins) inherited = endClock.period;
+      else inherited = endClock.period === "pm" ? "am" : "pm";
+    }
+    const startMins = toMinutes(startClock, inherited);
+    const endMins = toMinutes(endClock, "");
+    if (startMins == null || endMins == null) return { start: cleaned, end: "" };
+    return { start: formatMinutes(startMins), end: formatMinutes(endMins) };
+  }
+
+  function formatTimeRange(start, end) {
+    const left = String(start || "").trim();
+    const right = String(end || "").trim();
+    if (!left && !right) return "";
+    if (left && !right) return /\bET\b/i.test(left) ? left : left + " ET";
+    if (!left && right) return /\bET\b/i.test(right) ? right : right + " ET";
+    const leftPeriod = (left.match(/\b(AM|PM)\b/i) || [])[1];
+    const rightPeriod = (right.match(/\b(AM|PM)\b/i) || [])[1];
+    const endLabel = /\bET\b/i.test(right) ? right : right + " ET";
+    if (leftPeriod && rightPeriod && leftPeriod.toUpperCase() === rightPeriod.toUpperCase()) {
+      return left.replace(/\s*(AM|PM)\s*$/i, "") + "\u2013" + endLabel;
+    }
+    return left + "\u2013" + endLabel;
+  }
+
+  function detectCategory(parts) {
+    const blob = (parts || []).filter(Boolean).join("\n");
+    if (/cdi\s*innovation/i.test(blob)) return "CDI Innovation";
+    if (/\bquality\b/i.test(blob)) return "Quality";
+    return "";
+  }
+
   /* Cvent's calendar count: characters with spaces, 5 per line break, 10 per blank line. */
   function cventLength(text) {
     const norm = String(text || "").replace(/\r\n/g, "\n").replace(/\r/g, "\n");
@@ -407,6 +498,9 @@
     const dateText = valueOf(sections, "dates", "date");
     const time = valueOf(sections, "dates", "time");
     const dryText = valueOf(sections, "dates", "dryRun");
+    const eloquaRaw = valueOf(sections, "campaigns", "eloquaName");
+    const sfdcName = valueOf(sections, "campaigns", "sfdcName");
+    const range = parseTimeRange(time);
     const eventDate = parseEventDate(dateText);
     const dryDate = parseEventDate(dryText);
     const longText = valueOf(sections, "descriptions", "long");
@@ -446,7 +540,7 @@
     const filled = [];
     if (title) filled.push("Webinar title");
     if (eventDate) filled.push("Event date");
-    if (time) filled.push("Time (ET)");
+    if (range.start || range.end) filled.push("Time (ET)");
     if (dryDate) filled.push("Dry run date");
     if (longText) filled.push("Long description (" + longCount + " characters)");
     if (shortText) filled.push("Short description (" + shortCount + " characters)");
@@ -455,7 +549,7 @@
     if (moderators && moderators.rows && moderators.rows.length) {
       filled.push(moderators.rows.length === 1 ? "1 moderator" : moderators.rows.length + " moderators");
     }
-    if (valueOf(sections, "campaigns", "sfdcName") || valueOf(sections, "campaigns", "sfdcId") || valueOf(sections, "campaigns", "eloquaName")) {
+    if (sfdcName || valueOf(sections, "campaigns", "sfdcId")) {
       filled.push("Campaigns");
     }
     const emails = byId(sections, "emails");
@@ -485,13 +579,13 @@
     if (title) confirmBits.push("Title: " + title);
     if (eventDate || dateText) confirmBits.push("Date: " + (eventDate || dateText));
     if (time) confirmBits.push("Time (ET): " + time);
-    if (confirmBits.length) putNote(notes, "s2-g1-i4", "Briefing:\n" + confirmBits.join("\n"));
+    if (confirmBits.length) putNote(notes, "s1-g1-i1", "Briefing:\n" + confirmBits.join("\n"));
     const emailSection = byId(sections, "emails");
     if (emailSection && emailSection.rows && emailSection.rows.length) {
       const lines = emailSection.rows.map(function (row) {
         return [row[0], row[1] ? "send " + row[1] : "", row[2] ? "subject " + row[2] : ""].filter(Boolean).join(" — ");
       }).filter(Boolean);
-      if (lines.length) putNote(notes, "s5-g1-i1", "Briefing promotional emails:\n" + lines.join("\n"));
+      if (lines.length) putNote(notes, "s6-g1-i1", "Briefing promotional emails:\n" + lines.join("\n"));
     }
     const setting = function (value) {
       if (value === "Yes") return "yes";
@@ -499,18 +593,45 @@
       return "";
     };
 
+    const toFill = [];
+    sections.forEach(function (section) {
+      (section.fields || []).forEach(function (item) {
+        if (section.id === "campaigns" && item.key === "eloquaName") {
+          item.value = "";
+          item.placeholder = true;
+          item.fillIn = true;
+          if (toFill.indexOf(item.label || "Eloqua campaign name") === -1) toFill.push(item.label || "Eloqua campaign name");
+        }
+      });
+      if (section.fields) {
+        section.fields = section.fields.filter(function (item) {
+          if (section.id === "dates" && (item.key === "date" || item.key === "time" || item.key === "dryRun")) return false;
+          if (section.id === "descriptions" && item.key === "title") return false;
+          return true;
+        });
+      }
+    });
+    missing.forEach(function (label, index) {
+      if (/eloqua campaign name/i.test(label)) missing.splice(index, 1);
+    });
+
     return {
       fields: {
         name: title,
         eventDate: eventDate,
-        timeEt: time,
+        timeStart: range.start,
+        timeEnd: range.end,
+        dryRun: dryText,
       },
+      templateHeader: "",
+      categorySignals: [title, sfdcName, eloquaRaw],
+      category: detectCategory([title, sfdcName, eloquaRaw]),
       settings: {
         certificates: setting(certificates),
         polls: setting(polls),
         pollQuestions: pollQuestions || "",
       },
-      scheduleOverrides: dryDate ? { s9: dryDate } : null,
+      scheduleOverrides: dryDate ? { s10: dryDate } : null,
       notes: notes,
       briefing: {
         expanded: true,
@@ -518,12 +639,21 @@
         counts: { long: longCount, short: shortCount },
         sections: sections,
       },
-      summary: { filled: filled, missing: missing, warnings: warnings },
+      summary: { filled: filled, missing: missing, warnings: warnings, toFill: toFill },
     };
   }
 
   function interpretBlocks(blocks) {
-    return buildFromSections(interpret(blocks));
+    let templateHeader = "";
+    (blocks || []).forEach(function (block) {
+      if (!templateHeader && block.type === "p" && /webinar request/i.test(block.text || "")) {
+        templateHeader = String(block.text).replace(/\s+/g, " ").trim();
+      }
+    });
+    const built = buildFromSections(interpret(blocks));
+    built.templateHeader = templateHeader;
+    built.category = detectCategory((built.categorySignals || []).concat([templateHeader]));
+    return built;
   }
 
   async function encodeShare(webinar) {
@@ -548,6 +678,9 @@
 
   root.Briefing = {
     parseEventDate: parseEventDate,
+    parseTimeRange: parseTimeRange,
+    formatTimeRange: formatTimeRange,
+    detectCategory: detectCategory,
     cventLength: cventLength,
     interpret: interpret,
     interpretBlocks: interpretBlocks,

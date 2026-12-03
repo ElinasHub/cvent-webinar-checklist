@@ -112,27 +112,58 @@
     return /^[\s☐☑□■✓✔]*$/.test(text) && /[☐☑□■✓✔]/.test(text);
   }
 
-  function runIsHighlighted(run) {
-    const props = (run.children || []).filter(function (child) { return child.name === "rPr"; })[0];
+  const BRAND_FILLS = {
+    "01332B": true,
+    "0A6B5C": true,
+    F1F6F4: true,
+    E7F6EE: true,
+    D6F0DF: true,
+    F3F7F5: true,
+    D5E6DE: true,
+    B7D4C8: true,
+    D7EEE3: true,
+  };
+
+  function markerFill(fill) {
+    const value = String(fill || "").toUpperCase();
+    if (!value || value === "AUTO" || value === "FFFFFF") return false;
+    if (BRAND_FILLS[value]) return false;
+    return true;
+  }
+
+  function propsAreHighlighted(props, styleIds) {
     if (!props) return false;
     return (props.children || []).some(function (child) {
-      if (child.name === "highlight") return true;
-      if (child.name === "shd") {
-        const fill = String(child.attrs.fill || "").toUpperCase();
-        return fill && fill !== "AUTO" && fill !== "FFFFFF";
+      if (child.name === "highlight") {
+        const val = String(child.attrs.val || "").toLowerCase();
+        return val !== "none" && val !== "white";
+      }
+      if (child.name === "shd") return markerFill(child.attrs.fill);
+      if (child.name === "rStyle") {
+        const id = child.attrs.val || child.attrs.styleId || "";
+        return !!(styleIds && styleIds[id]);
       }
       return false;
     });
   }
 
-  function paragraphText(paragraph) {
+  function runIsHighlighted(run, styleIds) {
+    const props = (run.children || []).filter(function (child) { return child.name === "rPr"; })[0];
+    return propsAreHighlighted(props, styleIds);
+  }
+
+  function paragraphText(paragraph, styleIds) {
     let out = "";
     let highlighted = false;
     let pending = null;
     let runHighlighted = false;
+    const pPr = (paragraph.children || []).filter(function (child) { return child.name === "pPr"; })[0];
+    if (propsAreHighlighted(pPr && (pPr.children || []).filter(function (child) { return child.name === "rPr"; })[0], styleIds)) {
+      highlighted = true;
+    }
     function walk(node) {
       if (!node || node.type !== "el") return;
-      if (node.name === "r") runHighlighted = runIsHighlighted(node);
+      if (node.name === "r") runHighlighted = runIsHighlighted(node, styleIds);
       if (runHighlighted) highlighted = true;
       if (node.name === "checked") {
         pending = node.attrs.val === "1" ? "1" : "0";
@@ -166,12 +197,16 @@
     return { text: out, highlighted: highlighted };
   }
 
-  function cellText(cell) {
+  function cellText(cell, styleIds) {
     const parts = [];
     let highlighted = false;
+    const tcPr = (cell.children || []).filter(function (child) { return child.name === "tcPr"; })[0];
+    if (tcPr && (tcPr.children || []).some(function (child) { return child.name === "shd" && markerFill(child.attrs.fill); })) {
+      highlighted = true;
+    }
     (cell.children || []).forEach(function (child) {
       if (child.type === "el" && child.name === "p") {
-        const para = paragraphText(child);
+        const para = paragraphText(child, styleIds);
         parts.push(para.text);
         if (para.highlighted) highlighted = true;
       }
@@ -179,20 +214,53 @@
     return { text: parts.join("\n"), highlighted: highlighted };
   }
 
-  function tableRows(table) {
+  function tableRows(table, styleIds) {
     const rows = [];
     (table.children || []).forEach(function (child) {
       if (child.type !== "el" || child.name !== "tr") return;
       const cells = [];
       (child.children || []).forEach(function (cell) {
-        if (cell.type === "el" && cell.name === "tc") cells.push(cellText(cell));
+        if (cell.type === "el" && cell.name === "tc") cells.push(cellText(cell, styleIds));
       });
       rows.push(cells);
     });
     return rows;
   }
 
-  function blocksFromXml(xml) {
+  function highlightedStyleIds(stylesXml) {
+    const ids = {};
+    if (!stylesXml) return ids;
+    const tree = parseXml(stylesXml);
+    const styles = [];
+    function walk(node) {
+      if (!node || node.type !== "el") return;
+      if (node.name === "style") styles.push(node);
+      (node.children || []).forEach(walk);
+    }
+    tree.forEach(walk);
+    const byId = {};
+    styles.forEach(function (style) {
+      const id = style.attrs.styleId;
+      if (id) byId[id] = style;
+    });
+    function styleMarked(id, seen) {
+      if (!id || seen[id]) return false;
+      if (ids[id]) return true;
+      const style = byId[id];
+      if (!style) return false;
+      seen[id] = true;
+      const rPr = (style.children || []).filter(function (child) { return child.name === "rPr"; })[0];
+      if (propsAreHighlighted(rPr, {})) return true;
+      const based = (style.children || []).filter(function (child) { return child.name === "basedOn"; })[0];
+      return based ? styleMarked(based.attrs.val, seen) : false;
+    }
+    Object.keys(byId).forEach(function (id) {
+      if (styleMarked(id, {})) ids[id] = true;
+    });
+    return ids;
+  }
+
+  function blocksFromXml(xml, styleIds) {
     const tree = parseXml(xml);
     let body = null;
     for (let i = 0; i < tree.length; i += 1) {
@@ -204,11 +272,11 @@
     (body.children || []).forEach(function (child) {
       if (child.type !== "el") return;
       if (child.name === "p") {
-        const para = paragraphText(child);
+        const para = paragraphText(child, styleIds);
         const text = para.text.replace(/\u00a0/g, " ").trim();
         if (text) blocks.push({ type: "p", text: text });
       } else if (child.name === "tbl") {
-        blocks.push({ type: "table", rows: tableRows(child) });
+        blocks.push({ type: "table", rows: tableRows(child, styleIds) });
       }
     });
     return blocks;
@@ -270,8 +338,10 @@
     const xmlBytes = files["word/document.xml"];
     if (!xmlBytes) throw new Error("That file is not a Word briefing (.docx).");
     const xml = new TextDecoder("utf-8").decode(xmlBytes);
-    return blocksFromXml(xml);
+    const stylesBytes = files["word/styles.xml"];
+    const styleIds = stylesBytes ? highlightedStyleIds(new TextDecoder("utf-8").decode(stylesBytes)) : {};
+    return blocksFromXml(xml, styleIds);
   }
 
-  root.DocxRead = { readDocx: readDocx, blocksFromXml: blocksFromXml };
+  root.DocxRead = { readDocx: readDocx, blocksFromXml: blocksFromXml, highlightedStyleIds: highlightedStyleIds };
 })(typeof globalThis !== "undefined" ? globalThis : this);
