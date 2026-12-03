@@ -12,57 +12,57 @@ const outPath = path.join(root, "checklist-data.js");
 const SCHEDULES = {
   1: {
     kind: "calendar",
+    days: -49,
+    label: "7 weeks before",
+    reason: "The meeting request starts the setup, about a week before the event is built.",
+  },
+  2: {
+    kind: "calendar",
     days: -42,
     label: "6 weeks before",
     reason: "Stated on the section: approximately six weeks before the event.",
   },
-  2: {
+  3: {
     kind: "calendar",
     days: -35,
     label: "5 weeks before",
-    reason: "Inferred from checklist order: description and content follow initial setup and come before the registration page is built.",
-  },
-  3: {
-    kind: "calendar",
-    days: -28,
-    label: "4 weeks before",
-    reason: "Inferred from checklist order: registration page and speakers follow the description and come before emails.",
+    reason: "Inferred from checklist order: description and content follow event creation and come before the registration page is built.",
   },
   4: {
     kind: "calendar",
-    days: -21,
-    label: "3 weeks before",
-    reason: "Inferred from checklist order: Cvent emails follow the registration page and come before the calendar check.",
+    days: -28,
+    label: "4 weeks before",
+    reason: "Inferred from checklist order: registration, website, speakers, and the session follow the description and come before emails.",
   },
   5: {
+    kind: "calendar",
+    days: -21,
+    label: "3 weeks before",
+    reason: "Inferred from checklist order: Cvent and Eloqua emails follow registration and come before the calendar check.",
+  },
+  6: {
     kind: "calendar",
     days: -14,
     label: "2 weeks before",
     reason: "Inferred from checklist order: the calendar invitation check follows email setup.",
   },
-  6: {
+  7: {
     kind: "calendar",
     days: -10,
     label: "10 days before",
     reason: "Inferred from checklist order: survey setup follows the calendar check and comes before Attendee Hub testing.",
   },
-  7: {
-    kind: "calendar",
-    days: -7,
-    label: "1 week before",
-    reason: "Inferred from checklist order: Attendee Hub and webinar-room testing is the full pass before rehearsal and final QA.",
-  },
   8: {
     kind: "business",
     days: -1,
     label: "1 to 2 business days before",
-    reason: "Stated on the section: one to two business days before. The due date is the last business day before the event, the end of that window. Weekends are skipped.",
+    reason: "Stated on the section: one to two business days before. The due date is the last business day before the event. Weekends are skipped.",
   },
   9: {
     kind: "business",
     days: -3,
     label: "Before final QA (3 business days before)",
-    reason: "Targeted before the final quality check. Three business days before the event, ahead of the 1–2 business day QA window. Weekends are skipped.",
+    reason: "Targeted before the final quality check. Three business days before the event. Weekends are skipped.",
   },
   10: {
     kind: "calendar",
@@ -74,7 +74,7 @@ const SCHEDULES = {
     kind: "business",
     days: 1,
     label: "Next business day",
-    reason: "Post-webinar work, including the recording email the checklist says may go out the next day. The due date is the next business day. Weekends are skipped.",
+    reason: "Post-webinar work. The due date is the next business day. Weekends are skipped.",
   },
 };
 
@@ -100,18 +100,23 @@ function stripSources(input) {
   return { text, sources };
 }
 
+function takeVisibility(text) {
+  const match = String(text).match(/\s\{(certificates|polls)\}\s*$/);
+  if (!match) return { text: String(text).trim(), showWhen: null };
+  return { text: String(text).slice(0, match.index).trim(), showWhen: match[1] };
+}
+
 function splitItem(text) {
   if (!text.includes(";")) return { text, subs: null };
   const colon = text.indexOf(":");
-  if (colon === -1) throw new Error("Semicolon without a colon: " + text);
+  if (colon === -1) return { text, subs: null };
   const head = text.slice(0, colon + 1);
   const rest = text.slice(colon + 1).trim();
   const subs = rest.split(";").map((part) => part.trim()).filter(Boolean);
-  if (subs.length < 2) throw new Error("Expected sub-items: " + text);
+  if (subs.length < 2) return { text, subs: null };
+  if (subs.some((part) => /^[a-z]/.test(part))) return { text, subs: null };
   const rebuilt = head + " " + subs.join("; ");
-  if (rebuilt !== text) {
-    throw new Error("Sub-item split did not preserve wording:\n" + text + "\n" + rebuilt);
-  }
+  if (rebuilt !== text) return { text, subs: null };
   return { text: head, subs };
 }
 
@@ -152,7 +157,10 @@ for (const line of lines) {
     continue;
   }
 
-  if (trimmed.startsWith("Recommended default (note, not a checkbox):")) {
+  if (
+    trimmed.startsWith("Recommended default (note, not a checkbox):") ||
+    trimmed.startsWith("Tip (not a checkbox):")
+  ) {
     if (!section) throw new Error("Note outside a section");
     const { text, sources } = stripSources(trimmed);
     section.notes.push({ text, sources });
@@ -187,22 +195,33 @@ for (const line of lines) {
     continue;
   }
 
-  if (text.startsWith("Recommended default (note, not a checkbox):")) {
+  if (
+    text.startsWith("Recommended default (note, not a checkbox):") ||
+    text.startsWith("Tip (not a checkbox):")
+  ) {
     section.notes.push({ text, sources });
     continue;
   }
 
   if (!group) throw new Error("Bullet without an owner: " + text);
-  const split = splitItem(text);
+  const visible = takeVisibility(text);
+  const split = splitItem(visible.text);
+  const subs = split.subs
+    ? split.subs.map((part) => {
+        const subVisible = takeVisibility(part);
+        return { text: subVisible.text, showWhen: subVisible.showWhen };
+      })
+    : null;
   group.items.push({
     text: split.text,
-    subs: split.subs ? split.subs.map((part) => ({ text: part })) : null,
+    showWhen: visible.showWhen,
+    subs,
     sources,
   });
 }
 
 if (sections.length !== 11) throw new Error("Expected 11 sections, got " + sections.length);
-if (decisions.length !== 7) throw new Error("Expected 7 decisions, got " + decisions.length);
+if (decisions.length !== 6) throw new Error("Expected 6 decisions, got " + decisions.length);
 
 sections.forEach((current) => {
   current.groups.forEach((ownerGroup, groupIndex) => {
@@ -244,8 +263,13 @@ const file =
 fs.writeFileSync(outPath, file);
 
 function canonicalItem(item) {
-  if (!item.subs) return item.text;
-  return item.text + " " + item.subs.map((sub) => sub.text).join("; ");
+  const withFlag = (text, showWhen) => (showWhen ? text + " {" + showWhen + "}" : text);
+  if (!item.subs) return withFlag(item.text, item.showWhen);
+  const body =
+    item.text +
+    " " +
+    item.subs.map((sub) => withFlag(sub.text, sub.showWhen)).join("; ");
+  return withFlag(body, item.showWhen);
 }
 
 const sourceBullets = [];
@@ -253,7 +277,10 @@ for (const line of lines) {
   const trimmed = line.trim();
   const match = trimmed.match(/^- (.+)$/);
   if (match) sourceBullets.push(stripSources(match[1]).text);
-  else if (trimmed.startsWith("Recommended default (note, not a checkbox):")) {
+  else if (
+    trimmed.startsWith("Recommended default (note, not a checkbox):") ||
+    trimmed.startsWith("Tip (not a checkbox):")
+  ) {
     sourceBullets.push(stripSources(trimmed).text);
   }
 }

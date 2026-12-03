@@ -112,11 +112,28 @@
     return /^[\s☐☑□■✓✔]*$/.test(text) && /[☐☑□■✓✔]/.test(text);
   }
 
+  function runIsHighlighted(run) {
+    const props = (run.children || []).filter(function (child) { return child.name === "rPr"; })[0];
+    if (!props) return false;
+    return (props.children || []).some(function (child) {
+      if (child.name === "highlight") return true;
+      if (child.name === "shd") {
+        const fill = String(child.attrs.fill || "").toUpperCase();
+        return fill && fill !== "AUTO" && fill !== "FFFFFF";
+      }
+      return false;
+    });
+  }
+
   function paragraphText(paragraph) {
     let out = "";
+    let highlighted = false;
     let pending = null;
+    let runHighlighted = false;
     function walk(node) {
       if (!node || node.type !== "el") return;
+      if (node.name === "r") runHighlighted = runIsHighlighted(node);
+      if (runHighlighted) highlighted = true;
       if (node.name === "checked") {
         pending = node.attrs.val === "1" ? "1" : "0";
       }
@@ -143,17 +160,23 @@
         return;
       }
       (node.children || []).forEach(walk);
+      if (node.name === "r") runHighlighted = false;
     }
     (paragraph.children || []).forEach(walk);
-    return out;
+    return { text: out, highlighted: highlighted };
   }
 
   function cellText(cell) {
     const parts = [];
+    let highlighted = false;
     (cell.children || []).forEach(function (child) {
-      if (child.type === "el" && child.name === "p") parts.push(paragraphText(child));
+      if (child.type === "el" && child.name === "p") {
+        const para = paragraphText(child);
+        parts.push(para.text);
+        if (para.highlighted) highlighted = true;
+      }
     });
-    return parts.join("\n");
+    return { text: parts.join("\n"), highlighted: highlighted };
   }
 
   function tableRows(table) {
@@ -181,7 +204,8 @@
     (body.children || []).forEach(function (child) {
       if (child.type !== "el") return;
       if (child.name === "p") {
-        const text = paragraphText(child).replace(/\u00a0/g, " ").trim();
+        const para = paragraphText(child);
+        const text = para.text.replace(/\u00a0/g, " ").trim();
         if (text) blocks.push({ type: "p", text: text });
       } else if (child.name === "tbl") {
         blocks.push({ type: "table", rows: tableRows(child) });

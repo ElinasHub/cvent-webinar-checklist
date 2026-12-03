@@ -128,7 +128,7 @@
 
   function isGrid(rows) {
     if (!rows.length) return false;
-    const header = rows[0].map(norm);
+    const header = rows[0].map(function (cell) { return norm(asCell(cell).text); });
     if (header.some(function (cell) { return cell === "name"; }) && header.some(function (cell) { return cell.includes("email"); })) {
       return true;
     }
@@ -207,21 +207,52 @@
     return "";
   }
 
+  function asCell(cell) {
+    if (cell && typeof cell === "object") {
+      return { text: String(cell.text || ""), highlighted: !!cell.highlighted };
+    }
+    return { text: String(cell || ""), highlighted: false };
+  }
+
+  const TEMPLATE_DEFAULTS = {
+    "his-202701-us_en_jan2027 quality webinar": true,
+    "his-quality_webinar-us-2027_01-c": true,
+    "701jw00001kshw8ian": true,
+    "register today i january 2027 solventum quality webinar": true,
+  };
+
+  function isTemplateDefault(text) {
+    const key = String(text || "").replace(/\u00a0/g, " ").replace(/\s+/g, " ").trim().toLowerCase();
+    return !!TEMPLATE_DEFAULTS[key];
+  }
+
+  function blankIfPlaceholder(item, rawText, highlighted) {
+    if (highlighted || isTemplateDefault(item.value) || isTemplateDefault(rawText)) {
+      item.value = "";
+      item.placeholder = true;
+    }
+    return item;
+  }
+
   function rowsToFields(sectionId, rows) {
     const fields = [];
     for (let i = 0; i < rows.length; i += 1) {
-      const cells = rows[i].map(function (cell) { return String(cell || "").trim(); });
-      if (cells.length >= 2 && norm(cells[0])) {
-        const key = matchKey(sectionId, cells[0]);
-        if (key || cells[0].length < 160) {
-          fields.push(field(cells[0], cells.slice(1).join("\n"), key || "extra"));
+      const cells = rows[i].map(asCell);
+      const label = cells[0] ? cells[0].text.trim() : "";
+      if (cells.length >= 2 && norm(label)) {
+        const key = matchKey(sectionId, label);
+        if (key || label.length < 160) {
+          const raw = cells.slice(1).map(function (cell) { return cell.text.trim(); }).join("\n");
+          const highlighted = cells.slice(1).some(function (cell) { return cell.highlighted; });
+          fields.push(blankIfPlaceholder(field(label, raw, key || "extra"), raw, highlighted));
           continue;
         }
       }
-      const only = cells.filter(Boolean);
-      if (only.length === 1 && matchKey(sectionId, only[0]) && rows[i + 1]) {
-        const next = rows[i + 1].map(function (cell) { return String(cell || "").trim(); }).filter(Boolean).join("\n");
-        fields.push(field(only[0], next, matchKey(sectionId, only[0])));
+      if (norm(label) && matchKey(sectionId, label) && rows[i + 1] && cells.length < 2) {
+        const nextCells = rows[i + 1].map(asCell);
+        const raw = nextCells.map(function (cell) { return cell.text.trim(); }).filter(Boolean).join("\n");
+        const highlighted = nextCells.some(function (cell) { return cell.highlighted; });
+        fields.push(blankIfPlaceholder(field(label, raw, matchKey(sectionId, label)), raw, highlighted));
         i += 1;
       }
     }
@@ -235,9 +266,9 @@
   }
 
   function gridRows(rows) {
-    const header = rows[0].map(function (cell) { return String(cell || "").replace(/\s+/g, " ").trim(); });
+    const header = rows[0].map(function (cell) { return asCell(cell).text.replace(/\s+/g, " ").trim(); });
     let checkIndex = -1;
-    if (header.length && isCheckCell(header[0]) && rows.slice(1).every(function (row) { return isCheckCell(row[0] || ""); })) {
+    if (header.length && isCheckCell(header[0]) && rows.slice(1).every(function (row) { return isCheckCell(asCell(row[0]).text); })) {
       checkIndex = 0;
     }
     const columns = [];
@@ -248,16 +279,26 @@
       indexes.push(index);
     });
     const data = [];
+    const placeholders = [];
     rows.slice(1).forEach(function (row) {
-      const checked = checkIndex === -1 ? true : checkedCell(row[checkIndex] || "");
-      const values = indexes.map(function (index) { return cleanValue(row[index] || ""); });
-      const any = values.some(Boolean);
-      if (!any) return;
-      if (checkIndex !== -1 && !checked && !any) return;
-      if (checkIndex !== -1 && !checked && any) data.push(values);
-      else if (checked || checkIndex === -1) data.push(values);
+      const cells = row.map(asCell);
+      const checked = checkIndex === -1 ? true : checkedCell(cells[checkIndex] ? cells[checkIndex].text : "");
+      const rowLabel = cells[0] && cells[0].text ? cells[0].text.replace(/\s+/g, " ").trim() : "row";
+      const values = indexes.map(function (index, columnIndex) {
+        const cell = cells[index] || { text: "", highlighted: false };
+        const cleaned = cleanValue(cell.text);
+        if (cell.highlighted || isTemplateDefault(cleaned)) {
+          placeholders.push(columns[columnIndex] + " for " + rowLabel);
+          return "";
+        }
+        return cleaned;
+      });
+      const any = values.some(Boolean) || placeholders.length;
+      if (!values.some(Boolean) && !cells.some(function (cell) { return cell.highlighted; })) return;
+      if (checkIndex !== -1 && !checked && !values.some(Boolean)) return;
+      if (checked || checkIndex === -1 || values.some(Boolean)) data.push(values);
     });
-    return { columns: columns, rows: data };
+    return { columns: columns, rows: data, placeholders: placeholders };
   }
 
   function emptySections() {
@@ -291,7 +332,9 @@
       if (!current || block.type !== "table") return;
       const rows = block.rows || [];
       if (!rows.length) return;
-      const banner = rows.map(function (row) { return row.join(" "); }).join(" ");
+      const banner = rows.map(function (row) {
+        return row.map(function (cell) { return asCell(cell).text; }).join(" ");
+      }).join(" ");
       if (/webinar request/i.test(banner) && /shaded boxes/i.test(banner)) return;
       const section = byId(sections, current);
       if (current === "speakers") {
@@ -306,6 +349,7 @@
         if (grid.columns.length) {
           section.columns = grid.columns;
           section.rows = (section.rows || []).concat(grid.rows);
+          section.placeholders = (section.placeholders || []).concat(grid.placeholders || []);
         }
         return;
       }
@@ -388,10 +432,15 @@
     }
 
     const missing = [];
+    function addMissing(label) {
+      const clean = String(label || "").replace(/\s+/g, " ").trim();
+      if (clean && missing.indexOf(clean) === -1) missing.push(clean);
+    }
     sections.forEach(function (section) {
       (section.fields || []).forEach(function (item) {
-        if (item.required && !item.value) missing.push(item.label.replace(/\s+/g, " ").trim());
+        if (item.placeholder || (item.required && !item.value)) addMissing(item.label);
       });
+      (section.placeholders || []).forEach(addMissing);
     });
 
     const filled = [];
@@ -416,44 +465,50 @@
 
     const notes = {};
     const speakerBlock = speakerText(speakers);
-    if (speakerBlock) {
-      putNote(notes, "s3-g1-i1", "Briefing speakers:\n" + speakerBlock);
-      putNote(notes, "s3-g1-i2", "Briefing speakers:\n" + speakerBlock);
-      putNote(notes, "s3-g2-i1", "Briefing speakers:\n" + speakerBlock);
-      putNote(notes, "s1-g1-i4-s6", "Briefing: " + speakers.map(function (speaker) { return speaker.fullName; }).filter(Boolean).join("; "));
-      putNote(notes, "s1-g1-i4-s7", "Briefing: " + speakers.map(function (speaker) { return speaker.email; }).filter(Boolean).join("; "));
+    if (speakerBlock) putNote(notes, "s4-g1-i4", "Briefing speakers:\n" + speakerBlock);
+    if (certificates === "Yes") {
+      putNote(notes, "s5-g1-i4", "Briefing: Certificates of completion needed? Yes");
     }
-    if (certificates) {
-      const line = "Briefing: Certificates of completion needed? " + certificates;
-      ["s1-g2-i3", "s4-g1-i6", "s4-g2-i2", "s8-g2-i4"].forEach(function (id) { putNote(notes, id, line); });
-    }
-    if (polls || pollQuestions) {
-      let line = polls ? "Briefing: Use polls during the event? " + polls : "";
-      if (pollQuestions) line = (line ? line + "\n" : "") + "Poll questions: " + pollQuestions;
-      putNote(notes, "s9-g1-i3-s5", line);
-    }
-    if (longText) putNote(notes, "s2-g1-i1", "Briefing long description:\n" + longText);
+    if (pollQuestions) putNote(notes, "s4-g1-i9", "Poll questions:\n" + pollQuestions);
+    if (longText) putNote(notes, "s3-g1-i1", "Briefing long description:\n" + longText);
     if (shortText) {
-      putNote(notes, "s2-g1-i2", "Briefing short description (" + shortCount + " characters, 550 calendar limit):\n" + shortText);
+      putNote(notes, "s3-g1-i2", "Briefing short description (" + shortCount + " characters, 550 calendar limit):\n" + shortText);
     }
-    if (howToJoin) putNote(notes, "s2-g2-i1", "Briefing:\n" + howToJoin);
+    if (howToJoin) putNote(notes, "s3-g2-i1", "Briefing:\n" + howToJoin);
     if (sessionResources || hubResources) {
       const parts = [];
       if (sessionResources) parts.push("Session resources: " + sessionResources);
       if (hubResources) parts.push("Attendee Hub resources: " + hubResources);
-      putNote(notes, "s8-g1-i6", "Briefing:\n" + parts.join("\n"));
+      putNote(notes, "s4-g1-i6", "Briefing:\n" + parts.join("\n"));
     }
     const confirmBits = [];
     if (title) confirmBits.push("Title: " + title);
     if (eventDate || dateText) confirmBits.push("Date: " + (eventDate || dateText));
     if (time) confirmBits.push("Time (ET): " + time);
-    if (confirmBits.length) putNote(notes, "s1-g2-i1", "Briefing:\n" + confirmBits.join("\n"));
+    if (confirmBits.length) putNote(notes, "s2-g1-i4", "Briefing:\n" + confirmBits.join("\n"));
+    const emailSection = byId(sections, "emails");
+    if (emailSection && emailSection.rows && emailSection.rows.length) {
+      const lines = emailSection.rows.map(function (row) {
+        return [row[0], row[1] ? "send " + row[1] : "", row[2] ? "subject " + row[2] : ""].filter(Boolean).join(" — ");
+      }).filter(Boolean);
+      if (lines.length) putNote(notes, "s5-g1-i1", "Briefing promotional emails:\n" + lines.join("\n"));
+    }
+    const setting = function (value) {
+      if (value === "Yes") return "yes";
+      if (value === "No") return "no";
+      return "";
+    };
 
     return {
       fields: {
         name: title,
         eventDate: eventDate,
         timeEt: time,
+      },
+      settings: {
+        certificates: setting(certificates),
+        polls: setting(polls),
+        pollQuestions: pollQuestions || "",
       },
       scheduleOverrides: dryDate ? { s9: dryDate } : null,
       notes: notes,
