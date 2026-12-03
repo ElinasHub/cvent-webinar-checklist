@@ -79,6 +79,10 @@ textarea {
   color: inherit;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 button {
   cursor: pointer;
 }
@@ -551,6 +555,102 @@ textarea::placeholder {
   margin-top: 0.95rem;
   color: var(--ink-soft);
   font-weight: 600;
+}
+
+.link-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin-top: 1rem;
+}
+
+.link-row .fine {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.summary {
+  margin-top: 0.9rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--line-strong);
+  border-left: 4px solid var(--primary-2);
+  border-radius: 10px;
+  background: var(--tint);
+}
+
+.summary h3 {
+  font-size: 1rem;
+  margin-bottom: 0.35rem;
+}
+
+.summary p {
+  margin-top: 0.35rem;
+}
+
+.summary-warn,
+.char-count.is-over,
+.field-hint {
+  color: var(--danger);
+}
+
+.char-count {
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+}
+
+#briefing-panel {
+  margin-top: 0.85rem;
+}
+
+#briefing-panel summary {
+  min-height: 2.75rem;
+  display: flex;
+  align-items: center;
+  color: var(--primary);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.briefing-section {
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
+}
+
+.briefing-section h3 {
+  font-size: 1rem;
+  margin-bottom: 0.6rem;
+}
+
+.speaker-fields {
+  margin: 0.6rem 0 0.8rem;
+  padding: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.speaker-fields legend {
+  padding: 0 0.35rem;
+  font-weight: 700;
+}
+
+.briefing-grid {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 0.5rem;
+}
+
+.briefing-grid th,
+.briefing-grid td {
+  padding: 0.35rem;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.briefing-grid input {
+  min-height: 2.5rem;
 }
 
 #schedule-help {
