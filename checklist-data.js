@@ -37,6 +37,14 @@
     {
       "category": "CDI Innovation",
       "name": "HIS Webinar Template USA CDI"
+    },
+    {
+      "category": "Italian",
+      "name": "HIS Webinar Template EMEA"
+    },
+    {
+      "category": "Spanish",
+      "name": "HIS Webinar Template EMEA"
     }
   ],
   "sections": [

@@ -619,6 +619,17 @@ textarea::placeholder {
   font-weight: 600;
 }
 
+.template-line.is-set {
+  padding: 0.85rem 1rem;
+}
+
+.template-name {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 1.25rem;
+  letter-spacing: -0.01em;
+}
+
 .due-chip {
   display: inline-flex;
   align-items: center;
@@ -687,6 +698,84 @@ main .tablist {
 
 body[data-tab="details"] .checklist-only {
   display: none;
+}
+
+.type-presets {
+  margin-top: 1rem;
+  padding-top: 0.25rem;
+}
+
+.type-presets h3 {
+  margin-top: 1rem;
+  font-size: 1.05rem;
+}
+
+.preset-field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.65rem;
+  margin-top: 0.55rem;
+}
+
+.preset-field input {
+  flex: 1 1 16rem;
+}
+
+.preset-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  background: var(--tint);
+  color: var(--primary);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.promo-table {
+  width: 100%;
+  margin-top: 0.6rem;
+  border-collapse: collapse;
+}
+
+.promo-table th,
+.promo-table td {
+  padding: 0.4rem;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+  text-align: left;
+}
+
+.promo-table input {
+  width: 100%;
+}
+
+.mod-list,
+.mod-edit {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+  list-style: none;
+  padding: 0;
+}
+
+.mod-list li,
+.mod-edit {
+  margin-top: 0.45rem;
+}
+
+#presets-dialog {
+  width: min(42rem, calc(100vw - 2rem));
+  max-height: calc(100vh - 2rem);
+  overflow: auto;
+}
+
+.preset-editor-type {
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
 }
 
 .confirm-tag {

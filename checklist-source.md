@@ -11,6 +11,8 @@ Role: Final approver — Confirm the named go/no-go owner before registration op
 
 Template: Quality — HIS Webinar Template USA Quality
 Template: CDI Innovation — HIS Webinar Template USA CDI
+Template: Italian — HIS Webinar Template EMEA
+Template: Spanish — HIS Webinar Template EMEA
 
 1. Submit the meeting request
 
