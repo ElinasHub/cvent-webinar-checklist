@@ -249,7 +249,7 @@ for (const line of lines) {
 }
 
 if (sections.length !== 12) throw new Error("Expected 12 sections, got " + sections.length);
-if (decisions.length !== 6) throw new Error("Expected 6 decisions, got " + decisions.length);
+if (decisions.length !== 3) throw new Error("Expected 3 decisions, got " + decisions.length);
 
 sections.forEach((current) => {
   current.groups.forEach((ownerGroup, groupIndex) => {

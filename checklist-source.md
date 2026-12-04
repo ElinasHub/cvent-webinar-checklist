@@ -67,10 +67,8 @@ Elina
 8. Survey setup
 
 Elina
-- Under Surveys -> Feedback Surveys, create or link this webinar's evaluation, turn it on, and set who can open it and when it is available.
+- Under Surveys -> Feedback Surveys, create or link this webinar's evaluation, turn it on for attendees only, and set when it is available.
 - Submit a test survey response.
-
-Recommended default (note, not a checkbox): Use Registrants + Always Available when advance testing and access for all registrants are required. If only attendees should complete the survey, use separate attendee and no-show follow-up emails. The usual Cvent follow-up is still one thank-you to everyone who registered, attended or not, unless the brief says otherwise. [Source: Lisa Paulenich in chat | Teams](https://teams.microsoft.com/l/message/19:37a7cf9be10e459ba2ff68bf21f3e9d3@thread.v2/1796308147230?context=%7B%22contextType%22:%22chat%22%7D), [Source: Kathryn Hallgren in chat | Teams](https://teams.microsoft.com/l/message/19:37a7cf9be10e459ba2ff68bf21f3e9d3@thread.v2/1796322615610?context=%7B%22contextType%22:%22chat%22%7D)
 
 9. Final quality check: one to two business days before
 
@@ -123,9 +121,6 @@ Elina
 - Closeout: Share performance, lessons learned, outstanding actions, and the agreed on-demand closure date.
 
 Decisions to finalize as your standard (open questions, each with a free-text answer field)
-- Will follow-up emails always come from Cvent, or are there situations when they should come from Eloqua?
-- Will surveys normally be available to all registrants or attendees only?
-- Will attendees and no-shows receive separate follow-up emails?
 - What is the standard destination for the upcoming/on-demand webinar link?
 - Who owns the final go/no-go approval?
 - Where will the master checklist and template-change tracker be stored?

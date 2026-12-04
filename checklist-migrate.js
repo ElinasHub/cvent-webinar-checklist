@@ -124,24 +124,36 @@
     return next;
   }
 
+  const DECISION_MAP_V4 = {
+    d1: null,
+    d2: null,
+    d3: null,
+    d4: "d1",
+    d5: "d2",
+    d6: "d3",
+  };
+
   function migrate(raw) {
-    if (!raw || raw.checklistVersion >= 3) return raw;
+    if (!raw || raw.checklistVersion >= 4) return raw;
     const next = copy(raw);
     if (!(raw.checklistVersion >= 2)) {
       next.checks = remap(raw.checks, ITEM_MAP_V2, true);
       next.notes = remap(raw.notes, ITEM_MAP_V2, true);
       next.decisions = remap(raw.decisions, DECISION_MAP, true);
     }
-    next.checks = remap(next.checks, ITEM_MAP_V3, false);
-    next.notes = remap(next.notes, ITEM_MAP_V3, false);
-    if (next.scheduleOverrides && next.scheduleOverrides.s9) {
-      const overrides = {};
-      Object.keys(next.scheduleOverrides).forEach(function (key) {
-        overrides[key === "s9" ? "s10" : key] = next.scheduleOverrides[key];
-      });
-      next.scheduleOverrides = overrides;
+    if (!(raw.checklistVersion >= 3)) {
+      next.checks = remap(next.checks, ITEM_MAP_V3, false);
+      next.notes = remap(next.notes, ITEM_MAP_V3, false);
+      if (next.scheduleOverrides && next.scheduleOverrides.s9) {
+        const overrides = {};
+        Object.keys(next.scheduleOverrides).forEach(function (key) {
+          overrides[key === "s9" ? "s10" : key] = next.scheduleOverrides[key];
+        });
+        next.scheduleOverrides = overrides;
+      }
     }
-    next.checklistVersion = 3;
+    next.decisions = remap(next.decisions, DECISION_MAP_V4, false);
+    next.checklistVersion = 4;
     return next;
   }
 

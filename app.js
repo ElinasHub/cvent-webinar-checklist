@@ -57,7 +57,7 @@
       briefing: null,
       importSummary: null,
       settings: { certificates: "", polls: "", pollQuestions: "", category: "" },
-      checklistVersion: 3,
+      checklistVersion: 4,
     };
   }
 
@@ -115,7 +115,7 @@
         pollQuestions: stringField(settings.pollQuestions),
         category: ["CDI Innovation", "Quality", "Spanish", "Italian", "Other"].indexOf(settings.category) === -1 ? "" : settings.category,
       },
-      checklistVersion: 3,
+      checklistVersion: 4,
     };
   }
 

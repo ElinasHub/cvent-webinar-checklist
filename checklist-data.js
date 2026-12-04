@@ -452,7 +452,7 @@
           "owner": "Elina",
           "items": [
             {
-              "text": "Under Surveys -> Feedback Surveys, create or link this webinar's evaluation, turn it on, and set who can open it and when it is available.",
+              "text": "Under Surveys -> Feedback Surveys, create or link this webinar's evaluation, turn it on for attendees only, and set when it is available.",
               "showWhen": null,
               "schedule": null,
               "subs": null,
@@ -472,22 +472,7 @@
           ]
         }
       ],
-      "notes": [
-        {
-          "text": "Recommended default (note, not a checkbox): Use Registrants + Always Available when advance testing and access for all registrants are required. If only attendees should complete the survey, use separate attendee and no-show follow-up emails. The usual Cvent follow-up is still one thank-you to everyone who registered, attended or not, unless the brief says otherwise.",
-          "sources": [
-            {
-              "label": "Lisa Paulenich in chat | Teams",
-              "url": "https://teams.microsoft.com/l/message/19:37a7cf9be10e459ba2ff68bf21f3e9d3@thread.v2/1796308147230?context=%7B%22contextType%22:%22chat%22%7D"
-            },
-            {
-              "label": "Kathryn Hallgren in chat | Teams",
-              "url": "https://teams.microsoft.com/l/message/19:37a7cf9be10e459ba2ff68bf21f3e9d3@thread.v2/1796322615610?context=%7B%22contextType%22:%22chat%22%7D"
-            }
-          ],
-          "id": "s8-note1"
-        }
-      ],
+      "notes": [],
       "troubleshooting": null
     },
     {
@@ -828,34 +813,19 @@
   "decisionsHint": "Open questions, each with a free-text answer field.",
   "decisions": [
     {
-      "text": "Will follow-up emails always come from Cvent, or are there situations when they should come from Eloqua?",
+      "text": "What is the standard destination for the upcoming/on-demand webinar link?",
       "sources": [],
       "id": "d1"
     },
     {
-      "text": "Will surveys normally be available to all registrants or attendees only?",
+      "text": "Who owns the final go/no-go approval?",
       "sources": [],
       "id": "d2"
     },
     {
-      "text": "Will attendees and no-shows receive separate follow-up emails?",
-      "sources": [],
-      "id": "d3"
-    },
-    {
-      "text": "What is the standard destination for the upcoming/on-demand webinar link?",
-      "sources": [],
-      "id": "d4"
-    },
-    {
-      "text": "Who owns the final go/no-go approval?",
-      "sources": [],
-      "id": "d5"
-    },
-    {
       "text": "Where will the master checklist and template-change tracker be stored?",
       "sources": [],
-      "id": "d6"
+      "id": "d3"
     }
   ]
 };

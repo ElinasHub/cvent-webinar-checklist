@@ -15,7 +15,7 @@ function assert(condition, message) {
 }
 
 assert(checklist.sections.length === 12, "expected 12 sections");
-assert(checklist.decisions.length === 6, "expected 6 decisions");
+assert(checklist.decisions.length === 3, "expected 3 decisions");
 
 const ids = new Set();
 let leaves = 0;
@@ -55,12 +55,12 @@ checklist.sections.forEach(function (section) {
 });
 
 assert(leaves === 55, "expected 55 checkboxes, got " + leaves);
-assert(links === 7, "expected 7 source links, got " + links);
+assert(links === 5, "expected 5 source links, got " + links);
 assert(checklist.sections[0].groups[0].owner === "Elina", "section 1 owner");
 assert(checklist.sections[2].groups.map(function (group) { return group.owner; }).join(",") === "Lisa,Elina", "section 3 owners");
 assert(checklist.sections[8].groups[0].owner === "Lisa", "final QA is Lisa");
 assert(checklist.sections[9].groups[0].owner === "Lisa", "rehearsal is Lisa");
-assert(checklist.sections[7].notes.length >= 1, "survey note");
+assert(checklist.sections[7].notes.length === 0, "survey note removed");
 assert(checklist.sections[10].troubleshooting.lines.length === 7, "troubleshooting lines");
 assert(!checklist.sections.some(function (section) {
   return section.groups.some(function (group) {
@@ -86,6 +86,12 @@ assert(checklist.sections[3].groups.length === 1 && checklist.sections[3].groups
   return item.text === "Get the registration page approved by stakeholders." && checklist.sections[3].groups[0].owner === "Elina";
 }), "stakeholder approval is Elina");
 assert(!checklist.decisions.some(function (item) { return item.text.indexOf("certificates always") !== -1; }), "certificate decision removed");
+assert(!checklist.decisions.some(function (item) { return /Eloqua|registrants or attendees|separate follow-up/i.test(item.text); }), "decided questions removed");
+assert(checklist.decisions.map(function (item) { return item.id; }).join(",") === "d1,d2,d3", "decision ids");
+assert(checklist.decisions[0].text.indexOf("standard destination") !== -1, "destination question kept");
+assert(checklist.sections[7].groups[0].items[0].text.indexOf("attendees only") !== -1, "survey is attendees only");
+assert(!JSON.stringify(checklist).includes("separate attendee and no-show"), "no separate follow-up wording");
+assert(!JSON.stringify(checklist).includes("all registrants"), "no all-registrants survey wording");
 
 function iso(event, index) {
   return schedule.formatISODate(schedule.targetDate(checklist.sections[index].schedule, event));
