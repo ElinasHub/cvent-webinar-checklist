@@ -61,7 +61,7 @@ Elina
 
 7. Calendar invitation
 
-Elina
+Lisa
 - Send the calendar invite when the brief calls for one, and include people who register later.
 
 8. Survey setup

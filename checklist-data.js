@@ -420,7 +420,7 @@
       },
       "groups": [
         {
-          "owner": "Elina",
+          "owner": "Lisa",
           "items": [
             {
               "text": "Send the calendar invite when the brief calls for one, and include people who register later.",

@@ -82,6 +82,8 @@ assert(checklist.sections[4].groups[0].items.some(function (item) {
   return item.text === "Build thank you for signing up email in Cvent and get it approved.";
 }), "signing-up email kept");
 assert(checklist.sections[5].title.indexOf("Eloqua") === 0, "eloqua section");
+assert(checklist.sections[6].groups.length === 1 && checklist.sections[6].groups[0].owner === "Lisa", "calendar invite is Lisa");
+assert(checklist.sections[6].groups[0].items[0].text === "Send the calendar invite when the brief calls for one, and include people who register later.", "calendar invite wording");
 assert(checklist.sections[3].groups.length === 1 && checklist.sections[3].groups[0].items.some(function (item) {
   return item.text === "Get the registration page approved by stakeholders." && checklist.sections[3].groups[0].owner === "Elina";
 }), "stakeholder approval is Elina");
