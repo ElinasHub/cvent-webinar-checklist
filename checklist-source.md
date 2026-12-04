@@ -32,7 +32,6 @@ Elina
 - Review the email and Attendee Hub notification settings. Use manual during setup and testing. Select Create event and wait for processing. Verify the event code and meeting-request link on Overview so you can confirm the submitted record was configured.
 - Open Details → Event Features. Verify Registration, Website, Speakers, Agenda, Attendee Hub and Surveys are enabled. Record approved template deviations in the template-change tracker.
 - Open Details → Event Information and review the long description and event metadata. Compare the campaign fields, Airtable project and category to the submitted request and brief.
-- Review Integrations if the brief calls for one. Both compared Quality events displayed No integrations found.
 
 3. Build the website and registration process
 
@@ -60,7 +59,6 @@ Lisa
 Elina
 - Go to Email → Event Emails. Review registration confirmation, cancellation confirmation, the day-before reminder and the day-of reminder. Check the From and Reply-To fields against hiswebinars@solventum.com. Update subject, body, title, dates, data tags, registration or join CTAs and any calendar link.
 - Treat the registration confirmation as the thank-you-for-signing-up email unless a separate email is specified. Preview and send an approved test to verify the recipient experience.
-- Create the calendar invitation email if required. The Quality template did not include the reference webinar's custom calendar email or its all-registrants follow-up.
 - Prepare one Cvent follow-up for all accepted registrants, including attendees and no-shows. Use the December 3 webinar's all-registrants follow-up as a reference. Verify the audience, recording CTA, evaluation CTA eligibility and the final tracked resource URL from the separate follow-up ticket. Add the approved resource name and description. Set the approved next-day send date/time after confirming recording readiness. Use TBD when the send date is awaiting approval.
 - If the brief requires a certificate, use Attendees → Badges and Certificates. Configure the certificate, enable self-printing for the intended attendee registration type, verify attendance eligibility, add the certificate link to the follow-up and download it as a test attendee. {certificates-yes}
 - Check active vs. manual send settings, time zone, dates, audience and competing sends. Schedule approved communications after testing.
@@ -101,7 +99,6 @@ Elina and Lisa
 Elina
 - Check Email Overview for sent, pending, accepted and undeliverable counts for the follow-up. {target:after}
 - Run the saved reports for this webinar's series: Claravine registration tracking, session attendance and registration history, and session feedback. Group registrations by Cvent Reference ID, map them to Claravine placements, and reconcile totals, including blanks and test records. Verify filters and schedules. Compile registration, attendance, engagement, replay and survey results, and share closeout actions and the replay closure date. {target:after}
-- Hand the master checklist and template-change tracker to Lisa for the agreed SharePoint folder. {target:after}
 
 Decisions to confirm
 - Confirm owner  Replay and upcoming webinar CTA destinations. For each CTA, specify the exact destination to use. For example, choose the new event's Cvent registration page for an upcoming webinar or its Attendee Hub session page for the replay. Confirm who supplies the final link and when.

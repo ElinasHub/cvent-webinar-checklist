@@ -212,16 +212,6 @@
               "sources": [],
               "actions": [],
               "id": "s2-g1-i6"
-            },
-            {
-              "text": "Review Integrations if the brief calls for one. Both compared Quality events displayed No integrations found.",
-              "showWhen": null,
-              "schedule": null,
-              "scheduleId": null,
-              "subs": null,
-              "sources": [],
-              "actions": [],
-              "id": "s2-g1-i7"
             }
           ]
         }
@@ -443,7 +433,7 @@
               "id": "s5-g1-i2"
             },
             {
-              "text": "Create the calendar invitation email if required. The Quality template did not include the reference webinar's custom calendar email or its all-registrants follow-up.",
+              "text": "Prepare one Cvent follow-up for all accepted registrants, including attendees and no-shows. Use the December 3 webinar's all-registrants follow-up as a reference. Verify the audience, recording CTA, evaluation CTA eligibility and the final tracked resource URL from the separate follow-up ticket. Add the approved resource name and description. Set the approved next-day send date/time after confirming recording readiness. Use TBD when the send date is awaiting approval.",
               "showWhen": null,
               "schedule": null,
               "scheduleId": null,
@@ -453,16 +443,6 @@
               "id": "s5-g1-i3"
             },
             {
-              "text": "Prepare one Cvent follow-up for all accepted registrants, including attendees and no-shows. Use the December 3 webinar's all-registrants follow-up as a reference. Verify the audience, recording CTA, evaluation CTA eligibility and the final tracked resource URL from the separate follow-up ticket. Add the approved resource name and description. Set the approved next-day send date/time after confirming recording readiness. Use TBD when the send date is awaiting approval.",
-              "showWhen": null,
-              "schedule": null,
-              "scheduleId": null,
-              "subs": null,
-              "sources": [],
-              "actions": [],
-              "id": "s5-g1-i4"
-            },
-            {
               "text": "If the brief requires a certificate, use Attendees → Badges and Certificates. Configure the certificate, enable self-printing for the intended attendee registration type, verify attendance eligibility, add the certificate link to the follow-up and download it as a test attendee.",
               "showWhen": "certificates-yes",
               "schedule": null,
@@ -470,7 +450,7 @@
               "subs": null,
               "sources": [],
               "actions": [],
-              "id": "s5-g1-i5"
+              "id": "s5-g1-i4"
             },
             {
               "text": "Check active vs. manual send settings, time zone, dates, audience and competing sends. Schedule approved communications after testing.",
@@ -480,7 +460,7 @@
               "subs": null,
               "sources": [],
               "actions": [],
-              "id": "s5-g1-i6"
+              "id": "s5-g1-i5"
             }
           ]
         }
@@ -837,22 +817,6 @@
               "sources": [],
               "actions": [],
               "id": "s9-g3-i2"
-            },
-            {
-              "text": "Hand the master checklist and template-change tracker to Lisa for the agreed SharePoint folder.",
-              "showWhen": null,
-              "schedule": {
-                "kind": "business",
-                "days": 1,
-                "label": "Next business day",
-                "reason": "Stated on the section: the next business day. Weekends are skipped.",
-                "id": "after"
-              },
-              "scheduleId": "after",
-              "subs": null,
-              "sources": [],
-              "actions": [],
-              "id": "s9-g3-i3"
             }
           ]
         }

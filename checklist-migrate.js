@@ -234,6 +234,23 @@
     "s9-g3-i2": "s9-g3-i3",
   };
 
+  const ITEM_MAP_V8 = {
+    "s2-g1-i7": null,
+  };
+
+  /* Drop the calendar-invitation email. Later rows in that group move up
+     so a saved check stays on the follow-up, certificate, and send steps. */
+  const ITEM_MAP_V9 = {
+    "s5-g1-i3": null,
+    "s5-g1-i4": "s5-g1-i3",
+    "s5-g1-i5": "s5-g1-i4",
+    "s5-g1-i6": "s5-g1-i5",
+  };
+
+  const ITEM_MAP_V10 = {
+    "s9-g3-i3": null,
+  };
+
   function remapCarry(bag, map) {
     const out = {};
     Object.keys(bag || {}).forEach(function (key) {
@@ -256,7 +273,7 @@
   }
 
   function migrate(raw) {
-    if (!raw || raw.checklistVersion >= 7) return raw;
+    if (!raw || raw.checklistVersion >= 10) return raw;
     const next = copy(raw);
     if (!(raw.checklistVersion >= 2)) {
       next.checks = remap(raw.checks, ITEM_MAP_V2, true);
@@ -294,9 +311,21 @@
         next.scheduleOverrides = overrides;
       }
     }
-    next.checks = remapCarry(next.checks, ITEM_MAP_V7);
-    next.notes = remapCarry(next.notes, ITEM_MAP_V7);
-    next.checklistVersion = 7;
+    if (!(raw.checklistVersion >= 7)) {
+      next.checks = remapCarry(next.checks, ITEM_MAP_V7);
+      next.notes = remapCarry(next.notes, ITEM_MAP_V7);
+    }
+    if (!(raw.checklistVersion >= 8)) {
+      next.checks = remapCarry(next.checks, ITEM_MAP_V8);
+      next.notes = remapCarry(next.notes, ITEM_MAP_V8);
+    }
+    if (!(raw.checklistVersion >= 9)) {
+      next.checks = remapCarry(next.checks, ITEM_MAP_V9);
+      next.notes = remapCarry(next.notes, ITEM_MAP_V9);
+    }
+    next.checks = remapCarry(next.checks, ITEM_MAP_V10);
+    next.notes = remapCarry(next.notes, ITEM_MAP_V10);
+    next.checklistVersion = 10;
     return next;
   }
 
