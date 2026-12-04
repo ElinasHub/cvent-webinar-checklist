@@ -99,7 +99,6 @@ Elina and Lisa
 Elina
 - Check Email Overview for sent, pending, accepted and undeliverable counts for the follow-up. {target:after}
 - Run the saved reports for this webinar's series: Claravine registration tracking, session attendance and registration history, and session feedback. Group registrations by Cvent Reference ID, map them to Claravine placements, and reconcile totals, including blanks and test records. Verify filters and schedules. Compile registration, attendance, engagement, replay and survey results, and share closeout actions and the replay closure date. {target:after}
-- Hand the master checklist and template-change tracker to Lisa for the agreed SharePoint folder. {target:after}
 
 Decisions to confirm
 - Confirm owner  Replay and upcoming webinar CTA destinations. For each CTA, specify the exact destination to use. For example, choose the new event's Cvent registration page for an upcoming webinar or its Attendee Hub session page for the replay. Confirm who supplies the final link and when.

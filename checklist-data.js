@@ -817,22 +817,6 @@
               "sources": [],
               "actions": [],
               "id": "s9-g3-i2"
-            },
-            {
-              "text": "Hand the master checklist and template-change tracker to Lisa for the agreed SharePoint folder.",
-              "showWhen": null,
-              "schedule": {
-                "kind": "business",
-                "days": 1,
-                "label": "Next business day",
-                "reason": "Stated on the section: the next business day. Weekends are skipped.",
-                "id": "after"
-              },
-              "scheduleId": "after",
-              "subs": null,
-              "sources": [],
-              "actions": [],
-              "id": "s9-g3-i3"
             }
           ]
         }
