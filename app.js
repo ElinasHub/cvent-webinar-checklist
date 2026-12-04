@@ -441,7 +441,9 @@
       '<span id="switcher-label">Webinars</span><span class="caret" aria-hidden="true">▾</span></button>' +
       '<div id="switcher-panel" class="switcher-panel" hidden>' +
       '<div id="switcher-lists"></div>' +
-      '<button type="button" id="new-webinar" class="btn btn-primary">New webinar</button>' +
+      '<button type="button" id="upload-briefing-list" class="btn btn-primary btn-upload">Upload briefing</button>' +
+      '<p class="upload-help">Creates a new checklist and fills in the webinar details from your brief (.docx).</p>' +
+      '<button type="button" id="new-webinar" class="btn">New webinar</button>' +
       "</div></div>" +
       '<div class="overall"><p id="overall-count" class="progress-count"></p>' +
       '<div id="overall-bar" class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Overall checklist progress"><span id="overall-fill" class="progress-fill"></span></div>' +
@@ -449,6 +451,10 @@
       '<p class="storage-note">No backend. Data stays in this browser.</p>' +
       "</header>" +
       '<div class="toolbar" role="region" aria-label="Checklist tools">' +
+      '<div class="upload-briefing">' +
+      '<button type="button" id="briefing-btn" class="btn btn-primary btn-upload">Upload briefing</button>' +
+      '<p class="upload-help">Creates a new checklist and fills in the webinar details from your brief (.docx).</p>' +
+      "</div>" +
       '<div class="segment checklist-only" role="group" aria-label="Filter by owner">' +
       '<button type="button" id="filter-all">All</button>' +
       '<button type="button" id="filter-elina">Elina</button>' +
@@ -456,7 +462,6 @@
       "</div>" +
       '<label class="toggle checklist-only" for="hide-completed"><input id="hide-completed" type="checkbox"> Hide completed</label>' +
       '<div class="toolbar-actions">' +
-      '<button type="button" id="briefing-btn" class="btn btn-primary">New from briefing</button>' +
       '<button type="button" id="export-btn" class="btn">Export</button>' +
       '<button type="button" id="import-btn" class="btn">Import</button>' +
       '<button type="button" id="print-btn" class="btn">Print</button>' +
@@ -657,8 +662,13 @@
       event.target.value = "";
       if (file) importJson(file);
     });
-    document.getElementById("briefing-btn").addEventListener("click", function () {
+    function openBriefingPicker() {
       document.getElementById("briefing-file").click();
+    }
+    document.getElementById("briefing-btn").addEventListener("click", openBriefingPicker);
+    document.getElementById("upload-briefing-list").addEventListener("click", function () {
+      closeSwitcher();
+      openBriefingPicker();
     });
     document.getElementById("briefing-file").addEventListener("change", function (event) {
       const file = event.target.files && event.target.files[0];
@@ -1009,7 +1019,7 @@
     const body = document.getElementById("briefing-body");
     muteBriefing = true;
     if (!webinar.briefing) {
-      body.replaceChildren(h("p", { class: "fine", text: "No briefing has been imported for this webinar." }));
+      body.replaceChildren(h("p", { class: "fine", text: "No briefing has been uploaded for this webinar." }));
       muteBriefing = false;
       return;
     }
@@ -1271,7 +1281,7 @@
     renderAll();
     const summary = document.getElementById("import-summary");
     if (summary) summary.scrollIntoView({ block: "nearest" });
-    setStatus("Created a checklist from the briefing. No boxes were checked.");
+    setStatus("Uploaded the briefing. Created a new checklist and filled in the webinar details. No boxes were checked.");
   }
 
   function fillForm(webinar) {

@@ -26,7 +26,7 @@ There is no backend. Webinars, checks, notes, and decisions stay in this browser
 - **Decisions to finalize** are open questions with free-text answers, saved with that webinar.
 - Filter by All, Elina, or Lisa. Elina and Lisa both see the shared items. Hide completed items when you want a shorter list.
 - Each section shows a target date counted back from the event date, and an Overdue flag when unfinished work is past that date. Open **How target dates are calculated** on the webinar for the exact rule.
-- Use **New from briefing** to upload a Cvent / Quality Webinar Request `.docx`. The page reads it in the browser and opens a new checklist with the title, event date, time, dry-run date, briefing details, and notes filled in. It does not check any boxes. A `.docx` can contain names and emails; nothing from a briefing is stored in this repository.
+- Use **Upload briefing** to choose a Cvent / Quality Webinar Request `.docx`. That creates a new checklist and fills in the webinar details from the brief. It does not check any boxes. A `.docx` can contain names and emails; nothing from a briefing is stored in this repository.
 - Each checklist has its own address (`#/w/...`). **Copy link** opens it in this browser. **Copy share link** puts that webinar in the address so someone else, such as Lisa, can import it. The share link contains the webinar's details.
 - Use the webinar switcher to create, switch, duplicate, archive, or delete. Deleting asks you to confirm.
 - Export JSON for a backup and import it in another browser. Print, or copy the checklist as text, when you need a copy outside the page.
