@@ -238,6 +238,15 @@
     "s2-g1-i7": null,
   };
 
+  /* Drop the calendar-invitation email. Later rows in that group move up
+     so a saved check stays on the follow-up, certificate, and send steps. */
+  const ITEM_MAP_V9 = {
+    "s5-g1-i3": null,
+    "s5-g1-i4": "s5-g1-i3",
+    "s5-g1-i5": "s5-g1-i4",
+    "s5-g1-i6": "s5-g1-i5",
+  };
+
   function remapCarry(bag, map) {
     const out = {};
     Object.keys(bag || {}).forEach(function (key) {
@@ -260,7 +269,7 @@
   }
 
   function migrate(raw) {
-    if (!raw || raw.checklistVersion >= 8) return raw;
+    if (!raw || raw.checklistVersion >= 9) return raw;
     const next = copy(raw);
     if (!(raw.checklistVersion >= 2)) {
       next.checks = remap(raw.checks, ITEM_MAP_V2, true);
@@ -302,9 +311,13 @@
       next.checks = remapCarry(next.checks, ITEM_MAP_V7);
       next.notes = remapCarry(next.notes, ITEM_MAP_V7);
     }
-    next.checks = remapCarry(next.checks, ITEM_MAP_V8);
-    next.notes = remapCarry(next.notes, ITEM_MAP_V8);
-    next.checklistVersion = 8;
+    if (!(raw.checklistVersion >= 8)) {
+      next.checks = remapCarry(next.checks, ITEM_MAP_V8);
+      next.notes = remapCarry(next.notes, ITEM_MAP_V8);
+    }
+    next.checks = remapCarry(next.checks, ITEM_MAP_V9);
+    next.notes = remapCarry(next.notes, ITEM_MAP_V9);
+    next.checklistVersion = 9;
     return next;
   }
 
