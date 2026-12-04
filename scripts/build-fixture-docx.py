@@ -68,6 +68,27 @@ def highlighted_cell(parts):
     return cell_xml("<w:p>" + "".join(runs) + "</w:p>")
 
 
+def shaded_cell(text, fill):
+    return (
+        '<w:tc><w:tcPr><w:shd w:val="clear" w:color="auto" w:fill="'
+        + fill
+        + '"/></w:tcPr>'
+        + paras(text)
+        + "</w:tc>"
+    )
+
+
+def styled_cell(text, style="Placeholder"):
+    inner = (
+        '<w:p><w:r><w:rPr><w:rStyle w:val="'
+        + style
+        + '"/></w:rPr><w:t xml:space="preserve">'
+        + escape(text)
+        + "</w:t></w:r></w:p>"
+    )
+    return cell_xml(inner)
+
+
 def stacked(label, value):
     return row([cell(label, 2)]) + row([cell(value, 2)])
 
@@ -190,17 +211,14 @@ parts.append(p("6 Campaigns"))
 parts.append(
     table(
         [
-            pair("SFDC campaign name", "SAMPLE-Quality-Webinar"),
+            row([
+                cell("SFDC campaign name"),
+                shaded_cell("SAMPLE-Quality-Webinar", "F1F6F4"),
+            ]),
             pair("SFDC campaign ID", "701Jw00001KsHW8IAN"),
             row([
                 cell("Eloqua campaign name"),
-                highlighted_cell([
-                    ("HIS-", False),
-                    ("202701", True),
-                    ("-us_en_", False),
-                    ("Jan2027", True),
-                    (" Quality Webinar", False),
-                ]),
+                cell("HIS-SAMPLE-ELOQUA-NOT-DEFAULT"),
             ]),
         ]
     )
@@ -220,8 +238,18 @@ parts.append(
                 ]),
                 cell("A sample preview"),
             ]),
-            row([cell("Email 2"), cell(""), cell("Sample reminder for the fictional webinar"), cell("Sample reminder preview")]),
-            row([cell("Email 3 (last call)"), cell("March 18, 2027"), cell("Sample last call"), cell("Sample last-call preview")]),
+            row([
+                cell("Email 2"),
+                cell(""),
+                shaded_cell("March 2027 reminder subject", "FFF2CC"),
+                cell("Sample reminder preview"),
+            ]),
+            row([
+                cell("Email 3 (last call)"),
+                cell("March 18, 2027"),
+                styled_cell("Styled placeholder subject"),
+                cell("Sample last-call preview"),
+            ]),
         ]
     )
 )
@@ -287,4 +315,15 @@ with zipfile.ZipFile(OUT, "w", compression=zipfile.ZIP_DEFLATED) as zf:
     zf.writestr("[Content_Types].xml", content_types)
     zf.writestr("_rels/.rels", rels)
     zf.writestr("word/document.xml", document)
+    zf.writestr(
+        "word/styles.xml",
+        """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:style w:type="character" w:styleId="Placeholder">
+    <w:name w:val="Placeholder"/>
+    <w:rPr><w:highlight w:val="yellow"/></w:rPr>
+  </w:style>
+</w:styles>
+""",
+    )
 print("wrote", OUT)

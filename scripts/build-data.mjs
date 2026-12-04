@@ -38,39 +38,45 @@ const SCHEDULES = {
     kind: "calendar",
     days: -21,
     label: "3 weeks before",
-    reason: "Inferred from checklist order: Cvent and Eloqua emails follow registration and come before the calendar check.",
+    reason: "Cvent event emails are built about three weeks before the event.",
   },
   6: {
+    kind: "calendar",
+    days: -21,
+    label: "3 weeks before",
+    reason: "Eloqua invitation emails are built about three weeks before the event.",
+  },
+  7: {
     kind: "calendar",
     days: -14,
     label: "2 weeks before",
     reason: "Inferred from checklist order: the calendar invitation check follows email setup.",
   },
-  7: {
+  8: {
     kind: "calendar",
     days: -10,
     label: "10 days before",
-    reason: "Inferred from checklist order: survey setup follows the calendar check and comes before Attendee Hub testing.",
+    reason: "Inferred from checklist order: survey setup follows the calendar check and comes before final QA.",
   },
-  8: {
+  9: {
     kind: "business",
     days: -1,
     label: "1 to 2 business days before",
     reason: "Stated on the section: one to two business days before. The due date is the last business day before the event. Weekends are skipped.",
   },
-  9: {
+  10: {
     kind: "business",
     days: -3,
     label: "Before final QA (3 business days before)",
     reason: "Targeted before the final quality check. Three business days before the event. Weekends are skipped.",
   },
-  10: {
+  11: {
     kind: "calendar",
     days: 0,
     label: "Webinar day",
     reason: "The event date.",
   },
-  11: {
+  12: {
     kind: "business",
     days: 1,
     label: "Next business day",
@@ -89,21 +95,40 @@ let mode = "preamble";
 
 function stripSources(input) {
   const sources = [];
+  const actions = [];
   let text = input.replace(/\s*\[([^\]]+)\]\(([^)]+)\)/g, (_, label, url) => {
-    if (!label.startsWith("Source: ")) {
-      throw new Error("Link is not a Source link: " + label);
+    if (label.startsWith("Source: ")) {
+      sources.push({ label: label.slice("Source: ".length), url });
+      return "";
     }
-    sources.push({ label: label.slice("Source: ".length), url });
-    return "";
+    if (label.startsWith("Action: ")) {
+      actions.push({ label: label.slice("Action: ".length), url });
+      return "";
+    }
+    throw new Error("Link is not a Source or Action link: " + label);
   });
   text = text.replace(/[,\s]+$/g, "").trim();
-  return { text, sources };
+  return { text, sources, actions };
 }
 
 function takeVisibility(text) {
   const match = String(text).match(/\s\{(certificates|polls)\}\s*$/);
   if (!match) return { text: String(text).trim(), showWhen: null };
   return { text: String(text).slice(0, match.index).trim(), showWhen: match[1] };
+}
+
+function takeDue(text) {
+  const match = String(text).match(/\s\{due:([+-]?\d+)\}\s*$/);
+  if (!match) return { text: String(text).trim(), schedule: null };
+  const days = Number(match[1]);
+  return {
+    text: String(text).slice(0, match.index).trim(),
+    schedule: {
+      kind: "calendar",
+      days,
+      label: days === 1 ? "The day after the event" : days + " days from the event",
+    },
+  };
 }
 
 function splitItem(text) {
@@ -181,7 +206,7 @@ for (const line of lines) {
     throw new Error("Unrecognized line: " + trimmed);
   }
 
-  const { text, sources } = stripSources(bullet[1]);
+  const { text, sources, actions } = stripSources(bullet[1]);
   if (!text) throw new Error("Empty bullet: " + trimmed);
 
   if (mode === "decisions") {
@@ -204,7 +229,8 @@ for (const line of lines) {
   }
 
   if (!group) throw new Error("Bullet without an owner: " + text);
-  const visible = takeVisibility(text);
+  const due = takeDue(text);
+  const visible = takeVisibility(due.text);
   const split = splitItem(visible.text);
   const subs = split.subs
     ? split.subs.map((part) => {
@@ -215,12 +241,14 @@ for (const line of lines) {
   group.items.push({
     text: split.text,
     showWhen: visible.showWhen,
+    schedule: due.schedule,
     subs,
     sources,
+    actions,
   });
 }
 
-if (sections.length !== 11) throw new Error("Expected 11 sections, got " + sections.length);
+if (sections.length !== 12) throw new Error("Expected 12 sections, got " + sections.length);
 if (decisions.length !== 6) throw new Error("Expected 6 decisions, got " + decisions.length);
 
 sections.forEach((current) => {
@@ -264,12 +292,14 @@ fs.writeFileSync(outPath, file);
 
 function canonicalItem(item) {
   const withFlag = (text, showWhen) => (showWhen ? text + " {" + showWhen + "}" : text);
-  if (!item.subs) return withFlag(item.text, item.showWhen);
+  const withDue = (text) =>
+    item.schedule ? text + " {due:" + (item.schedule.days > 0 ? "+" : "") + item.schedule.days + "}" : text;
+  if (!item.subs) return withDue(withFlag(item.text, item.showWhen));
   const body =
     item.text +
     " " +
     item.subs.map((sub) => withFlag(sub.text, sub.showWhen)).join("; ");
-  return withFlag(body, item.showWhen);
+  return withDue(withFlag(body, item.showWhen));
 }
 
 const sourceBullets = [];
@@ -313,7 +343,10 @@ function collect(sources) {
 }
 for (const current of sections) {
   for (const ownerGroup of current.groups) {
-    for (const item of ownerGroup.items) collect(item.sources);
+    for (const item of ownerGroup.items) {
+      collect(item.sources);
+      collect(item.actions);
+    }
   }
   for (const note of current.notes) collect(note.sources);
   if (current.troubleshooting) {
