@@ -56,7 +56,11 @@ checklist.sections.forEach(function (section) {
   }
 });
 
-assert(leaves === 43, "expected 43 checkboxes, got " + leaves);
+assert(leaves === 42, "expected 42 checkboxes, got " + leaves);
+assert(checklist.sections[1].groups[0].items.length === 6, "section 2 has six items");
+assert(checklist.sections[1].groups[0].items[5].text.indexOf("Event Information") !== -1, "section 2 ends at event information");
+assert(!JSON.stringify(checklist).includes("Review Integrations"), "integrations item removed");
+assert(!JSON.stringify(checklist).includes("No integrations found"), "integrations note removed");
 assert(links === 0, "expected 0 source links, got " + links);
 assert(checklist.sections[0].groups[0].items[0].actions[0].label === "Open request form", "request form link");
 assert(checklist.sections[4].groups[0].items[4].showWhen === "certificates-yes", "certificate only when yes");
@@ -131,7 +135,7 @@ const carried = migrate({
   },
   decisions: { d1: "Hub page" },
 });
-assert(carried.checklistVersion === 7, "migrates to version 7");
+assert(carried.checklistVersion === 8, "migrates to version 8");
 assert(carried.checks["s8-g2-i1"] === true && carried.checks["s8-g1-i3"] == null, "both QA checks become the joint item");
 assert(carried.checks["s9-g3-i2"] === true && carried.checks["s9-g3-i1"] == null, "reporting check moves past the new email row");
 assert(carried.checks["s9-g3-i3"] === true, "handoff check moves with the reporting row");
@@ -141,7 +145,18 @@ assert(carried.checks["s3-g1-i5"] === true, "test registration stays");
 assert(carried.notes["s8-g2-i1"].indexOf("Journey checked.") !== -1 && carried.notes["s8-g2-i1"].indexOf("Short QA note.") !== -1, "both QA notes carry over");
 assert(carried.notes["s4-g1-i3"] === "Recording enabled.", "unchanged item note stays");
 assert(carried.decisions.d1 === "Hub page", "decisions stay");
-const current = migrate({ checklistVersion: 7, checks: { "s9-g3-i1": true } });
-assert(current.checks["s9-g3-i1"] === true, "version 7 is left as saved");
+const from7 = migrate({
+  checklistVersion: 7,
+  checks: { "s9-g3-i1": true, "s2-g1-i6": true, "s2-g1-i7": true, "s1-g1-i1": true },
+  notes: { "s2-g1-i7": "Sample integrations note.", "s2-g1-i6": "Metadata checked." },
+  decisions: { d2: "Sample answer" },
+});
+assert(from7.checklistVersion === 8, "version 7 advances");
+assert(from7.checks["s2-g1-i7"] == null && from7.notes["s2-g1-i7"] == null, "integrations check and note drop");
+assert(from7.checks["s2-g1-i6"] === true && from7.notes["s2-g1-i6"] === "Metadata checked.", "neighboring section 2 state stays");
+assert(from7.checks["s9-g3-i1"] === true && from7.checks["s1-g1-i1"] === true, "other checks stay on their ids");
+assert(from7.decisions.d2 === "Sample answer", "decision text stays");
+const current = migrate({ checklistVersion: 8, checks: { "s9-g3-i1": true, "s2-g1-i6": true } });
+assert(current.checklistVersion === 8 && current.checks["s9-g3-i1"] === true && current.checks["s2-g1-i6"] === true, "version 8 is left as saved");
 
 console.log("verify ok");

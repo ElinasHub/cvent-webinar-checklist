@@ -234,6 +234,10 @@
     "s9-g3-i2": "s9-g3-i3",
   };
 
+  const ITEM_MAP_V8 = {
+    "s2-g1-i7": null,
+  };
+
   function remapCarry(bag, map) {
     const out = {};
     Object.keys(bag || {}).forEach(function (key) {
@@ -256,7 +260,7 @@
   }
 
   function migrate(raw) {
-    if (!raw || raw.checklistVersion >= 7) return raw;
+    if (!raw || raw.checklistVersion >= 8) return raw;
     const next = copy(raw);
     if (!(raw.checklistVersion >= 2)) {
       next.checks = remap(raw.checks, ITEM_MAP_V2, true);
@@ -294,9 +298,13 @@
         next.scheduleOverrides = overrides;
       }
     }
-    next.checks = remapCarry(next.checks, ITEM_MAP_V7);
-    next.notes = remapCarry(next.notes, ITEM_MAP_V7);
-    next.checklistVersion = 7;
+    if (!(raw.checklistVersion >= 7)) {
+      next.checks = remapCarry(next.checks, ITEM_MAP_V7);
+      next.notes = remapCarry(next.notes, ITEM_MAP_V7);
+    }
+    next.checks = remapCarry(next.checks, ITEM_MAP_V8);
+    next.notes = remapCarry(next.notes, ITEM_MAP_V8);
+    next.checklistVersion = 8;
     return next;
   }
 

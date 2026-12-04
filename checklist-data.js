@@ -212,16 +212,6 @@
               "sources": [],
               "actions": [],
               "id": "s2-g1-i6"
-            },
-            {
-              "text": "Review Integrations if the brief calls for one. Both compared Quality events displayed No integrations found.",
-              "showWhen": null,
-              "schedule": null,
-              "scheduleId": null,
-              "subs": null,
-              "sources": [],
-              "actions": [],
-              "id": "s2-g1-i7"
             }
           ]
         }

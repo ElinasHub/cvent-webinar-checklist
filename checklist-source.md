@@ -32,7 +32,6 @@ Elina
 - Review the email and Attendee Hub notification settings. Use manual during setup and testing. Select Create event and wait for processing. Verify the event code and meeting-request link on Overview so you can confirm the submitted record was configured.
 - Open Details → Event Features. Verify Registration, Website, Speakers, Agenda, Attendee Hub and Surveys are enabled. Record approved template deviations in the template-change tracker.
 - Open Details → Event Information and review the long description and event metadata. Compare the campaign fields, Airtable project and category to the submitted request and brief.
-- Review Integrations if the brief calls for one. Both compared Quality events displayed No integrations found.
 
 3. Build the website and registration process
 
