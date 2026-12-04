@@ -9,79 +9,31 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const sourcePath = process.argv[2] || path.join(root, "checklist-source.md");
 const outPath = path.join(root, "checklist-data.js");
 
+function sched(kind, days, label, reason, id) {
+  const entry = { kind, days, label, reason };
+  if (id) entry.id = id;
+  return entry;
+}
+
 const SCHEDULES = {
-  1: {
-    kind: "calendar",
-    days: -49,
-    label: "7 weeks before",
-    reason: "The meeting request starts the setup, about a week before the event is built.",
-  },
-  2: {
-    kind: "calendar",
-    days: -42,
-    label: "6 weeks before",
-    reason: "Stated on the section: approximately six weeks before the event.",
-  },
-  3: {
-    kind: "calendar",
-    days: -35,
-    label: "5 weeks before",
-    reason: "Inferred from checklist order: description and content follow event creation and come before the registration page is built.",
-  },
-  4: {
-    kind: "calendar",
-    days: -28,
-    label: "4 weeks before",
-    reason: "Inferred from checklist order: registration, website, speakers, and the session follow the description and come before emails.",
-  },
-  5: {
-    kind: "calendar",
-    days: -21,
-    label: "3 weeks before",
-    reason: "Cvent event emails are built about three weeks before the event.",
-  },
-  6: {
-    kind: "calendar",
-    days: -21,
-    label: "3 weeks before",
-    reason: "Eloqua invitation emails are built about three weeks before the event.",
-  },
-  7: {
-    kind: "calendar",
-    days: -14,
-    label: "2 weeks before",
-    reason: "Inferred from checklist order: the calendar invitation check follows email setup.",
-  },
-  8: {
-    kind: "calendar",
-    days: -10,
-    label: "10 days before",
-    reason: "Inferred from checklist order: survey setup follows the calendar check and comes before final QA.",
-  },
-  9: {
-    kind: "business",
-    days: -1,
-    label: "1 to 2 business days before",
-    reason: "Stated on the section: one to two business days before. The due date is the last business day before the event. Weekends are skipped.",
-  },
-  10: {
-    kind: "business",
-    days: -3,
-    label: "Before final QA (3 business days before)",
-    reason: "Targeted before the final quality check. Three business days before the event. Weekends are skipped.",
-  },
-  11: {
-    kind: "calendar",
-    days: 0,
-    label: "Webinar day",
-    reason: "The event date.",
-  },
-  12: {
-    kind: "business",
-    days: 1,
-    label: "Next business day",
-    reason: "Post-webinar work. The due date is the next business day. Weekends are skipped.",
-  },
+  1: [sched("calendar", -49, "7 weeks before", "Stated on the section: target 7 weeks before.")],
+  2: [sched("calendar", -42, "6 weeks before", "Stated on the section: target 6 weeks before.")],
+  3: [sched("calendar", -28, "4 weeks before", "Stated on the section: target 4 weeks before.")],
+  4: [sched("calendar", -28, "4 weeks before", "Stated on the section: target 4 weeks before.")],
+  5: [sched("calendar", -21, "3 weeks before", "Stated on the section: target 3 weeks before.")],
+  6: [
+    sched("calendar", -21, "Invitations 3 weeks before", "Stated on the section: invitations 3 weeks before.", "invitations"),
+    sched("calendar", -14, "Calendar 2 weeks before", "Stated on the section: calendar 2 weeks before.", "calendar"),
+  ],
+  7: [sched("calendar", -10, "10 days before", "Stated on the section: target 10 days before.")],
+  8: [
+    sched("business", -3, "Rehearsal 3 business days before", "Stated on the section: rehearsal 3 business days before. Weekends are skipped.", "rehearsal"),
+    sched("business", -1, "Final QA 1 to 2 business days before", "Stated on the section: final QA 1 to 2 business days before. The due date is the last business day before the event. Weekends are skipped.", "qa"),
+  ],
+  9: [
+    sched("calendar", 0, "Webinar day", "Stated on the section: webinar day.", "day"),
+    sched("business", 1, "Next business day", "Stated on the section: the next business day. Weekends are skipped.", "after"),
+  ],
 };
 
 const raw = fs.readFileSync(sourcePath, "utf8");
@@ -89,6 +41,8 @@ const lines = raw.split(/\r?\n/);
 
 const sections = [];
 const decisions = [];
+const roles = [];
+const templateChoices = [];
 let section = null;
 let group = null;
 let mode = "preamble";
@@ -111,10 +65,26 @@ function stripSources(input) {
   return { text, sources, actions };
 }
 
-function takeVisibility(text) {
-  const match = String(text).match(/\s\{(certificates|polls)\}\s*$/);
-  if (!match) return { text: String(text).trim(), showWhen: null };
-  return { text: String(text).slice(0, match.index).trim(), showWhen: match[1] };
+function takeMarkers(text) {
+  let rest = String(text).trim();
+  let showWhen = null;
+  let target = null;
+  for (let guard = 0; guard < 4; guard += 1) {
+    const vis = rest.match(/\s\{(certificates-yes|certificates|polls)\}\s*$/);
+    if (vis) {
+      showWhen = vis[1];
+      rest = rest.slice(0, vis.index).trim();
+      continue;
+    }
+    const tag = rest.match(/\s\{target:([a-z0-9-]+)\}\s*$/);
+    if (tag) {
+      target = tag[1];
+      rest = rest.slice(0, tag.index).trim();
+      continue;
+    }
+    break;
+  }
+  return { text: rest, showWhen, target };
 }
 
 function takeDue(text) {
@@ -152,11 +122,13 @@ for (const line of lines) {
   const sectionMatch = trimmed.match(/^(\d+)\.\s+(.+)$/);
   if (sectionMatch) {
     const number = Number(sectionMatch[1]);
+    const schedules = SCHEDULES[number];
     section = {
       id: "s" + number,
       number,
       title: sectionMatch[2],
-      schedule: SCHEDULES[number],
+      schedule: schedules[0],
+      schedules,
       groups: [],
       notes: [],
       troubleshooting: null,
@@ -168,7 +140,19 @@ for (const line of lines) {
     continue;
   }
 
-  if (trimmed.startsWith("Decisions to finalize")) {
+  if (trimmed.startsWith("Role: ")) {
+    const parts = trimmed.slice(6).split(/\s+—\s+/);
+    roles.push({ title: parts[0].trim(), text: parts.slice(1).join(" — ").trim() });
+    continue;
+  }
+
+  if (trimmed.startsWith("Template: ")) {
+    const parts = trimmed.slice(10).split(/\s+—\s+/);
+    templateChoices.push({ category: parts[0].trim(), name: parts.slice(1).join(" — ").trim() });
+    continue;
+  }
+
+  if (trimmed.startsWith("Decisions to finalize") || trimmed.startsWith("Decisions to confirm")) {
     mode = "decisions";
     section = null;
     group = null;
@@ -229,27 +213,32 @@ for (const line of lines) {
   }
 
   if (!group) throw new Error("Bullet without an owner: " + text);
-  const due = takeDue(text);
-  const visible = takeVisibility(due.text);
-  const split = splitItem(visible.text);
+  const marked = takeMarkers(text);
+  const split = splitItem(marked.text);
   const subs = split.subs
     ? split.subs.map((part) => {
-        const subVisible = takeVisibility(part);
+        const subVisible = takeMarkers(part);
         return { text: subVisible.text, showWhen: subVisible.showWhen };
       })
     : null;
+  const schedule = marked.target
+    ? (section.schedules || []).find((entry) => entry.id === marked.target)
+    : null;
+  if (marked.target && !schedule) throw new Error("Unknown target " + marked.target + " on " + split.text);
   group.items.push({
     text: split.text,
-    showWhen: visible.showWhen,
-    schedule: due.schedule,
+    showWhen: marked.showWhen,
+    schedule: schedule || null,
+    scheduleId: marked.target,
     subs,
     sources,
     actions,
   });
 }
 
-if (sections.length !== 12) throw new Error("Expected 12 sections, got " + sections.length);
-if (decisions.length !== 6) throw new Error("Expected 6 decisions, got " + decisions.length);
+if (sections.length !== 9) throw new Error("Expected 9 sections, got " + sections.length);
+if (decisions.length !== 2) throw new Error("Expected 2 decisions, got " + decisions.length);
+if (roles.length !== 6) throw new Error("Expected 6 roles, got " + roles.length);
 
 sections.forEach((current) => {
   current.groups.forEach((ownerGroup, groupIndex) => {
@@ -272,9 +261,11 @@ decisions.forEach((decision, index) => {
 
 const payload = {
   ownersLine: "Owners: Elina + Lisa",
+  roles,
+  templateChoices,
   sections,
-  decisionsTitle: "Decisions to finalize as your standard",
-  decisionsHint: "Open questions, each with a free-text answer field.",
+  decisionsTitle: "Decisions to confirm",
+  decisionsHint: "Each decision has a free-text answer field.",
   decisions,
 };
 
@@ -292,14 +283,13 @@ fs.writeFileSync(outPath, file);
 
 function canonicalItem(item) {
   const withFlag = (text, showWhen) => (showWhen ? text + " {" + showWhen + "}" : text);
-  const withDue = (text) =>
-    item.schedule ? text + " {due:" + (item.schedule.days > 0 ? "+" : "") + item.schedule.days + "}" : text;
-  if (!item.subs) return withDue(withFlag(item.text, item.showWhen));
+  const withTarget = (text) => (item.scheduleId ? text + " {target:" + item.scheduleId + "}" : text);
+  if (!item.subs) return withFlag(withTarget(item.text), item.showWhen);
   const body =
     item.text +
     " " +
     item.subs.map((sub) => withFlag(sub.text, sub.showWhen)).join("; ");
-  return withDue(withFlag(body, item.showWhen));
+  return withFlag(withTarget(body), item.showWhen);
 }
 
 const sourceBullets = [];

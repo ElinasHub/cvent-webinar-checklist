@@ -2,130 +2,101 @@ Cvent Webinar Checklist
 
 Owners: Elina + Lisa
 
-Webinar: __________________________
-Event date: _______________________
-Cvent event/template: ______________
-Marketing owner: ___________________
+Role: Requester / webinar owner — Provides the completed brief, campaign and project details, speaker materials and event decisions. Approves the public title, copy and attendee experience.
+Role: Elina / Marketing Operations — Checks the brief, submits the request, configures Cvent, builds and tests emails and registration, coordinates approvals, and compiles reporting.
+Role: Lisa / webinar producer — Confirms Studio and moderator setup, leads rehearsal and live production, verifies the recording and replay, and coordinates post-event actions.
+Role: Campaign and tracking owners — Supply Salesforce and Eloqua campaign values and Claravine tracking. Confirm launch, promotion and follow-up dates and resource URLs.
+Role: Speakers and moderators — Provide or approve presenter materials, test access, attend rehearsal, and carry out their assigned live roles.
+Role: Final approver — Confirm the named go/no-go owner before registration opens and before the broadcast.
+
+Template: Quality — HIS Webinar Template USA Quality
+Template: CDI Innovation — HIS Webinar Template USA CDI
 
 1. Submit the meeting request
 
 Elina
-- Open the HIS Standard Meeting Request Form and submit it for this webinar. [Action: Open request form](https://web.cvent.com/p/673ca1de-3181-487a-8693-c8949ac51c22/meetings_management/874c17a9-ba83-4d67-8b37-2a5451a997a2?goToSMMFormId=874c17a9-ba83-4d67-8b37-2a5451a997a2)
-- In Webinar details, select Live and enter this program's duration, replay window, series status, captions, and attendance. Finish the submission, then open the request in Cvent and use Links for the event. [Source: Reference webinar | Cvent](https://events.app.cvent.com/events/home?evtstub=30351f35-2110-420f-b12c-771191112eb7)
+- Open the HIS Standard Meeting Request Form. Enter HIS, USAC, the appropriate Quality or CDI Innovation category, requester name/email, English, the approved external title, Virtual, United States and the Airtable project name. [Action: Open request form](https://web.cvent.com/p/673ca1de-3181-487a-8693-c8949ac51c22/meetings_management/874c17a9-ba83-4d67-8b37-2a5451a997a2?goToSMMFormId=874c17a9-ba83-4d67-8b37-2a5451a997a2)
+- Enter the Salesforce L5 tactic name and ID and the Eloqua campaign name from their respective briefing fields. Select Online Event/Webinar as Lead Source – Most Recent. Confirm any discrepancy in campaign naming with Marketing Ops.
+- Enter Email 1 (first promo) → Send date as Campaign launch date. Use the approved launch time if supplied. Enter the session start and end from the brief, select Eastern [US & Canada], and enter the long description. Verify Cvent and External.
+- Select Next Page. Set webinar type to Live and choose the duration matching the start and end times. Select OnDemand Yes for 30 days, Webinar series No, No captions or translations are needed for this event, and 250–500 anticipated attendees for U.S. webinars.
+- Elina submits the form and opens Cvent Events. Open the matching title and date from Events, or use the request's event link if available. Record the event code. Confirm that the overview offers Set up event.
 
-2. Create the event: approximately six weeks before
+2. Apply the template for the webinar type
 
 Elina
-- Apply the approved webinar template when creating the event.
-- When applying the template, select hiswebinars@solventum.com as the email sender. Otherwise, each email may need to be updated manually. [Source: Lisa Paulenich in chat | Teams](https://teams.microsoft.com/l/message/19:37a7cf9be10e459ba2ff68bf21f3e9d3@thread.v2/1796308147230?context=%7B%22contextType%22:%22chat%22%7D)
-- Open Details -> Event Features and turn on Registration, Website, Speakers, Agenda, Attendee Hub, and Surveys.
-- Record any changes made to the standard template in the template-change tracker.
+- From the submitted event's Overview, select Set up event → Use template. Filter Template category to HIS Templates. Leave Event Category unset so both U.S. templates appear under Meeting.
+- In New event, verify the selected source says EVENT TEMPLATE and shows the template for the webinar type. Enter or confirm the new title, session date, both times and Eastern time zone. The template wizard can supply a placeholder title and schedule.
+- Verify Meeting, Virtual, English, USA, HIS, USAC, External and Cvent. Verify the planner and set Planner Email to hiswebinars@solventum.com. The template wizard displayed Lisa Paulenich and this mailbox as defaults when checked.
+- Review the email and Attendee Hub notification settings. Use manual during setup and testing. Select Create event and wait for processing. Verify the event code and meeting-request link on Overview so you can confirm the submitted record was configured.
+- Open Details → Event Features. Verify Registration, Website, Speakers, Agenda, Attendee Hub and Surveys are enabled. Record approved template deviations in the template-change tracker.
+- Open Details → Event Information and review the long description and event metadata. Compare the campaign fields, Airtable project and category to the submitted request and brief.
+- Review Integrations if the brief calls for one. Both compared Quality events displayed No integrations found.
 
-3. Webinar description and content
+3. Build the website and registration process
+
+Elina
+- Open Website → Site Designer. In the page selector, preview the landing page and edit the widgets that carry the public title, date/time, description, images, presenter content and Register CTA. Preserve approved branding and layout. Confirm the CTA enters this event's registration path. In Summary, check the month-specific registration headline separately from the event title and date.
+- In Details → Registration Types, verify No Registration Type and Approved Virtual attendees. In Registration → Admission Items, verify Event Registration. The Quality template supplied both types and Unlimited capacity. Verify the actual deadline. Both Quality events showed a cutoff one minute before the end. Change eligibility, capacity or cutoff when the approved brief calls for it.
+- Under Registration → Registration Process, open the registration designer. Review Register now and Confirmation pages, required attendee fields, consent language, routing, confirmation instructions and applicable links. Save and preview the pages.
+- In Marketing → Weblinks → Create link, choose Registration and set the approved Claravine code as the Cvent Reference ID. Create and test a link for each approved placement.
+- Run a test registration through the new link. Check the confirmation page, email, calendar link, session access and registration record. Have stakeholders approve the site before opening registration and sharing the link.
+
+4. Configure speakers, session and Attendee Hub
+
+Elina
+- Go to Speakers → Speaker List. Add the speakers from the briefing and enter name, approved email, title, company, biography and headshot. Verify category and Display to Attendees. Review how speaker cards render. Send the approved presenter instructions and access link.
+- Go to Agenda → Session List. Create an Included Virtual session if the template has none. The fresh Quality template had zero sessions. Set the approved session title, date, start and end, long description, How to Join instructions and Included availability. Set Display on agenda to Yes and assign each speaker. Save, reopen and check the actual session times. Cvent stores event and session times independently.
+- Open Agenda → Session List → webinar session → Video Settings → Edit. Use Live → Live stream → Studio → Cvent Video Player. Set "Do you want to record this session?" to Yes and "Recording availability after session is over" to "Available as an on-demand video." Save and verify the 30-day replay access. In the session's Attendee Hub tab, assign the named moderators and verify Video host and Audience engagement permissions.
 
 Lisa
-- Provide the final webinar-specific description.
-- Keep the webinar-specific content to approximately 602 characters when the standard joining instructions will also be included.
+- Open Attendee Hub → Website and App and review the attendee session page, links, resource visibility and access. Add approved PDFs or resource links from the brief. Configure polls and Q&A when called for. Confirm the poll controls and visibility during rehearsal. Verify Hub access as an attendee and make the intended surfaces live after approval.
+
+5. Configure Cvent emails and optional certificates
 
 Elina
-- Add the standard How to Join the Webinar instructions.
+- Go to Email → Event Emails. Review registration confirmation, cancellation confirmation, the day-before reminder and the day-of reminder. Check the From and Reply-To fields against hiswebinars@solventum.com. Update subject, body, title, dates, data tags, registration or join CTAs and any calendar link.
+- Treat the registration confirmation as the thank-you-for-signing-up email unless a separate email is specified. Preview and send an approved test to verify the recipient experience.
+- Create the calendar invitation email if required. The Quality template did not include the reference webinar's custom calendar email or its all-registrants follow-up.
+- Prepare one Cvent follow-up for all accepted registrants, including attendees and no-shows. Use the December 3 webinar's all-registrants follow-up as a reference. Verify the audience, recording CTA, evaluation CTA eligibility and the final tracked resource URL from the separate follow-up ticket. Add the approved resource name and description. Set the approved next-day send date/time after confirming recording readiness. Use TBD when the send date is awaiting approval.
+- If the brief requires a certificate, use Attendees → Badges and Certificates. Configure the certificate, enable self-printing for the intended attendee registration type, verify attendance eligibility, add the certificate link to the follow-up and download it as a test attendee. {certificates-yes}
+- Check active vs. manual send settings, time zone, dates, audience and competing sends. Schedule approved communications after testing.
 
-4. Registration, website, speakers, and session
-
-Elina
-- Under Registration -> Admission Items, set the registration deadline, capacity, and registration types.
-- Under Registration -> Registration Process, open Site Designer and set the Register now and Confirmation pages, including required fields and consent text.
-- Under Marketing -> Weblinks, create a tracked registration link for each approved campaign placement. [Source: Reference webinar | Cvent](https://events.app.cvent.com/events/home?evtstub=30351f35-2110-420f-b12c-771191112eb7)
-- Under Speakers -> Speaker List, add or update each speaker's name, email, title, company, bio, and headshot, and set Display to Attendees when they should be visible.
-- Send each speaker the correct presenter access information.
-- Under Agenda -> Session List, add or update one Included virtual session with the approved public title, start and end, description, and How to Join instructions. Set Display on agenda to Yes and assign the speakers.
-- Under the session Video Settings, choose Live -> Live stream -> Studio -> Cvent Video Player. Turn recording on when a replay is required, and set when attendees can watch it.
-- Under the session Attendee Hub tab, add the live-event moderators and assign Video host and Audience engagement permissions.
-- Engagement: Add this webinar's poll questions to the session. Confirm the poll setup path in Cvent. {polls}
-- Submit a test registration from the new registration link.
-- Get the registration page approved by stakeholders.
-
-5. Cvent emails
+6. Coordinate Eloqua invites and calendar
 
 Elina
-- Open Email -> Event Emails and set up registration confirmation, cancellation confirmation, and the day-before and day-of reminders. Set From and Reply-To to hiswebinars@solventum.com.
-- Build thank you for signing up email in Cvent and get it approved.
-- Set up a thank you email the day after the webinar ends to allow for the recording. {due:+1}
-- Set up the certificate of completion: Create it under Attendees, then Badges and Certificates, or Certificates if that is the label in this account; On the certificate Details tab, choose Edit and turn on self-printing for the attendee registration type only; In the follow-up email, keep the certificate section and insert the certificate link; Register as a test attendee and download the certificate {certificates}
-- Set the scheduled send dates and times.
+- Build and get approval for all three Eloqua promo emails. Use each approved send date, subject, preview text and tracked registration URL. Confirm Email 1 aligns to the Cvent campaign launch date. {target:invitations}
+- Use the briefing's short description for the calendar invitation. Confirm the date, ET time, join instructions and attendee access. If the brief calls for a calendar invite, include later registrants via the approved registration/calendar workflow. {target:calendar}
 
-6. Eloqua emails
+7. Configure the during-webinar evaluation
 
 Elina
-- Build 3 invitation emails and get approvals.
-
-7. Calendar invitation
-
-Elina
-- Send the calendar invite when the brief calls for one, and include people who register later.
-
-8. Survey setup
-
-Elina
-- Under Surveys -> Feedback Surveys, create or link this webinar's evaluation, turn it on, and set who can open it and when it is available.
-- Submit a test survey response.
-
-Recommended default (note, not a checkbox): Use Registrants + Always Available when advance testing and access for all registrants are required. If only attendees should complete the survey, use separate attendee and no-show follow-up emails. The usual Cvent follow-up is still one thank-you to everyone who registered, attended or not, unless the brief says otherwise. [Source: Lisa Paulenich in chat | Teams](https://teams.microsoft.com/l/message/19:37a7cf9be10e459ba2ff68bf21f3e9d3@thread.v2/1796308147230?context=%7B%22contextType%22:%22chat%22%7D), [Source: Kathryn Hallgren in chat | Teams](https://teams.microsoft.com/l/message/19:37a7cf9be10e459ba2ff68bf21f3e9d3@thread.v2/1796322615610?context=%7B%22contextType%22:%22chat%22%7D)
-
-9. Final quality check: one to two business days before
+- Go to Surveys → Feedback Surveys. Open the webinar evaluation or create one if needed. Set the survey audience to "All registrants" and availability to "Always available." Review the questions in Survey Designer, then save and activate the survey or publish approved changes as needed. Verify the evaluation link in the Cvent follow-up.
 
 Lisa
-- Website & App: Review final attendee and moderator experiences, including resources and survey.
-- End-to-end QA: Complete final attendee QA, approve follow-up emails, resolve rehearsal issues, and retest changed content/settings.
-- Final review: Hold final readiness review; confirm owners, run of show, support contacts, reminder schedules, and no unresolved launch-blocking issues.
+- Agree on when the moderator will prompt the evaluation during the live session and where to share the link. Test the link with a registered attendee and a registrant who did not attend. Submit a test response and confirm it appears in Cvent.
 
-10. Rehearsal
+8. Rehearse and complete final QA
 
 Lisa
-- Session List: Create the dry-run test session; keep it out of the public attendee agenda.
-- Studio: Configure dry-run Studio settings: upload session presentation PDF, stage background, and stock content.
-- Attendee List: Register testers and rehearsal participants for the event.
-- Attendee List: Add testers & rehearsal participants to the dry run session.
-- Permissions: Assign dry-run moderator, host, and speaker permissions.
-- Joining instructions: Share the appropriate joining link and instructions with rehearsal participants.
-- Studio: Conduct rehearsal: verify assignments, permissions, slide control, microphones, cameras, video/audio, and engagement activities; confirm backup arrangements.
-- Remind speakers to turn off VPN if it interferes with access.
-- Have speakers test an alternate browser or incognito window if they cannot join.
+- Create the dry-run session under Agenda → Session List and keep it out of the public agenda. Add testers and rehearsal participants, configure their host and presenter permissions, and share rehearsal access. {target:rehearsal}
+- In Studio, load slides, background and stock content. Verify microphones, cameras, slide control, recording, backup arrangements, attendee join experience, Q&A, polls and the evaluation. If access fails, test an alternate browser or private window and check whether VPN interferes. {target:rehearsal}
+- Run the full attendee journey from tracked registration through confirmation, calendar, reminder, live join, survey, follow-up and replay. Verify all event and session dates, URLs, sender and audience settings. Confirm owners, support contacts, run of show, readiness and final go/no-go authority. Retest changed settings. {target:qa}
 
-11. Webinar day
+Elina and Lisa
+- QA the webinar set up from end to end {target:qa}
+
+9. Run the webinar and close out
 
 Lisa
-- Production call: Join 30 minutes early; confirm presenter access, microphones, cameras, final content, permissions, and backup arrangements.
-- Communications: Verify scheduled reminders and any selected day-of invitation; resolve delivery or attendee access issues.
-- Studio: Start the stream at the agreed time.
-- Studio: Manage stage, slides, videos, and speakers.
-- Q&A: Monitor and manage Q&A; route unanswered questions for follow-up if Q&A is used.
-- Polls: Launch polls and display results if used. {polls}
-- Studio: Prompt the survey if applicable, close on the final slide, stop the stream, and confirm the broadcast has ended.
+- Join Studio 30 minutes early. Verify access, AV, slides, permissions and backups. Check reminder delivery, start the stream, manage presenters and engagement, launch any approved polls and prompt the evaluation while live. Stop the stream and confirm the broadcast ended. {target:day}
 
-If an attendee cannot join (troubleshooting reference, not checkboxes)
-- Confirm the attendee used the registration email address.
-- Confirm the email address and mobile number are correct if verification is required.
-- Ask the attendee to turn off VPN.
-- Ask them to try another supported browser or an incognito/private window.
-- Ask whether a hospital or corporate firewall may be blocking Cvent.
-- Capture the attendee's email address and exact error message for a Cvent support ticket.
-- Recommend a desktop browser because mobile access may omit engagement tools. [Source: Kathryn Hallgren in chat | Teams](https://teams.microsoft.com/l/message/19:e536569a2eac4a389c0773d31abc5466@thread.v2/1793106140096?context=%7B%22contextType%22:%22chat%22%7D), [Source: Kathryn Hallgren in chat | Teams](https://teams.microsoft.com/l/message/19:37a7cf9be10e459ba2ff68bf21f3e9d3@thread.v2/1796322615610?context=%7B%22contextType%22:%22chat%22%7D)
-
-12. Post-webinar
-
-Lisa
-- Recording: Review recording; make approved updates and confirm on-demand access and availability before sharing replay links.
-- Q&A follow-up: Route and resolve unanswered attendee questions with the appropriate owner.
+Elina and Lisa
+- Review and publish the approved recording. Test the attendee replay link and confirm the 30-day availability. Verify the recording before releasing the approved next-day Cvent follow-up. Route unanswered Q&A. {target:after}
 
 Elina
-- Reporting: Compile registration, attendance, engagement, and available survey reports.
-- Closeout: Share performance, lessons learned, outstanding actions, and the agreed on-demand closure date.
+- Run the saved Quality reports for Claravine registration tracking, session attendance and registration history, and session feedback. Verify filters and schedules. Compile registration, attendance, engagement, replay and survey results, and share closeout actions and the replay closure date. {target:after}
+- Hand the master checklist and template-change tracker to Lisa for the agreed SharePoint folder. {target:after}
 
-Decisions to finalize as your standard (open questions, each with a free-text answer field)
-- Will follow-up emails always come from Cvent, or are there situations when they should come from Eloqua?
-- Will surveys normally be available to all registrants or attendees only?
-- Will attendees and no-shows receive separate follow-up emails?
-- What is the standard destination for the upcoming/on-demand webinar link?
-- Who owns the final go/no-go approval?
-- Where will the master checklist and template-change tracker be stored?
+Decisions to confirm
+- Confirm owner  Replay and upcoming webinar CTA destinations. For each CTA, specify the exact destination to use. For example, choose the new event's Cvent registration page for an upcoming webinar or its Attendee Hub session page for the replay. Confirm who supplies the final link and when.
+- Confirm owner  Final go/no-go owner. Confirm who approves opening registration and who confirms readiness to broadcast.

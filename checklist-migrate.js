@@ -124,24 +124,144 @@
     return next;
   }
 
+  const DECISION_MAP_V4 = {
+    d1: null,
+    d2: null,
+    d3: null,
+    d4: "d1",
+    d5: "d2",
+    d6: "d3",
+  };
+
+  function shiftAfterDescription(key) {
+    const match = /^s(\d+)(.*)$/.exec(key);
+    if (!match) return key;
+    const number = Number(match[1]);
+    if (number < 3) return key;
+    if (number === 3) return null;
+    return "s" + (number - 1) + match[2];
+  }
+
+  function shiftBag(bag) {
+    const out = {};
+    Object.keys(bag || {}).forEach(function (key) {
+      const dest = shiftAfterDescription(key);
+      if (!dest || out[dest] != null) return;
+      out[dest] = bag[key];
+    });
+    return out;
+  }
+
+  function shiftOverrides(overrides) {
+    if (!overrides) return overrides;
+    const out = {};
+    Object.keys(overrides).forEach(function (key) {
+      const dest = shiftAfterDescription(key);
+      if (!dest) return;
+      out[dest] = overrides[key];
+    });
+    return Object.keys(out).length ? out : null;
+  }
+
+  const ITEM_MAP_V6 = {
+    "s1-g1-i1": "s1-g1-i1",
+    "s1-g1-i2": "s1-g1-i4",
+    "s2-g1-i1": "s2-g1-i1",
+    "s2-g1-i2": "s2-g1-i3",
+    "s2-g1-i3": "s2-g1-i5",
+    "s2-g1-i4": "s2-g1-i5",
+    "s3-g1-i1": "s3-g1-i2",
+    "s3-g1-i2": "s3-g1-i3",
+    "s3-g1-i3": "s3-g1-i4",
+    "s3-g1-i4": "s4-g1-i1",
+    "s3-g1-i5": "s4-g1-i1",
+    "s3-g1-i6": "s4-g1-i2",
+    "s3-g1-i7": "s4-g1-i3",
+    "s3-g1-i8": "s4-g2-i1",
+    "s3-g1-i9": "s4-g2-i1",
+    "s3-g1-i10": "s3-g1-i5",
+    "s3-g1-i11": "s3-g1-i5",
+    "s4-g1-i1": "s5-g1-i1",
+    "s4-g1-i2": "s5-g1-i2",
+    "s4-g1-i3": "s5-g1-i4",
+    "s4-g1-i4": "s5-g1-i5",
+    "s4-g1-i4-s1": "s5-g1-i5",
+    "s4-g1-i4-s2": "s5-g1-i5",
+    "s4-g1-i4-s3": "s5-g1-i5",
+    "s4-g1-i4-s4": "s5-g1-i5",
+    "s4-g1-i5": "s5-g1-i6",
+    "s5-g1-i1": "s6-g1-i1",
+    "s6-g1-i1": "s6-g1-i2",
+    "s7-g1-i1": "s7-g1-i1",
+    "s7-g1-i2": "s7-g2-i1",
+    "s8-g1-i1": "s8-g1-i3",
+    "s8-g1-i2": "s8-g2-i1",
+    "s8-g1-i3": "s8-g1-i3",
+    "s9-g1-i1": "s8-g1-i1",
+    "s9-g1-i2": "s8-g1-i2",
+    "s9-g1-i3": "s8-g1-i1",
+    "s9-g1-i4": "s8-g1-i1",
+    "s9-g1-i5": "s8-g1-i1",
+    "s9-g1-i6": "s8-g1-i1",
+    "s9-g1-i7": "s8-g1-i2",
+    "s9-g1-i8": "s8-g1-i2",
+    "s9-g1-i9": "s8-g1-i2",
+    "s10-g1-i1": "s9-g1-i1",
+    "s10-g1-i2": "s9-g1-i1",
+    "s10-g1-i3": "s9-g1-i1",
+    "s10-g1-i4": "s9-g1-i1",
+    "s10-g1-i5": "s9-g1-i1",
+    "s10-g1-i6": "s9-g1-i1",
+    "s10-g1-i7": "s9-g1-i1",
+    "s11-g1-i1": "s9-g2-i1",
+    "s11-g1-i2": "s9-g2-i1",
+    "s11-g2-i1": "s9-g3-i1",
+    "s11-g2-i2": "s9-g3-i1",
+  };
+  const DECISION_MAP_V6 = {
+    d1: "d1",
+    d2: "d2",
+    d3: null,
+  };
+
   function migrate(raw) {
-    if (!raw || raw.checklistVersion >= 3) return raw;
+    if (!raw || raw.checklistVersion >= 6) return raw;
     const next = copy(raw);
     if (!(raw.checklistVersion >= 2)) {
       next.checks = remap(raw.checks, ITEM_MAP_V2, true);
       next.notes = remap(raw.notes, ITEM_MAP_V2, true);
       next.decisions = remap(raw.decisions, DECISION_MAP, true);
     }
-    next.checks = remap(next.checks, ITEM_MAP_V3, false);
-    next.notes = remap(next.notes, ITEM_MAP_V3, false);
+    if (!(raw.checklistVersion >= 3)) {
+      next.checks = remap(next.checks, ITEM_MAP_V3, false);
+      next.notes = remap(next.notes, ITEM_MAP_V3, false);
+      if (next.scheduleOverrides && next.scheduleOverrides.s9) {
+        const overrides = {};
+        Object.keys(next.scheduleOverrides).forEach(function (key) {
+          overrides[key === "s9" ? "s10" : key] = next.scheduleOverrides[key];
+        });
+        next.scheduleOverrides = overrides;
+      }
+    }
+    if (!(raw.checklistVersion >= 4)) {
+      next.decisions = remap(next.decisions, DECISION_MAP_V4, false);
+    }
+    if (!(raw.checklistVersion >= 5)) {
+      next.checks = shiftBag(next.checks);
+      next.notes = shiftBag(next.notes);
+      next.scheduleOverrides = shiftOverrides(next.scheduleOverrides);
+    }
+    next.checks = remap(next.checks, ITEM_MAP_V6, true);
+    next.notes = remap(next.notes, ITEM_MAP_V6, true);
+    next.decisions = remap(next.decisions, DECISION_MAP_V6, true);
     if (next.scheduleOverrides && next.scheduleOverrides.s9) {
       const overrides = {};
       Object.keys(next.scheduleOverrides).forEach(function (key) {
-        overrides[key === "s9" ? "s10" : key] = next.scheduleOverrides[key];
+        overrides[key === "s9" ? "s8" : key] = next.scheduleOverrides[key];
       });
       next.scheduleOverrides = overrides;
     }
-    next.checklistVersion = 3;
+    next.checklistVersion = 6;
     return next;
   }
 

@@ -517,6 +517,7 @@ main {
 input[type="text"],
 input[type="url"],
 input[type="date"],
+select,
 textarea {
   width: 100%;
   min-height: 2.75rem;
@@ -568,6 +569,96 @@ textarea::placeholder {
 .link-row .fine {
   flex-basis: 100%;
   margin: 0;
+}
+
+.compact-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.85rem;
+  margin: 0.35rem 0 0.15rem;
+  font-weight: 700;
+}
+
+.summary-edit {
+  border: 0;
+  background: transparent;
+  color: var(--primary-2);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  min-height: 2.25rem;
+  padding: 0;
+}
+
+.roles {
+  margin-top: 0.75rem;
+  padding: 0.45rem 0.85rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.roles summary {
+  cursor: pointer;
+  font-weight: 700;
+  min-height: 2.25rem;
+  display: flex;
+  align-items: center;
+}
+
+.roles p {
+  margin-top: 0.45rem;
+}
+
+.template-line {
+  margin-top: 0.75rem;
+  padding: 0.55rem 0.75rem;
+  background: var(--tint);
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+.due-chip {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 0.35rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  background: var(--tint);
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.item-actions {
+  display: flex;
+  align-items: flex-start;
+  padding-top: 0.35rem;
+}
+
+.action-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.35rem 1rem;
+  border-radius: 999px;
+  background: var(--primary);
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.action-link:hover {
+  background: #022821;
+}
+
+main .tablist {
+  max-width: none;
+  margin: 0.35rem 0 0;
+  padding: 0;
 }
 
 .tablist {
