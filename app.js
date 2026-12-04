@@ -57,7 +57,7 @@
       briefing: null,
       importSummary: null,
       settings: { certificates: "", polls: "", pollQuestions: "", category: "" },
-      checklistVersion: 4,
+      checklistVersion: 5,
     };
   }
 
@@ -115,7 +115,7 @@
         pollQuestions: stringField(settings.pollQuestions),
         category: ["CDI Innovation", "Quality", "Spanish", "Italian", "Other"].indexOf(settings.category) === -1 ? "" : settings.category,
       },
-      checklistVersion: 4,
+      checklistVersion: 5,
     };
   }
 
@@ -626,10 +626,10 @@
       const webinar = current();
       if (!webinar.settings) webinar.settings = { certificates: "", polls: "", pollQuestions: "" };
       webinar.settings.pollQuestions = event.target.value;
-      const existing = webinar.notes["s4-g1-i9"] || "";
+      const existing = webinar.notes["s3-g1-i9"] || "";
       if (!existing || existing.indexOf("Poll questions:") === 0) {
-        if (event.target.value) webinar.notes["s4-g1-i9"] = "Poll questions:\n" + event.target.value;
-        else delete webinar.notes["s4-g1-i9"];
+        if (event.target.value) webinar.notes["s3-g1-i9"] = "Poll questions:\n" + event.target.value;
+        else delete webinar.notes["s3-g1-i9"];
       }
       touch(webinar);
       save();
@@ -839,9 +839,9 @@
     }
     const dry = window.Briefing.parseEventDate(dryText);
     if (dry) {
-      webinar.scheduleOverrides = Object.assign({}, webinar.scheduleOverrides, { s10: dry });
+      webinar.scheduleOverrides = Object.assign({}, webinar.scheduleOverrides, { s9: dry });
     } else if (webinar.scheduleOverrides) {
-      delete webinar.scheduleOverrides.s10;
+      delete webinar.scheduleOverrides.s9;
       if (!Object.keys(webinar.scheduleOverrides).length) webinar.scheduleOverrides = null;
     }
   }

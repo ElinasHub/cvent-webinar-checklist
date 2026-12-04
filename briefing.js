@@ -559,22 +559,18 @@
 
     const notes = {};
     const speakerBlock = speakerText(speakers);
-    if (speakerBlock) putNote(notes, "s4-g1-i4", "Briefing speakers:\n" + speakerBlock);
+    if (speakerBlock) putNote(notes, "s3-g1-i4", "Briefing speakers:\n" + speakerBlock);
     if (certificates === "Yes") {
-      putNote(notes, "s5-g1-i4", "Briefing: Certificates of completion needed? Yes");
+      putNote(notes, "s4-g1-i4", "Briefing: Certificates of completion needed? Yes");
     }
-    if (pollQuestions) putNote(notes, "s4-g1-i9", "Poll questions:\n" + pollQuestions);
-    if (longText) putNote(notes, "s3-g1-i1", "Briefing long description:\n" + longText);
-    if (shortText) {
-      putNote(notes, "s3-g1-i2", "Briefing short description (" + shortCount + " characters, 550 calendar limit):\n" + shortText);
-    }
-    if (howToJoin) putNote(notes, "s3-g2-i1", "Briefing:\n" + howToJoin);
-    if (sessionResources || hubResources) {
-      const parts = [];
-      if (sessionResources) parts.push("Session resources: " + sessionResources);
-      if (hubResources) parts.push("Attendee Hub resources: " + hubResources);
-      putNote(notes, "s4-g1-i6", "Briefing:\n" + parts.join("\n"));
-    }
+    if (pollQuestions) putNote(notes, "s3-g1-i9", "Poll questions:\n" + pollQuestions);
+    const sessionBits = [];
+    if (longText) sessionBits.push("Long description:\n" + longText);
+    if (shortText) sessionBits.push("Short description (" + shortCount + " characters, 550 calendar limit):\n" + shortText);
+    if (howToJoin) sessionBits.push("How to Join:\n" + howToJoin);
+    if (sessionResources) sessionBits.push("Session resources: " + sessionResources);
+    if (hubResources) sessionBits.push("Attendee Hub resources: " + hubResources);
+    if (sessionBits.length) putNote(notes, "s3-g1-i6", "Briefing:\n" + sessionBits.join("\n"));
     const confirmBits = [];
     if (title) confirmBits.push("Title: " + title);
     if (eventDate || dateText) confirmBits.push("Date: " + (eventDate || dateText));
@@ -585,7 +581,7 @@
       const lines = emailSection.rows.map(function (row) {
         return [row[0], row[1] ? "send " + row[1] : "", row[2] ? "subject " + row[2] : ""].filter(Boolean).join(" — ");
       }).filter(Boolean);
-      if (lines.length) putNote(notes, "s6-g1-i1", "Briefing promotional emails:\n" + lines.join("\n"));
+      if (lines.length) putNote(notes, "s5-g1-i1", "Briefing promotional emails:\n" + lines.join("\n"));
     }
     const setting = function (value) {
       if (value === "Yes") return "yes";
@@ -631,7 +627,7 @@
         polls: setting(polls),
         pollQuestions: pollQuestions || "",
       },
-      scheduleOverrides: dryDate ? { s10: dryDate } : null,
+      scheduleOverrides: dryDate ? { s9: dryDate } : null,
       notes: notes,
       briefing: {
         expanded: true,

@@ -133,8 +133,38 @@
     d6: "d3",
   };
 
+  function shiftAfterDescription(key) {
+    const match = /^s(\d+)(.*)$/.exec(key);
+    if (!match) return key;
+    const number = Number(match[1]);
+    if (number < 3) return key;
+    if (number === 3) return null;
+    return "s" + (number - 1) + match[2];
+  }
+
+  function shiftBag(bag) {
+    const out = {};
+    Object.keys(bag || {}).forEach(function (key) {
+      const dest = shiftAfterDescription(key);
+      if (!dest || out[dest] != null) return;
+      out[dest] = bag[key];
+    });
+    return out;
+  }
+
+  function shiftOverrides(overrides) {
+    if (!overrides) return overrides;
+    const out = {};
+    Object.keys(overrides).forEach(function (key) {
+      const dest = shiftAfterDescription(key);
+      if (!dest) return;
+      out[dest] = overrides[key];
+    });
+    return Object.keys(out).length ? out : null;
+  }
+
   function migrate(raw) {
-    if (!raw || raw.checklistVersion >= 4) return raw;
+    if (!raw || raw.checklistVersion >= 5) return raw;
     const next = copy(raw);
     if (!(raw.checklistVersion >= 2)) {
       next.checks = remap(raw.checks, ITEM_MAP_V2, true);
@@ -152,8 +182,13 @@
         next.scheduleOverrides = overrides;
       }
     }
-    next.decisions = remap(next.decisions, DECISION_MAP_V4, false);
-    next.checklistVersion = 4;
+    if (!(raw.checklistVersion >= 4)) {
+      next.decisions = remap(next.decisions, DECISION_MAP_V4, false);
+    }
+    next.checks = shiftBag(next.checks);
+    next.notes = shiftBag(next.notes);
+    next.scheduleOverrides = shiftOverrides(next.scheduleOverrides);
+    next.checklistVersion = 5;
     return next;
   }
 

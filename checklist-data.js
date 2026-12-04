@@ -116,64 +116,12 @@
     {
       "id": "s3",
       "number": 3,
-      "title": "Webinar description and content",
-      "schedule": {
-        "kind": "calendar",
-        "days": -35,
-        "label": "5 weeks before",
-        "reason": "Inferred from checklist order: description and content follow event creation and come before the registration page is built."
-      },
-      "groups": [
-        {
-          "owner": "Lisa",
-          "items": [
-            {
-              "text": "Provide the final webinar-specific description.",
-              "showWhen": null,
-              "schedule": null,
-              "subs": null,
-              "sources": [],
-              "actions": [],
-              "id": "s3-g1-i1"
-            },
-            {
-              "text": "Keep the webinar-specific content to approximately 602 characters when the standard joining instructions will also be included.",
-              "showWhen": null,
-              "schedule": null,
-              "subs": null,
-              "sources": [],
-              "actions": [],
-              "id": "s3-g1-i2"
-            }
-          ]
-        },
-        {
-          "owner": "Elina",
-          "items": [
-            {
-              "text": "Add the standard How to Join the Webinar instructions.",
-              "showWhen": null,
-              "schedule": null,
-              "subs": null,
-              "sources": [],
-              "actions": [],
-              "id": "s3-g2-i1"
-            }
-          ]
-        }
-      ],
-      "notes": [],
-      "troubleshooting": null
-    },
-    {
-      "id": "s4",
-      "number": 4,
       "title": "Registration, website, speakers, and session",
       "schedule": {
         "kind": "calendar",
         "days": -28,
         "label": "4 weeks before",
-        "reason": "Inferred from checklist order: registration, website, speakers, and the session follow the description and come before emails."
+        "reason": "Inferred from checklist order: registration, website, speakers, and the session come before emails."
       },
       "groups": [
         {
@@ -186,7 +134,7 @@
               "subs": null,
               "sources": [],
               "actions": [],
-              "id": "s4-g1-i1"
+              "id": "s3-g1-i1"
             },
             {
               "text": "Under Registration -> Registration Process, open Site Designer and set the Register now and Confirmation pages, including required fields and consent text.",
@@ -195,7 +143,7 @@
               "subs": null,
               "sources": [],
               "actions": [],
-              "id": "s4-g1-i2"
+              "id": "s3-g1-i2"
             },
             {
               "text": "Under Marketing -> Weblinks, create a tracked registration link for each approved campaign placement.",
@@ -209,7 +157,7 @@
                 }
               ],
               "actions": [],
-              "id": "s4-g1-i3"
+              "id": "s3-g1-i3"
             },
             {
               "text": "Under Speakers -> Speaker List, add or update each speaker's name, email, title, company, bio, and headshot, and set Display to Attendees when they should be visible.",
@@ -218,7 +166,7 @@
               "subs": null,
               "sources": [],
               "actions": [],
-              "id": "s4-g1-i4"
+              "id": "s3-g1-i4"
             },
             {
               "text": "Send each speaker the correct presenter access information.",
@@ -227,7 +175,7 @@
               "subs": null,
               "sources": [],
               "actions": [],
-              "id": "s4-g1-i5"
+              "id": "s3-g1-i5"
             },
             {
               "text": "Under Agenda -> Session List, add or update one Included virtual session with the approved public title, start and end, description, and How to Join instructions. Set Display on agenda to Yes and assign the speakers.",
@@ -236,7 +184,7 @@
               "subs": null,
               "sources": [],
               "actions": [],
-              "id": "s4-g1-i6"
+              "id": "s3-g1-i6"
             },
             {
               "text": "Under the session Video Settings, choose Live -> Live stream -> Studio -> Cvent Video Player. Turn recording on when a replay is required, and set when attendees can watch it.",
@@ -245,7 +193,7 @@
               "subs": null,
               "sources": [],
               "actions": [],
-              "id": "s4-g1-i7"
+              "id": "s3-g1-i7"
             },
             {
               "text": "Under the session Attendee Hub tab, add the live-event moderators and assign Video host and Audience engagement permissions.",
@@ -254,7 +202,7 @@
               "subs": null,
               "sources": [],
               "actions": [],
-              "id": "s4-g1-i8"
+              "id": "s3-g1-i8"
             },
             {
               "text": "Engagement: Add this webinar's poll questions to the session. Confirm the poll setup path in Cvent.",
@@ -263,7 +211,7 @@
               "subs": null,
               "sources": [],
               "actions": [],
-              "id": "s4-g1-i9"
+              "id": "s3-g1-i9"
             },
             {
               "text": "Submit a test registration from the new registration link.",
@@ -272,7 +220,7 @@
               "subs": null,
               "sources": [],
               "actions": [],
-              "id": "s4-g1-i10"
+              "id": "s3-g1-i10"
             },
             {
               "text": "Get the registration page approved by stakeholders.",
@@ -281,7 +229,7 @@
               "subs": null,
               "sources": [],
               "actions": [],
-              "id": "s4-g1-i11"
+              "id": "s3-g1-i11"
             }
           ]
         }
@@ -290,8 +238,8 @@
       "troubleshooting": null
     },
     {
-      "id": "s5",
-      "number": 5,
+      "id": "s4",
+      "number": 4,
       "title": "Cvent emails",
       "schedule": {
         "kind": "calendar",
@@ -310,7 +258,7 @@
               "subs": null,
               "sources": [],
               "actions": [],
-              "id": "s5-g1-i1"
+              "id": "s4-g1-i1"
             },
             {
               "text": "Build thank you for signing up email in Cvent and get it approved.",
@@ -319,7 +267,7 @@
               "subs": null,
               "sources": [],
               "actions": [],
-              "id": "s5-g1-i2"
+              "id": "s4-g1-i2"
             },
             {
               "text": "Set up a thank you email the day after the webinar ends to allow for the recording.",
@@ -332,7 +280,7 @@
               "subs": null,
               "sources": [],
               "actions": [],
-              "id": "s5-g1-i3"
+              "id": "s4-g1-i3"
             },
             {
               "text": "Set up the certificate of completion:",
@@ -342,27 +290,27 @@
                 {
                   "text": "Create it under Attendees, then Badges and Certificates, or Certificates if that is the label in this account",
                   "showWhen": null,
-                  "id": "s5-g1-i4-s1"
+                  "id": "s4-g1-i4-s1"
                 },
                 {
                   "text": "On the certificate Details tab, choose Edit and turn on self-printing for the attendee registration type only",
                   "showWhen": null,
-                  "id": "s5-g1-i4-s2"
+                  "id": "s4-g1-i4-s2"
                 },
                 {
                   "text": "In the follow-up email, keep the certificate section and insert the certificate link",
                   "showWhen": null,
-                  "id": "s5-g1-i4-s3"
+                  "id": "s4-g1-i4-s3"
                 },
                 {
                   "text": "Register as a test attendee and download the certificate",
                   "showWhen": null,
-                  "id": "s5-g1-i4-s4"
+                  "id": "s4-g1-i4-s4"
                 }
               ],
               "sources": [],
               "actions": [],
-              "id": "s5-g1-i4"
+              "id": "s4-g1-i4"
             },
             {
               "text": "Set the scheduled send dates and times.",
@@ -371,7 +319,7 @@
               "subs": null,
               "sources": [],
               "actions": [],
-              "id": "s5-g1-i5"
+              "id": "s4-g1-i5"
             }
           ]
         }
@@ -380,8 +328,8 @@
       "troubleshooting": null
     },
     {
-      "id": "s6",
-      "number": 6,
+      "id": "s5",
+      "number": 5,
       "title": "Eloqua emails",
       "schedule": {
         "kind": "calendar",
@@ -400,7 +348,7 @@
               "subs": null,
               "sources": [],
               "actions": [],
-              "id": "s6-g1-i1"
+              "id": "s5-g1-i1"
             }
           ]
         }
@@ -409,8 +357,8 @@
       "troubleshooting": null
     },
     {
-      "id": "s7",
-      "number": 7,
+      "id": "s6",
+      "number": 6,
       "title": "Calendar invitation",
       "schedule": {
         "kind": "calendar",
@@ -429,7 +377,7 @@
               "subs": null,
               "sources": [],
               "actions": [],
-              "id": "s7-g1-i1"
+              "id": "s6-g1-i1"
             }
           ]
         }
@@ -438,8 +386,8 @@
       "troubleshooting": null
     },
     {
-      "id": "s8",
-      "number": 8,
+      "id": "s7",
+      "number": 7,
       "title": "Survey setup",
       "schedule": {
         "kind": "calendar",
@@ -458,7 +406,7 @@
               "subs": null,
               "sources": [],
               "actions": [],
-              "id": "s8-g1-i1"
+              "id": "s7-g1-i1"
             },
             {
               "text": "Submit a test survey response.",
@@ -467,7 +415,7 @@
               "subs": null,
               "sources": [],
               "actions": [],
-              "id": "s8-g1-i2"
+              "id": "s7-g1-i2"
             }
           ]
         }
@@ -476,8 +424,8 @@
       "troubleshooting": null
     },
     {
-      "id": "s9",
-      "number": 9,
+      "id": "s8",
+      "number": 8,
       "title": "Final quality check: one to two business days before",
       "schedule": {
         "kind": "business",
@@ -496,7 +444,7 @@
               "subs": null,
               "sources": [],
               "actions": [],
-              "id": "s9-g1-i1"
+              "id": "s8-g1-i1"
             },
             {
               "text": "End-to-end QA: Complete final attendee QA, approve follow-up emails, resolve rehearsal issues, and retest changed content/settings.",
@@ -505,7 +453,7 @@
               "subs": null,
               "sources": [],
               "actions": [],
-              "id": "s9-g1-i2"
+              "id": "s8-g1-i2"
             },
             {
               "text": "Final review: Hold final readiness review; confirm owners, run of show, support contacts, reminder schedules, and no unresolved launch-blocking issues.",
@@ -514,7 +462,7 @@
               "subs": null,
               "sources": [],
               "actions": [],
-              "id": "s9-g1-i3"
+              "id": "s8-g1-i3"
             }
           ]
         }
@@ -523,8 +471,8 @@
       "troubleshooting": null
     },
     {
-      "id": "s10",
-      "number": 10,
+      "id": "s9",
+      "number": 9,
       "title": "Rehearsal",
       "schedule": {
         "kind": "business",
@@ -543,7 +491,7 @@
               "subs": null,
               "sources": [],
               "actions": [],
-              "id": "s10-g1-i1"
+              "id": "s9-g1-i1"
             },
             {
               "text": "Studio: Configure dry-run Studio settings: upload session presentation PDF, stage background, and stock content.",
@@ -552,7 +500,7 @@
               "subs": null,
               "sources": [],
               "actions": [],
-              "id": "s10-g1-i2"
+              "id": "s9-g1-i2"
             },
             {
               "text": "Attendee List: Register testers and rehearsal participants for the event.",
@@ -561,7 +509,7 @@
               "subs": null,
               "sources": [],
               "actions": [],
-              "id": "s10-g1-i3"
+              "id": "s9-g1-i3"
             },
             {
               "text": "Attendee List: Add testers & rehearsal participants to the dry run session.",
@@ -570,7 +518,7 @@
               "subs": null,
               "sources": [],
               "actions": [],
-              "id": "s10-g1-i4"
+              "id": "s9-g1-i4"
             },
             {
               "text": "Permissions: Assign dry-run moderator, host, and speaker permissions.",
@@ -579,7 +527,7 @@
               "subs": null,
               "sources": [],
               "actions": [],
-              "id": "s10-g1-i5"
+              "id": "s9-g1-i5"
             },
             {
               "text": "Joining instructions: Share the appropriate joining link and instructions with rehearsal participants.",
@@ -588,7 +536,7 @@
               "subs": null,
               "sources": [],
               "actions": [],
-              "id": "s10-g1-i6"
+              "id": "s9-g1-i6"
             },
             {
               "text": "Studio: Conduct rehearsal: verify assignments, permissions, slide control, microphones, cameras, video/audio, and engagement activities; confirm backup arrangements.",
@@ -597,7 +545,7 @@
               "subs": null,
               "sources": [],
               "actions": [],
-              "id": "s10-g1-i7"
+              "id": "s9-g1-i7"
             },
             {
               "text": "Remind speakers to turn off VPN if it interferes with access.",
@@ -606,7 +554,7 @@
               "subs": null,
               "sources": [],
               "actions": [],
-              "id": "s10-g1-i8"
+              "id": "s9-g1-i8"
             },
             {
               "text": "Have speakers test an alternate browser or incognito window if they cannot join.",
@@ -615,7 +563,7 @@
               "subs": null,
               "sources": [],
               "actions": [],
-              "id": "s10-g1-i9"
+              "id": "s9-g1-i9"
             }
           ]
         }
@@ -624,8 +572,8 @@
       "troubleshooting": null
     },
     {
-      "id": "s11",
-      "number": 11,
+      "id": "s10",
+      "number": 10,
       "title": "Webinar day",
       "schedule": {
         "kind": "calendar",
@@ -644,7 +592,7 @@
               "subs": null,
               "sources": [],
               "actions": [],
-              "id": "s11-g1-i1"
+              "id": "s10-g1-i1"
             },
             {
               "text": "Communications: Verify scheduled reminders and any selected day-of invitation; resolve delivery or attendee access issues.",
@@ -653,7 +601,7 @@
               "subs": null,
               "sources": [],
               "actions": [],
-              "id": "s11-g1-i2"
+              "id": "s10-g1-i2"
             },
             {
               "text": "Studio: Start the stream at the agreed time.",
@@ -662,7 +610,7 @@
               "subs": null,
               "sources": [],
               "actions": [],
-              "id": "s11-g1-i3"
+              "id": "s10-g1-i3"
             },
             {
               "text": "Studio: Manage stage, slides, videos, and speakers.",
@@ -671,7 +619,7 @@
               "subs": null,
               "sources": [],
               "actions": [],
-              "id": "s11-g1-i4"
+              "id": "s10-g1-i4"
             },
             {
               "text": "Q&A: Monitor and manage Q&A; route unanswered questions for follow-up if Q&A is used.",
@@ -680,7 +628,7 @@
               "subs": null,
               "sources": [],
               "actions": [],
-              "id": "s11-g1-i5"
+              "id": "s10-g1-i5"
             },
             {
               "text": "Polls: Launch polls and display results if used.",
@@ -689,7 +637,7 @@
               "subs": null,
               "sources": [],
               "actions": [],
-              "id": "s11-g1-i6"
+              "id": "s10-g1-i6"
             },
             {
               "text": "Studio: Prompt the survey if applicable, close on the final slide, stop the stream, and confirm the broadcast has ended.",
@@ -698,7 +646,7 @@
               "subs": null,
               "sources": [],
               "actions": [],
-              "id": "s11-g1-i7"
+              "id": "s10-g1-i7"
             }
           ]
         }
@@ -748,8 +696,8 @@
       }
     },
     {
-      "id": "s12",
-      "number": 12,
+      "id": "s11",
+      "number": 11,
       "title": "Post-webinar",
       "schedule": {
         "kind": "business",
@@ -768,7 +716,7 @@
               "subs": null,
               "sources": [],
               "actions": [],
-              "id": "s12-g1-i1"
+              "id": "s11-g1-i1"
             },
             {
               "text": "Q&A follow-up: Route and resolve unanswered attendee questions with the appropriate owner.",
@@ -777,7 +725,7 @@
               "subs": null,
               "sources": [],
               "actions": [],
-              "id": "s12-g1-i2"
+              "id": "s11-g1-i2"
             }
           ]
         },
@@ -791,7 +739,7 @@
               "subs": null,
               "sources": [],
               "actions": [],
-              "id": "s12-g2-i1"
+              "id": "s11-g2-i1"
             },
             {
               "text": "Closeout: Share performance, lessons learned, outstanding actions, and the agreed on-demand closure date.",
@@ -800,7 +748,7 @@
               "subs": null,
               "sources": [],
               "actions": [],
-              "id": "s12-g2-i2"
+              "id": "s11-g2-i2"
             }
           ]
         }

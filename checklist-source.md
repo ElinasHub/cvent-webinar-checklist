@@ -21,16 +21,7 @@ Elina
 - Open Details -> Event Features and turn on Registration, Website, Speakers, Agenda, Attendee Hub, and Surveys.
 - Record any changes made to the standard template in the template-change tracker.
 
-3. Webinar description and content
-
-Lisa
-- Provide the final webinar-specific description.
-- Keep the webinar-specific content to approximately 602 characters when the standard joining instructions will also be included.
-
-Elina
-- Add the standard How to Join the Webinar instructions.
-
-4. Registration, website, speakers, and session
+3. Registration, website, speakers, and session
 
 Elina
 - Under Registration -> Admission Items, set the registration deadline, capacity, and registration types.
@@ -45,7 +36,7 @@ Elina
 - Submit a test registration from the new registration link.
 - Get the registration page approved by stakeholders.
 
-5. Cvent emails
+4. Cvent emails
 
 Elina
 - Open Email -> Event Emails and set up registration confirmation, cancellation confirmation, and the day-before and day-of reminders. Set From and Reply-To to hiswebinars@solventum.com.
@@ -54,30 +45,30 @@ Elina
 - Set up the certificate of completion: Create it under Attendees, then Badges and Certificates, or Certificates if that is the label in this account; On the certificate Details tab, choose Edit and turn on self-printing for the attendee registration type only; In the follow-up email, keep the certificate section and insert the certificate link; Register as a test attendee and download the certificate {certificates}
 - Set the scheduled send dates and times.
 
-6. Eloqua emails
+5. Eloqua emails
 
 Elina
 - Build 3 invitation emails and get approvals.
 
-7. Calendar invitation
+6. Calendar invitation
 
 Lisa
 - Send the calendar invite when the brief calls for one, and include people who register later.
 
-8. Survey setup
+7. Survey setup
 
 Elina
 - Under Surveys -> Feedback Surveys, create or link this webinar's evaluation, turn it on for attendees only, and set when it is available.
 - Submit a test survey response.
 
-9. Final quality check: one to two business days before
+8. Final quality check: one to two business days before
 
 Lisa
 - Website & App: Review final attendee and moderator experiences, including resources and survey.
 - End-to-end QA: Complete final attendee QA, approve follow-up emails, resolve rehearsal issues, and retest changed content/settings.
 - Final review: Hold final readiness review; confirm owners, run of show, support contacts, reminder schedules, and no unresolved launch-blocking issues.
 
-10. Rehearsal
+9. Rehearsal
 
 Lisa
 - Session List: Create the dry-run test session; keep it out of the public attendee agenda.
@@ -90,7 +81,7 @@ Lisa
 - Remind speakers to turn off VPN if it interferes with access.
 - Have speakers test an alternate browser or incognito window if they cannot join.
 
-11. Webinar day
+10. Webinar day
 
 Lisa
 - Production call: Join 30 minutes early; confirm presenter access, microphones, cameras, final content, permissions, and backup arrangements.
@@ -110,7 +101,7 @@ If an attendee cannot join (troubleshooting reference, not checkboxes)
 - Capture the attendee's email address and exact error message for a Cvent support ticket.
 - Recommend a desktop browser because mobile access may omit engagement tools. [Source: Kathryn Hallgren in chat | Teams](https://teams.microsoft.com/l/message/19:e536569a2eac4a389c0773d31abc5466@thread.v2/1793106140096?context=%7B%22contextType%22:%22chat%22%7D), [Source: Kathryn Hallgren in chat | Teams](https://teams.microsoft.com/l/message/19:37a7cf9be10e459ba2ff68bf21f3e9d3@thread.v2/1796322615610?context=%7B%22contextType%22:%22chat%22%7D)
 
-12. Post-webinar
+11. Post-webinar
 
 Lisa
 - Recording: Review recording; make approved updates and confirm on-demand access and availability before sharing replay links.

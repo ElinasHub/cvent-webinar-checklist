@@ -24,59 +24,53 @@ const SCHEDULES = {
   },
   3: {
     kind: "calendar",
-    days: -35,
-    label: "5 weeks before",
-    reason: "Inferred from checklist order: description and content follow event creation and come before the registration page is built.",
-  },
-  4: {
-    kind: "calendar",
     days: -28,
     label: "4 weeks before",
-    reason: "Inferred from checklist order: registration, website, speakers, and the session follow the description and come before emails.",
+    reason: "Inferred from checklist order: registration, website, speakers, and the session come before emails.",
   },
-  5: {
+  4: {
     kind: "calendar",
     days: -21,
     label: "3 weeks before",
     reason: "Cvent event emails are built about three weeks before the event.",
   },
-  6: {
+  5: {
     kind: "calendar",
     days: -21,
     label: "3 weeks before",
     reason: "Eloqua invitation emails are built about three weeks before the event.",
   },
-  7: {
+  6: {
     kind: "calendar",
     days: -14,
     label: "2 weeks before",
     reason: "Inferred from checklist order: the calendar invitation check follows email setup.",
   },
-  8: {
+  7: {
     kind: "calendar",
     days: -10,
     label: "10 days before",
     reason: "Inferred from checklist order: survey setup follows the calendar check and comes before final QA.",
   },
-  9: {
+  8: {
     kind: "business",
     days: -1,
     label: "1 to 2 business days before",
     reason: "Stated on the section: one to two business days before. The due date is the last business day before the event. Weekends are skipped.",
   },
-  10: {
+  9: {
     kind: "business",
     days: -3,
     label: "Before final QA (3 business days before)",
     reason: "Targeted before the final quality check. Three business days before the event. Weekends are skipped.",
   },
-  11: {
+  10: {
     kind: "calendar",
     days: 0,
     label: "Webinar day",
     reason: "The event date.",
   },
-  12: {
+  11: {
     kind: "business",
     days: 1,
     label: "Next business day",
@@ -248,7 +242,7 @@ for (const line of lines) {
   });
 }
 
-if (sections.length !== 12) throw new Error("Expected 12 sections, got " + sections.length);
+if (sections.length !== 11) throw new Error("Expected 11 sections, got " + sections.length);
 if (decisions.length !== 3) throw new Error("Expected 3 decisions, got " + decisions.length);
 
 sections.forEach((current) => {

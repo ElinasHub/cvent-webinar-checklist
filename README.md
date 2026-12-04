@@ -49,16 +49,15 @@ Counted back from the event date:
 | --- | --- |
 | 1. Submit the meeting request | 7 weeks before |
 | 2. Create the event | 6 weeks before |
-| 3. Webinar description and content | 5 weeks before |
-| 4. Registration, website, speakers, and session | 4 weeks before |
-| 5. Cvent emails | 3 weeks before. The day-after thank-you email is due the day after the event. |
-| 6. Eloqua emails | 3 weeks before |
-| 7. Calendar invitation | 2 weeks before |
-| 8. Survey setup | 10 days before |
-| 10. Rehearsal | 3 business days before, ahead of final QA |
-| 9. Final quality check | 1 to 2 business days before |
-| 11. Webinar day | The event date |
-| 12. Post-webinar | The next business day |
+| 3. Registration, website, speakers, and session | 4 weeks before |
+| 4. Cvent emails | 3 weeks before. The day-after thank-you email is due the day after the event. |
+| 5. Eloqua emails | 3 weeks before |
+| 6. Calendar invitation | 2 weeks before |
+| 7. Survey setup | 10 days before |
+| 9. Rehearsal | 3 business days before, ahead of final QA |
+| 8. Final quality check | 1 to 2 business days before |
+| 10. Webinar day | The event date |
+| 11. Post-webinar | The next business day |
 
 Rehearsal is scheduled before the final quality check. Business-day targets skip weekends and do not skip holidays. Items hidden because certificates or polls are set to No are not counted.
 
