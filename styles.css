@@ -369,6 +369,38 @@ a {
   accent-color: var(--primary);
 }
 
+.upload-briefing {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+  flex-basis: 100%;
+}
+
+.btn-upload {
+  min-height: 3rem;
+  padding: 0.45rem 1.35rem;
+  font-size: 1.05rem;
+}
+
+.upload-help {
+  margin: 0;
+  max-width: 40rem;
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.switcher-panel .btn-upload,
+.switcher-panel #new-webinar {
+  width: 100%;
+}
+
+.switcher-panel .upload-help {
+  margin: 0.35rem 0 0.15rem;
+}
+
 .toolbar-actions {
   display: flex;
   flex-wrap: wrap;
