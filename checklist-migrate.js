@@ -1,6 +1,7 @@
 /* Remap checks and notes when checklist ids change.
    Version 2 was the shortened checklist. Version 3 drops steps the
-   meeting request already covers and the two Lisa confirm items. */
+   meeting request already covers and the two Lisa confirm items.
+   Version 7 applies the QA action-step edits. Unchanged ids pass through. */
 (function (root) {
   const ITEM_MAP_V2 = {
     "s1-g1-i1": "s2-g1-i1",
@@ -224,8 +225,38 @@
     d3: null,
   };
 
+  /* Only ids that move. A checked final-QA step and the short end-to-end
+     step both land on the merged item. Reporting and the handoff shift
+     down so the new Email Overview row does not inherit an old check. */
+  const ITEM_MAP_V7 = {
+    "s8-g1-i3": "s8-g2-i1",
+    "s9-g3-i1": "s9-g3-i2",
+    "s9-g3-i2": "s9-g3-i3",
+  };
+
+  function remapCarry(bag, map) {
+    const out = {};
+    Object.keys(bag || {}).forEach(function (key) {
+      const dest = Object.prototype.hasOwnProperty.call(map, key) ? map[key] : key;
+      if (!dest) return;
+      const incoming = bag[key];
+      if (out[dest] == null || out[dest] === "" || out[dest] === false) {
+        out[dest] = incoming;
+        return;
+      }
+      if (incoming === true) {
+        out[dest] = true;
+        return;
+      }
+      if (typeof out[dest] === "string" && typeof incoming === "string" && incoming && out[dest] !== incoming) {
+        out[dest] = out[dest] + "\n" + incoming;
+      }
+    });
+    return out;
+  }
+
   function migrate(raw) {
-    if (!raw || raw.checklistVersion >= 6) return raw;
+    if (!raw || raw.checklistVersion >= 7) return raw;
     const next = copy(raw);
     if (!(raw.checklistVersion >= 2)) {
       next.checks = remap(raw.checks, ITEM_MAP_V2, true);
@@ -251,17 +282,21 @@
       next.notes = shiftBag(next.notes);
       next.scheduleOverrides = shiftOverrides(next.scheduleOverrides);
     }
-    next.checks = remap(next.checks, ITEM_MAP_V6, true);
-    next.notes = remap(next.notes, ITEM_MAP_V6, true);
-    next.decisions = remap(next.decisions, DECISION_MAP_V6, true);
-    if (next.scheduleOverrides && next.scheduleOverrides.s9) {
-      const overrides = {};
-      Object.keys(next.scheduleOverrides).forEach(function (key) {
-        overrides[key === "s9" ? "s8" : key] = next.scheduleOverrides[key];
-      });
-      next.scheduleOverrides = overrides;
+    if (!(raw.checklistVersion >= 6)) {
+      next.checks = remap(next.checks, ITEM_MAP_V6, true);
+      next.notes = remap(next.notes, ITEM_MAP_V6, true);
+      next.decisions = remap(next.decisions, DECISION_MAP_V6, true);
+      if (next.scheduleOverrides && next.scheduleOverrides.s9) {
+        const overrides = {};
+        Object.keys(next.scheduleOverrides).forEach(function (key) {
+          overrides[key === "s9" ? "s8" : key] = next.scheduleOverrides[key];
+        });
+        next.scheduleOverrides = overrides;
+      }
     }
-    next.checklistVersion = 6;
+    next.checks = remapCarry(next.checks, ITEM_MAP_V7);
+    next.notes = remapCarry(next.notes, ITEM_MAP_V7);
+    next.checklistVersion = 7;
     return next;
   }
 

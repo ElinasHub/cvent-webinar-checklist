@@ -33,6 +33,7 @@ const SCHEDULES = {
   9: [
     sched("calendar", 0, "Webinar day", "Stated on the section: webinar day.", "day"),
     sched("business", 1, "Next business day", "Stated on the section: the next business day. Weekends are skipped.", "after"),
+    sched("calendar", 30, "30 days after the event", "Turn off replay access 30 calendar days after the event.", "replay"),
   ],
 };
 
