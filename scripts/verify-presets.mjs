@@ -40,9 +40,13 @@ assert(cdi.generated.promos[1].subject.indexOf("forget to register for our upcom
 assert(cdi.generated.promos[0].preview === "Reserve your spot for our upcoming Solventum CDI Innovation webinar in March 2027.", "cdi preview");
 assert(cdi.generated.promos[0].sendDate === "", "send date stays blank");
 assert(cdi.generated.promos[0].subjectOrigin === "preset", "subject from preset");
+assert(cdi.generated.promos.length === 3, "three promo emails");
+assert(cdi.generated.promos[2].subject === "" && cdi.generated.promos[2].preview === "", "email 3 pattern ships empty");
+assert(cdi.generated.templateName.value === "HIS Webinar Template USA CDI", "cdi template");
 
 const quality = webinar("Quality", "2027-01-21");
 Presets.applyGenerated(quality, library, null, {});
+assert(quality.generated.templateName.value === "HIS Webinar Template USA Quality", "quality template");
 assert(quality.generated.sfdcName.value === "", "quality sfdc blank");
 assert(quality.generated.eloquaName.value === "HIS-202701-us_en_Jan2027 Quality Webinar", "quality eloqua");
 assert(quality.generated.promos[0].subject === "Register today | January 2027 Solventum Quality webinar", "quality subject");
@@ -96,6 +100,16 @@ assert(custom.generated.eloquaName.value === "QW-January-2027", "edited pattern 
 
 const spanish = webinar("Spanish", "2027-03-18");
 Presets.applyGenerated(spanish, library, null, {});
-assert(spanish.generated.eloquaName.value === "" && spanish.generated.sfdcName.value === "", "types without a pattern stay blank");
+assert(spanish.generated.eloquaName.value === "" && spanish.generated.sfdcName.value === "", "spanish campaign patterns ship empty");
+assert(spanish.generated.templateName.value === "HIS Webinar Template EMEA", "spanish template");
+assert(library.patterns.Italian.templateName === "HIS Webinar Template EMEA", "italian template");
+assert(library.patterns.Italian.sfdcName === "" && library.patterns.Italian.eloquaName === "", "italian campaign patterns ship empty");
+assert(library.patterns.Italian.emails[2].subject === "" && library.patterns.Quality.emails[2].subject === "", "email 3 empty for known types");
+assert(!library.patterns.Other, "other has no preset");
+const unset = Presets.templateLines(library, "");
+assert(unset.mode === "all" && unset.lines.length === 3, "unset shows three templates");
+assert(unset.lines[2].label === "Italian and Spanish", "shared emea label");
+assert(Presets.templateLines(library, "Italian").name === "HIS Webinar Template EMEA", "italian line");
+assert(Presets.templateLines(library, "Other").text === "Choose the template with the planner", "other planner note");
 
 console.log("presets verify ok");

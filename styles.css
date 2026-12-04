@@ -619,6 +619,17 @@ textarea::placeholder {
   font-weight: 600;
 }
 
+.template-line.is-set {
+  padding: 0.85rem 1rem;
+}
+
+.template-name {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 1.25rem;
+  letter-spacing: -0.01em;
+}
+
 .due-chip {
   display: inline-flex;
   align-items: center;

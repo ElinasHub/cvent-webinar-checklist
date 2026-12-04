@@ -2,6 +2,12 @@
    Moderator lists are never shipped with a value. Defaults below are patterns only. */
 (function (root) {
   const TYPES = ["CDI Innovation", "Quality", "Spanish", "Italian", "Other"];
+  const PRESET_TYPES = ["CDI Innovation", "Quality", "Spanish", "Italian"];
+  const PROMO_ROWS = [
+    { key: "email1", label: "Email 1" },
+    { key: "email2", label: "Email 2" },
+    { key: "email3", label: "Email 3" },
+  ];
   const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   const MONS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const APOSTROPHE = "\u2019";
@@ -20,30 +26,41 @@
         subject: "Don" + APOSTROPHE + "t forget to register for our upcoming Solventum " + kind + " webinar",
         preview: "Reserve your spot for our upcoming Solventum " + kind + " webinar in {Month} {YYYY}.",
       },
+      { key: "email3", label: "Email 3", subject: "", preview: "" },
     ];
   }
 
   function emptyEmails() {
-    return [
-      { key: "email1", label: "Email 1", subject: "", preview: "" },
-      { key: "email2", label: "Email 2", subject: "", preview: "" },
-    ];
+    return PROMO_ROWS.map(function (row) {
+      return { key: row.key, label: row.label, subject: "", preview: "" };
+    });
   }
 
   const DEFAULT_PATTERNS = {
     "CDI Innovation": {
+      templateName: "HIS Webinar Template USA CDI",
       sfdcName: "HIS-CDI_Innovation_Webinar-US-{YYYY}_{MM}-C",
       eloquaName: "HIS-{YYYY}{MM}-us_en_{Mon}{YYYY} CDI Innovation Webinar",
       emails: emailPatterns("CDI Innovation"),
     },
     Quality: {
+      templateName: "HIS Webinar Template USA Quality",
       sfdcName: "",
       eloquaName: "HIS-{YYYY}{MM}-us_en_{Mon}{YYYY} Quality Webinar",
       emails: emailPatterns("Quality"),
     },
-    Spanish: { sfdcName: "", eloquaName: "", emails: emptyEmails() },
-    Italian: { sfdcName: "", eloquaName: "", emails: emptyEmails() },
-    Other: { sfdcName: "", eloquaName: "", emails: emptyEmails() },
+    Spanish: {
+      templateName: "HIS Webinar Template EMEA",
+      sfdcName: "",
+      eloquaName: "",
+      emails: emptyEmails(),
+    },
+    Italian: {
+      templateName: "HIS Webinar Template EMEA",
+      sfdcName: "",
+      eloquaName: "",
+      emails: emptyEmails(),
+    },
   };
 
   function clone(value) {
@@ -53,7 +70,7 @@
   function defaultLibrary() {
     const patterns = {};
     const moderators = {};
-    TYPES.forEach(function (type) {
+    PRESET_TYPES.forEach(function (type) {
       patterns[type] = clone(DEFAULT_PATTERNS[type]);
       moderators[type] = [];
     });
@@ -71,9 +88,10 @@
   function normalizeLibrary(raw) {
     const library = defaultLibrary();
     if (!raw || typeof raw !== "object") return library;
-    TYPES.forEach(function (type) {
+    PRESET_TYPES.forEach(function (type) {
       const src = raw.patterns && raw.patterns[type];
       if (src && typeof src === "object") {
+        if (typeof src.templateName === "string") library.patterns[type].templateName = src.templateName;
         if (typeof src.sfdcName === "string") library.patterns[type].sfdcName = src.sfdcName;
         if (typeof src.eloquaName === "string") library.patterns[type].eloquaName = src.eloquaName;
         if (Array.isArray(src.emails)) {
@@ -140,7 +158,8 @@
       sfdcName: slot("", "empty"),
       eloquaName: slot("", "empty"),
       sfdcId: slot("", "empty"),
-      promos: [emptyPromo("email1", "Email 1"), emptyPromo("email2", "Email 2")],
+      templateName: slot("", "empty"),
+      promos: PROMO_ROWS.map(function (row) { return emptyPromo(row.key, row.label); }),
       moderators: [],
       moderatorsTouched: false,
       briefModerators: [],
@@ -157,6 +176,35 @@
     if (briefReal) return { value: briefValue, origin: "brief" };
     if (pattern && parts) return { value: fillTokens(pattern, parts), origin: "preset" };
     return { value: "", origin: "empty" };
+  }
+
+  function resolveTemplate(current, pattern, parts) {
+    const slot = current || { value: "", origin: "empty" };
+    if (locked(slot.origin)) return slot;
+    if (!pattern) return { value: "", origin: "empty" };
+    if (/\{(?:YYYY|MM|Month|Mon)\}/.test(pattern) && !parts) return { value: "", origin: "empty" };
+    return { value: fillTokens(pattern, parts || { YYYY: "", MM: "", Mon: "", Month: "" }), origin: "preset" };
+  }
+
+  function templateLines(library, category) {
+    const patterns = library.patterns;
+    const italian = patterns.Italian.templateName;
+    const spanish = patterns.Spanish.templateName;
+    const shared = italian === spanish;
+    const all = [
+      { label: "Quality", name: patterns.Quality.templateName },
+      { label: "CDI Innovation", name: patterns["CDI Innovation"].templateName },
+    ];
+    if (shared) all.push({ label: "Italian and Spanish", name: italian });
+    else {
+      all.push({ label: "Italian", name: italian });
+      all.push({ label: "Spanish", name: spanish });
+    }
+    if (!category) return { mode: "all", lines: all };
+    if (category === "Other" || !patterns[category]) {
+      return { mode: "planner", text: "Choose the template with the planner" };
+    }
+    return { mode: "one", label: category, name: patterns[category].templateName };
   }
 
   function resolvePlain(current, briefValue, briefReal) {
@@ -184,11 +232,16 @@
     generated.sfdcName = resolveText(generated.sfdcName, pattern && pattern.sfdcName, parts, sfdc.value || "", !!sfdc.real);
     generated.eloquaName = resolveText(generated.eloquaName, pattern && pattern.eloquaName, parts, eloqua.value || "", !!eloqua.real);
     generated.sfdcId = resolvePlain(generated.sfdcId, sfdcId.value || "", !!sfdcId.real);
+    generated.templateName = resolveTemplate(
+      generated.templateName,
+      pattern && pattern.templateName,
+      parts
+    );
 
     const promoFacts = Array.isArray(brief.promos) ? brief.promos : [];
-    generated.promos = [0, 1].map(function (index) {
-      const key = index === 0 ? "email1" : "email2";
-      const label = index === 0 ? "Email 1" : "Email 2";
+    generated.promos = PROMO_ROWS.map(function (row, index) {
+      const key = row.key;
+      const label = row.label;
       const current = (generated.promos || []).filter(function (row) { return row.key === key; })[0] || emptyPromo(key, label);
       const fact = promoFacts[index] || {};
       const emailPattern = pattern && pattern.emails && pattern.emails[index] ? pattern.emails[index] : null;
@@ -273,6 +326,8 @@
 
   root.WebinarPresets = {
     TYPES: TYPES,
+    PRESET_TYPES: PRESET_TYPES,
+    templateLines: templateLines,
     DEFAULT_PATTERNS: DEFAULT_PATTERNS,
     defaultLibrary: defaultLibrary,
     normalizeLibrary: normalizeLibrary,

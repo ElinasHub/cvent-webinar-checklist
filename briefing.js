@@ -610,7 +610,7 @@
       sfdcName: realField("campaigns", "sfdcName"),
       eloquaName: realField("campaigns", "eloquaName"),
       sfdcId: realField("campaigns", "sfdcId"),
-      promos: promoRows.slice(0, 2).map(function (row) {
+      promos: promoRows.slice(0, 3).map(function (row) {
         const sendDate = String(row[1] || "").trim();
         const subject = String(row[2] || "").trim();
         const preview = String(row[3] || "").trim();

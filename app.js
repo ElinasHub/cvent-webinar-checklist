@@ -1472,19 +1472,26 @@
   }
 
   function renderTemplateLine(webinar) {
-    const choices = checklist.templateChoices || [];
     const category = (webinar.settings && webinar.settings.category) || "";
-    const match = choices.filter(function (choice) { return choice.category === category; });
-    const shown = category && match.length ? match : category ? [] : choices;
-    const line = h("p", { class: "template-line" });
-    if (category && !match.length) {
-      line.textContent = "Choose the template: no template is listed for " + category + ".";
+    const view = window.WebinarPresets
+      ? window.WebinarPresets.templateLines(presetLibrary, category)
+      : { mode: "all", lines: [] };
+    const line = h("p", { class: "template-line" + (view.mode === "one" ? " is-set" : "") });
+    if (view.mode === "planner") {
+      line.textContent = view.text;
+      return line;
+    }
+    if (view.mode === "one") {
+      const stored = webinar.generated && webinar.generated.templateName;
+      const name = stored && stored.value ? stored.value : view.name;
+      line.append(h("span", { class: "template-label", text: "Template" }));
+      line.append(h("strong", { class: "template-name", text: name }));
       return line;
     }
     line.append(h("span", { class: "template-label", text: "Choose the template: " }));
-    shown.forEach(function (choice, index) {
+    view.lines.forEach(function (choice, index) {
       if (index) line.append(h("span", { text: " · " }));
-      line.append(h("span", { text: choice.category + " — " + choice.name }));
+      line.append(h("span", { text: choice.label + " — " + choice.name }));
     });
     return line;
   }
@@ -1739,6 +1746,20 @@
     const category = (webinar.settings && webinar.settings.category) || "";
     const pattern = category && presetLibrary.patterns[category] ? presetLibrary.patterns[category] : null;
     const block = h("section", { class: "type-presets", "aria-label": "Type presets" });
+    block.append(renderTemplateLine(webinar));
+    if (gen.templateName && category && category !== "Other") {
+      const templateInput = h("input", { id: "preset-templateName", type: "text", "data-preset-field": "templateName", autocomplete: "off" });
+      templateInput.value = gen.templateName.value || "";
+      const templateRow = h("div", { class: "preset-field" },
+        h("label", { htmlFor: "preset-templateName", text: "Cvent template" }),
+        templateInput,
+        presetTag(gen.templateName.origin, gen.templateName.value)
+      );
+      if (pattern && pattern.templateName) {
+        templateRow.append(h("button", { type: "button", class: "summary-edit", "data-preset-reset": "templateName" }, "Reset"));
+      }
+      block.append(templateRow);
+    }
     block.append(h("h3", { text: "Campaign values" }));
     block.append(h("p", { class: "fine", text: category
       ? "Filled from the " + category + " preset and the event date, unless you edited them or the brief had a real value."
@@ -1804,10 +1825,11 @@
     const root = document.getElementById("presets-editor");
     if (!root || !window.WebinarPresets) return;
     root.replaceChildren();
-    window.WebinarPresets.TYPES.forEach(function (type) {
+    window.WebinarPresets.PRESET_TYPES.forEach(function (type) {
       const pattern = presetLibrary.patterns[type];
       const section = h("section", { class: "preset-editor-type" }, h("h3", { text: type }));
       [
+        ["templateName", "Cvent template name"],
         ["sfdcName", "SFDC campaign name pattern"],
         ["eloquaName", "Eloqua campaign name pattern"],
       ].forEach(function (spec) {
