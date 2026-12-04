@@ -57,7 +57,7 @@
       briefing: null,
       importSummary: null,
       settings: { certificates: "", polls: "", pollQuestions: "", category: "" },
-      checklistVersion: 5,
+      checklistVersion: 6,
     };
   }
 
@@ -115,7 +115,7 @@
         pollQuestions: stringField(settings.pollQuestions),
         category: ["CDI Innovation", "Quality", "Spanish", "Italian", "Other"].indexOf(settings.category) === -1 ? "" : settings.category,
       },
-      checklistVersion: 5,
+      checklistVersion: 6,
     };
   }
 
@@ -202,6 +202,7 @@
 
   function isShown(showWhen, webinar) {
     if (!showWhen) return true;
+    if (showWhen === "certificates-yes") return settingOf(webinar, "certificates") === "yes";
     return settingOf(webinar, showWhen) !== "no";
   }
 
@@ -286,6 +287,15 @@
     return "";
   }
 
+  function actionLink(action) {
+    return h("a", {
+      class: "action-link",
+      href: action.url,
+      target: "_blank",
+      rel: "noopener noreferrer",
+    }, action.label);
+  }
+
   function sourceLink(source) {
     return h("a", {
       class: "source-link",
@@ -305,46 +315,87 @@
     fill.style.width = pct + "%";
   }
 
+  function sectionScheduleList(section) {
+    return section.schedules && section.schedules.length ? section.schedules : [section.schedule];
+  }
+
+  function itemSchedule(section, item) {
+    if (item.schedule) return item.schedule;
+    return section.schedule;
+  }
+
+  function scheduleDate(sched, webinar, section) {
+    if (section && webinar.scheduleOverrides && webinar.scheduleOverrides[section.id] && section.schedule && sched === section.schedule) {
+      const parsed = schedule.parseISODate(webinar.scheduleOverrides[section.id]);
+      if (parsed) return parsed;
+    }
+    if (sched && sched.id === "rehearsal" && webinar.scheduleOverrides && webinar.scheduleOverrides[section.id]) {
+      const parsed = schedule.parseISODate(webinar.scheduleOverrides[section.id]);
+      if (parsed) return parsed;
+    }
+    return sched ? schedule.targetDate(sched, webinar.fields.eventDate) : null;
+  }
+
   function sectionTargetDate(section, webinar) {
-    const override = webinar.scheduleOverrides && webinar.scheduleOverrides[section.id];
-    const parsed = override ? schedule.parseISODate(override) : null;
-    if (parsed) return parsed;
-    return schedule.targetDate(section.schedule, webinar.fields.eventDate);
+    return scheduleDate(section.schedule, webinar, section);
+  }
+
+  function itemsForSchedule(section, webinar, sched) {
+    const items = [];
+    section.groups.forEach(function (group) {
+      group.items.forEach(function (item) {
+        if (!isShown(item.showWhen, webinar)) return;
+        const mine = item.schedule && item.schedule.id ? item.schedule.id === sched.id : sectionScheduleList(section).length === 1;
+        if (mine) items.push(item);
+      });
+    });
+    return items;
   }
 
   function sectionIsOverdue(section, webinar, complete) {
     if (complete) return false;
-    const date = sectionTargetDate(section, webinar);
-    if (!date) return false;
-    return date.getTime() < schedule.today().getTime();
+    return sectionScheduleList(section).some(function (sched) {
+      const items = itemsForSchedule(section, webinar, sched);
+      if (!items.length) return false;
+      const open = items.some(function (item) { return webinar.checks[item.id] !== true; });
+      if (!open) return false;
+      const date = scheduleDate(sched, webinar, section);
+      return date && date.getTime() < schedule.today().getTime();
+    });
   }
 
   function sectionTargetLabel(section, webinar) {
-    if (webinar.scheduleOverrides && webinar.scheduleOverrides[section.id]) return "Dry run from the briefing";
+    if (webinar.scheduleOverrides && webinar.scheduleOverrides[section.id] && section.id === "s8") return "Dry run from the briefing";
     return section.schedule.label;
   }
 
-  function targetParts(section, webinar, complete) {
-    const date = sectionTargetDate(section, webinar);
-    const label = sectionTargetLabel(section, webinar);
-    if (!date) {
-      return { overdue: false, nodes: ["Add an event date · " + label] };
-    }
-    const iso = schedule.formatISODate(date);
-    const formatted = schedule.formatLong(date);
-    const when = h("time", { datetime: iso, text: formatted });
+  function oneTargetNodes(sched, webinar, section, items) {
+    const label = sched.id === "rehearsal" && webinar.scheduleOverrides && webinar.scheduleOverrides[section.id]
+      ? "Dry run from the briefing"
+      : sched.label;
+    const date = scheduleDate(sched, webinar, section);
+    if (!date) return ["Add an event date · " + label];
+    const when = h("time", { datetime: schedule.formatISODate(date), text: schedule.formatLong(date) });
+    const complete = items.length > 0 && items.every(function (item) { return webinar.checks[item.id] === true; });
     const cmp = date.getTime() - schedule.today().getTime();
-    if (complete) {
-      return { overdue: false, nodes: ["Complete · due ", when, " · " + label] };
-    }
-    if (cmp < 0) {
-      return {
-        overdue: true,
-        nodes: [h("strong", { class: "overdue-flag", text: "Overdue" }), " · was due ", when, " · " + label],
-      };
-    }
-    if (cmp === 0) return { overdue: false, nodes: ["Due today · ", when, " · " + label] };
-    return { overdue: false, nodes: ["Due ", when, " · " + label] };
+    if (complete) return ["Complete · ", when, " · " + label];
+    if (cmp < 0) return [h("strong", { class: "overdue-flag", text: "Overdue" }), " · ", when, " · " + label];
+    if (cmp === 0) return ["Due today · ", when, " · " + label];
+    return ["Due ", when, " · " + label];
+  }
+
+  function targetParts(section, webinar) {
+    const nodes = [];
+    let overdue = false;
+    sectionScheduleList(section).forEach(function (sched, index) {
+      if (index) nodes.push("; ");
+      const items = itemsForSchedule(section, webinar, sched);
+      const date = scheduleDate(sched, webinar, section);
+      const open = items.some(function (item) { return webinar.checks[item.id] !== true; });
+      if (open && date && date.getTime() < schedule.today().getTime()) overdue = true;
+      oneTargetNodes(sched, webinar, section, items).forEach(function (node) { nodes.push(node); });
+    });
+    return { overdue: overdue, nodes: nodes };
   }
 
   function nextTargetText(webinar) {
@@ -415,7 +466,20 @@
       '<p id="status" class="status" role="status" aria-live="polite"></p>' +
       "</div>" +
       '<main id="main" tabindex="-1">' +
-      '<form id="webinar-form" class="panel" autocomplete="off">' +
+      '<div class="tablist" role="tablist" aria-label="Webinar sections">' +
+      '<button type="button" id="tab-checklist" class="tab" role="tab" aria-selected="true" aria-controls="panel-checklist">Checklist</button>' +
+      '<button type="button" id="tab-details" class="tab" role="tab" aria-selected="false" aria-controls="panel-details" tabindex="-1">Webinar details</button>' +
+      "</div>" +
+      '<div id="panel-checklist" role="tabpanel" aria-labelledby="tab-checklist">' +
+      '<p class="compact-header"><span id="compact-summary"></span> <button type="button" id="edit-details" class="summary-edit">Edit details</button></p>' +
+      '<p id="next-target" class="next-target"></p>' +
+      '<details id="roles" class="roles"><summary>Roles</summary><div id="roles-body"></div></details>' +
+      '<nav id="jump" class="jump" aria-label="Sections"></nav>' +
+      '<div id="sections"></div>' +
+      '<section id="decisions" aria-labelledby="decisions-heading"></section>' +
+      "</div>" +
+      '<div id="panel-details" class="panel" role="tabpanel" aria-labelledby="tab-details" hidden>' +
+      '<form id="webinar-form" autocomplete="off">' +
       '<div class="panel-head"><h2>This webinar</h2><div class="panel-actions">' +
       '<button type="button" id="duplicate-btn" class="btn">Duplicate</button>' +
       '<button type="button" id="archive-btn" class="btn">Archive</button>' +
@@ -428,7 +492,10 @@
       '<div class="field"><label for="time-et">Time (ET) <span class="optional">(optional)</span></label><input id="time-et" type="text" autocomplete="off"></div>' +
       '<div class="field"><label for="cvent-event">Cvent event/template</label><input id="cvent-event" type="text" autocomplete="off"></div>' +
       '<div class="field"><label for="marketing-owner">Marketing owner</label><input id="marketing-owner" type="text" autocomplete="off"></div>' +
-      '<div class="field"><label for="event-code">Cvent event code <span class="optional">(optional)</span></label><input id="event-code" type="text" autocomplete="off"></div>' +
+      '<div class="field"><label for="event-code">Cvent code <span class="optional">(optional)</span></label><input id="event-code" type="text" autocomplete="off"></div>' +
+      '<div class="field"><label for="event-category">HIS event category</label><select id="event-category">' +
+      '<option value="">Not set</option><option>CDI Innovation</option><option>Quality</option><option>Spanish</option><option>Italian</option><option>Other</option>' +
+      "</select></div>" +
       '<div class="field field-wide"><label for="landing-page">Landing page link <span class="optional">(optional)</span></label>' +
       '<div class="landing-row"><input id="landing-page" type="url" inputmode="url" placeholder="https://" autocomplete="off" spellcheck="false">' +
       '<a id="landing-open" class="btn" target="_blank" rel="noopener noreferrer" hidden>Open</a></div>' +
@@ -438,19 +505,7 @@
       '<button type="button" id="copy-webinar-link" class="btn">Copy link</button>' +
       '<button type="button" id="copy-share-link" class="btn">Copy share link</button>' +
       '<p class="fine">The share link contains this webinar\'s details, including names, emails, and campaign fields.</p>' +
-      '</div>' +
-      '<p id="next-target" class="next-target"></p>' +
-      "</form>" +
-      '<div class="tablist" role="tablist" aria-label="Webinar sections">' +
-      '<button type="button" id="tab-checklist" class="tab" role="tab" aria-selected="true" aria-controls="panel-checklist">Checklist</button>' +
-      '<button type="button" id="tab-details" class="tab" role="tab" aria-selected="false" aria-controls="panel-details" tabindex="-1">Webinar details</button>' +
-      "</div>" +
-      '<div id="panel-checklist" role="tabpanel" aria-labelledby="tab-checklist">' +
-      '<nav id="jump" class="jump" aria-label="Sections"></nav>' +
-      '<div id="sections"></div>' +
-      '<section id="decisions" aria-labelledby="decisions-heading"></section>' +
-      "</div>" +
-      '<div id="panel-details" class="panel" role="tabpanel" aria-labelledby="tab-details" hidden>' +
+      "</div></form>" +
       '<h2>Webinar details</h2>' +
       '<p class="fine">Parsed from the briefing. This is not part of the checklist.</p>' +
       '<fieldset class="brief-settings"><legend>Certificates and polls</legend>' +
@@ -482,8 +537,13 @@
 
     const list = document.getElementById("schedule-list");
     checklist.sections.forEach(function (section) {
-      const item = h("li", {}, h("strong", { text: section.number + ". " + shortTitle(section.title) + ". " }), h("span", { text: section.schedule.reason }));
-      list.append(item);
+      sectionScheduleList(section).forEach(function (sched) {
+        list.append(h("li", {}, h("strong", { text: section.number + ". " + shortTitle(section.title) + ". " }), h("span", { text: sched.label + ". " + sched.reason })));
+      });
+    });
+    const rolesBody = document.getElementById("roles-body");
+    (checklist.roles || []).forEach(function (role) {
+      rolesBody.append(h("p", {}, h("strong", { text: role.title + ". " }), role.text));
     });
 
     bind();
@@ -536,7 +596,20 @@
           renderDateWarning(current());
         }
         if (pair[1] === "landingPage") syncLanding();
+        if (pair[1] === "name" || pair[1] === "eventDate" || pair[1] === "eventCode") renderCompact(current());
       });
+    });
+    document.getElementById("event-category").addEventListener("change", function (event) {
+      const webinar = current();
+      if (!webinar.settings) webinar.settings = { certificates: "", polls: "", pollQuestions: "", category: "" };
+      webinar.settings.category = event.target.value;
+      touch();
+      save();
+      renderChecklist();
+    });
+    document.getElementById("edit-details").addEventListener("click", function () {
+      setTab("details");
+      document.getElementById("webinar-name").focus();
     });
 
     document.getElementById("switcher-btn").addEventListener("click", function () {
@@ -626,10 +699,10 @@
       const webinar = current();
       if (!webinar.settings) webinar.settings = { certificates: "", polls: "", pollQuestions: "" };
       webinar.settings.pollQuestions = event.target.value;
-      const existing = webinar.notes["s3-g1-i9"] || "";
+      const existing = webinar.notes["s4-g2-i1"] || "";
       if (!existing || existing.indexOf("Poll questions:") === 0) {
-        if (event.target.value) webinar.notes["s3-g1-i9"] = "Poll questions:\n" + event.target.value;
-        else delete webinar.notes["s3-g1-i9"];
+        if (event.target.value) webinar.notes["s4-g2-i1"] = "Poll questions:\n" + event.target.value;
+        else delete webinar.notes["s4-g2-i1"];
       }
       touch(webinar);
       save();
@@ -839,9 +912,9 @@
     }
     const dry = window.Briefing.parseEventDate(dryText);
     if (dry) {
-      webinar.scheduleOverrides = Object.assign({}, webinar.scheduleOverrides, { s9: dry });
+      webinar.scheduleOverrides = Object.assign({}, webinar.scheduleOverrides, { s8: dry });
     } else if (webinar.scheduleOverrides) {
-      delete webinar.scheduleOverrides.s9;
+      delete webinar.scheduleOverrides.s8;
       if (!Object.keys(webinar.scheduleOverrides).length) webinar.scheduleOverrides = null;
     }
   }
@@ -1209,6 +1282,8 @@
     document.getElementById("cvent-event").value = webinar.fields.cventEvent;
     document.getElementById("marketing-owner").value = webinar.fields.marketingOwner;
     document.getElementById("event-code").value = webinar.fields.eventCode;
+    const category = document.getElementById("event-category");
+    if (category) category.value = (webinar.settings && webinar.settings.category) || "";
     document.getElementById("landing-page").value = webinar.fields.landingPage;
     muteForm = false;
     syncLanding();
@@ -1306,8 +1381,12 @@
         needsConfirm(item.showWhen, webinar) ? h("span", { class: "confirm-tag", text: "Confirm in brief" }) : null,
         subs.length ? h("span", { class: "visually-hidden", text: " Checking this marks every part below." }) : null
       ),
-      item.sources.length ? h("span", { class: "sources" }, item.sources.map(sourceLink)) : null
+      (item.sources || []).length ? h("span", { class: "sources" }, item.sources.map(sourceLink)) : null,
+      (item.actions || []).length ? h("span", { class: "item-actions" }, item.actions.map(actionLink)) : null
     );
+    if (item.schedule && item.schedule.label) {
+      line.append(h("span", { class: "due-chip", text: item.schedule.label }));
+    }
 
     let subList = null;
     if (subs.length) {
@@ -1327,10 +1406,38 @@
     return h("li", { class: "item", "data-item": item.id }, line, subList, note);
   }
 
+  function renderCompact(webinar) {
+    const node = document.getElementById("compact-summary");
+    if (!node) return;
+    const date = schedule.parseISODate(webinar.fields.eventDate);
+    const when = date ? date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "No event date";
+    const code = (webinar.fields.eventCode || "").trim() || "No Cvent code";
+    node.textContent = displayName(webinar) + " · " + when + " · " + code;
+  }
+
+  function renderTemplateLine(webinar) {
+    const choices = checklist.templateChoices || [];
+    const category = (webinar.settings && webinar.settings.category) || "";
+    const match = choices.filter(function (choice) { return choice.category === category; });
+    const shown = category && match.length ? match : category ? [] : choices;
+    const line = h("p", { class: "template-line" });
+    if (category && !match.length) {
+      line.textContent = "Choose the template: no template is listed for " + category + ".";
+      return line;
+    }
+    line.append(h("span", { class: "template-label", text: "Choose the template: " }));
+    shown.forEach(function (choice, index) {
+      if (index) line.append(h("span", { text: " · " }));
+      line.append(h("span", { text: choice.category + " — " + choice.name }));
+    });
+    return line;
+  }
+
   function renderChecklist() {
     const webinar = current();
     syncFilterUi();
     renderSwitcher();
+    renderCompact(webinar);
     document.getElementById("next-target").textContent = nextTargetText(webinar);
 
     const stats = overallStats(webinar);
@@ -1389,6 +1496,7 @@
         )
       ));
 
+      if (section.number === 2) article.append(renderTemplateLine(webinar));
       let visibleItems = 0;
       matching.forEach(function (group) {
         const items = group.items.map(function (item) { return renderItem(item, webinar); }).filter(Boolean);

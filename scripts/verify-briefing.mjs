@@ -59,7 +59,7 @@ const eloqua = built.briefing.sections.find((section) => section.id === "campaig
 assert(eloqua && eloqua.value === "", "eloqua left blank");
 assert(built.summary.toFill.indexOf("Eloqua campaign name") !== -1, "eloqua to fill in");
 assert(built.summary.missing.indexOf("Eloqua campaign name") === -1, "eloqua not also missing");
-assert(built.scheduleOverrides.s9 === "2027-03-16", "dry run");
+assert(built.scheduleOverrides.s8 === "2027-03-16", "dry run");
 assert(built.briefing.counts.short > 550, "short description over limit");
 assert(!built.briefing.sections[2].fields.find((item) => item.key === "short").value.includes("Copilot"), "instructions stripped");
 assert(built.briefing.sections[3].speakers.length === 2, "two speakers, empty and Bio placeholder dropped");
@@ -70,14 +70,14 @@ assert(built.briefing.sections.find((section) => section.id === "campaigns").fie
 assert(built.summary.missing.some((label) => label.indexOf("Subject line for Email 1") === 0), "partial highlight subject missing");
 assert(built.summary.missing.some((label) => label.indexOf("Subject line for Email 2") === 0), "cell shading subject missing");
 assert(built.summary.missing.some((label) => label.indexOf("Subject line for Email 3") === 0), "character style subject missing");
-assert(!built.notes["s5-g1-i1"].includes("March 2027 reminder"), "shaded subject not in note");
-assert(!built.notes["s5-g1-i1"].includes("Styled placeholder"), "styled subject not in note");
+assert(!built.notes["s6-g1-i1"].includes("March 2027 reminder"), "shaded subject not in note");
+assert(!built.notes["s6-g1-i1"].includes("Styled placeholder"), "styled subject not in note");
 assert(built.settings.certificates === "yes" && built.settings.polls === "no", "settings");
-assert(built.notes["s4-g1-i4"].includes("Certificates of completion needed? Yes"), "certificate note");
-assert(built.notes["s3-g1-i4"].includes("speaker@example.com"), "speaker note");
-assert(built.notes["s5-g1-i1"].includes("March 1, 2027"), "promo email note");
-assert(!built.notes["s5-g1-i1"].includes("Register today I January"), "placeholder subject not in note");
-assert(built.notes["s3-g1-i6"].includes("How to Join"), "how to join moved to the session");
+assert(built.notes["s5-g1-i5"].includes("Certificates of completion needed? Yes"), "certificate note");
+assert(built.notes["s4-g1-i1"].includes("speaker@example.com"), "speaker note");
+assert(built.notes["s6-g1-i1"].includes("March 1, 2027"), "promo email note");
+assert(!built.notes["s6-g1-i1"].includes("Register today I January"), "placeholder subject not in note");
+assert(built.notes["s4-g1-i2"].includes("How to Join"), "how to join on the session");
 assert(!Object.values(built.notes).some((note) => note.includes("solventum.com")), "no real emails");
 
 const round = await Briefing.decodeShare(await Briefing.encodeShare({ id: "sample", fields: built.fields }));

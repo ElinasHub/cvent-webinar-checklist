@@ -163,8 +163,69 @@
     return Object.keys(out).length ? out : null;
   }
 
+  const ITEM_MAP_V6 = {
+    "s1-g1-i1": "s1-g1-i1",
+    "s1-g1-i2": "s1-g1-i4",
+    "s2-g1-i1": "s2-g1-i1",
+    "s2-g1-i2": "s2-g1-i3",
+    "s2-g1-i3": "s2-g1-i5",
+    "s2-g1-i4": "s2-g1-i5",
+    "s3-g1-i1": "s3-g1-i2",
+    "s3-g1-i2": "s3-g1-i3",
+    "s3-g1-i3": "s3-g1-i4",
+    "s3-g1-i4": "s4-g1-i1",
+    "s3-g1-i5": "s4-g1-i1",
+    "s3-g1-i6": "s4-g1-i2",
+    "s3-g1-i7": "s4-g1-i3",
+    "s3-g1-i8": "s4-g2-i1",
+    "s3-g1-i9": "s4-g2-i1",
+    "s3-g1-i10": "s3-g1-i5",
+    "s3-g1-i11": "s3-g1-i5",
+    "s4-g1-i1": "s5-g1-i1",
+    "s4-g1-i2": "s5-g1-i2",
+    "s4-g1-i3": "s5-g1-i4",
+    "s4-g1-i4": "s5-g1-i5",
+    "s4-g1-i4-s1": "s5-g1-i5",
+    "s4-g1-i4-s2": "s5-g1-i5",
+    "s4-g1-i4-s3": "s5-g1-i5",
+    "s4-g1-i4-s4": "s5-g1-i5",
+    "s4-g1-i5": "s5-g1-i6",
+    "s5-g1-i1": "s6-g1-i1",
+    "s6-g1-i1": "s6-g1-i2",
+    "s7-g1-i1": "s7-g1-i1",
+    "s7-g1-i2": "s7-g2-i1",
+    "s8-g1-i1": "s8-g1-i3",
+    "s8-g1-i2": "s8-g2-i1",
+    "s8-g1-i3": "s8-g1-i3",
+    "s9-g1-i1": "s8-g1-i1",
+    "s9-g1-i2": "s8-g1-i2",
+    "s9-g1-i3": "s8-g1-i1",
+    "s9-g1-i4": "s8-g1-i1",
+    "s9-g1-i5": "s8-g1-i1",
+    "s9-g1-i6": "s8-g1-i1",
+    "s9-g1-i7": "s8-g1-i2",
+    "s9-g1-i8": "s8-g1-i2",
+    "s9-g1-i9": "s8-g1-i2",
+    "s10-g1-i1": "s9-g1-i1",
+    "s10-g1-i2": "s9-g1-i1",
+    "s10-g1-i3": "s9-g1-i1",
+    "s10-g1-i4": "s9-g1-i1",
+    "s10-g1-i5": "s9-g1-i1",
+    "s10-g1-i6": "s9-g1-i1",
+    "s10-g1-i7": "s9-g1-i1",
+    "s11-g1-i1": "s9-g2-i1",
+    "s11-g1-i2": "s9-g2-i1",
+    "s11-g2-i1": "s9-g3-i1",
+    "s11-g2-i2": "s9-g3-i1",
+  };
+  const DECISION_MAP_V6 = {
+    d1: "d1",
+    d2: "d2",
+    d3: null,
+  };
+
   function migrate(raw) {
-    if (!raw || raw.checklistVersion >= 5) return raw;
+    if (!raw || raw.checklistVersion >= 6) return raw;
     const next = copy(raw);
     if (!(raw.checklistVersion >= 2)) {
       next.checks = remap(raw.checks, ITEM_MAP_V2, true);
@@ -185,10 +246,22 @@
     if (!(raw.checklistVersion >= 4)) {
       next.decisions = remap(next.decisions, DECISION_MAP_V4, false);
     }
-    next.checks = shiftBag(next.checks);
-    next.notes = shiftBag(next.notes);
-    next.scheduleOverrides = shiftOverrides(next.scheduleOverrides);
-    next.checklistVersion = 5;
+    if (!(raw.checklistVersion >= 5)) {
+      next.checks = shiftBag(next.checks);
+      next.notes = shiftBag(next.notes);
+      next.scheduleOverrides = shiftOverrides(next.scheduleOverrides);
+    }
+    next.checks = remap(next.checks, ITEM_MAP_V6, true);
+    next.notes = remap(next.notes, ITEM_MAP_V6, true);
+    next.decisions = remap(next.decisions, DECISION_MAP_V6, true);
+    if (next.scheduleOverrides && next.scheduleOverrides.s9) {
+      const overrides = {};
+      Object.keys(next.scheduleOverrides).forEach(function (key) {
+        overrides[key === "s9" ? "s8" : key] = next.scheduleOverrides[key];
+      });
+      next.scheduleOverrides = overrides;
+    }
+    next.checklistVersion = 6;
     return next;
   }
 

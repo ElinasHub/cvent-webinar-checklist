@@ -3,6 +3,42 @@
 (function (root) {
   root.CHECKLIST = {
   "ownersLine": "Owners: Elina + Lisa",
+  "roles": [
+    {
+      "title": "Requester / webinar owner",
+      "text": "Provides the completed brief, campaign and project details, speaker materials and event decisions. Approves the public title, copy and attendee experience."
+    },
+    {
+      "title": "Elina / Marketing Operations",
+      "text": "Checks the brief, submits the request, configures Cvent, builds and tests emails and registration, coordinates approvals, and compiles reporting."
+    },
+    {
+      "title": "Lisa / webinar producer",
+      "text": "Confirms Studio and moderator setup, leads rehearsal and live production, verifies the recording and replay, and coordinates post-event actions."
+    },
+    {
+      "title": "Campaign and tracking owners",
+      "text": "Supply Salesforce and Eloqua campaign values and Claravine tracking. Confirm launch, promotion and follow-up dates and resource URLs."
+    },
+    {
+      "title": "Speakers and moderators",
+      "text": "Provide or approve presenter materials, test access, attend rehearsal, and carry out their assigned live roles."
+    },
+    {
+      "title": "Final approver",
+      "text": "Confirm the named go/no-go owner before registration opens and before the broadcast."
+    }
+  ],
+  "templateChoices": [
+    {
+      "category": "Quality",
+      "name": "HIS Webinar Template USA Quality"
+    },
+    {
+      "category": "CDI Innovation",
+      "name": "HIS Webinar Template USA CDI"
+    }
+  ],
   "sections": [
     {
       "id": "s1",
@@ -12,16 +48,25 @@
         "kind": "calendar",
         "days": -49,
         "label": "7 weeks before",
-        "reason": "The meeting request starts the setup, about a week before the event is built."
+        "reason": "Stated on the section: target 7 weeks before."
       },
+      "schedules": [
+        {
+          "kind": "calendar",
+          "days": -49,
+          "label": "7 weeks before",
+          "reason": "Stated on the section: target 7 weeks before."
+        }
+      ],
       "groups": [
         {
           "owner": "Elina",
           "items": [
             {
-              "text": "Open the HIS Standard Meeting Request Form and submit it for this webinar.",
+              "text": "Open the HIS Standard Meeting Request Form. Enter HIS, USAC, the appropriate Quality or CDI Innovation category, requester name/email, English, the approved external title, Virtual, United States and the Airtable project name.",
               "showWhen": null,
               "schedule": null,
+              "scheduleId": null,
               "subs": null,
               "sources": [],
               "actions": [
@@ -33,18 +78,44 @@
               "id": "s1-g1-i1"
             },
             {
-              "text": "In Webinar details, select Live and enter this program's duration, replay window, series status, captions, and attendance. Finish the submission, then open the request in Cvent and use Links for the event.",
+              "text": "Enter the Salesforce L5 tactic name and ID and the Eloqua campaign name from their respective briefing fields. Select Online Event/Webinar as Lead Source – Most Recent. Confirm any discrepancy in campaign naming with Marketing Ops.",
               "showWhen": null,
               "schedule": null,
+              "scheduleId": null,
               "subs": null,
-              "sources": [
-                {
-                  "label": "Reference webinar | Cvent",
-                  "url": "https://events.app.cvent.com/events/home?evtstub=30351f35-2110-420f-b12c-771191112eb7"
-                }
-              ],
+              "sources": [],
               "actions": [],
               "id": "s1-g1-i2"
+            },
+            {
+              "text": "Enter Email 1 (first promo) → Send date as Campaign launch date. Use the approved launch time if supplied. Enter the session start and end from the brief, select Eastern [US & Canada], and enter the long description. Verify Cvent and External.",
+              "showWhen": null,
+              "schedule": null,
+              "scheduleId": null,
+              "subs": null,
+              "sources": [],
+              "actions": [],
+              "id": "s1-g1-i3"
+            },
+            {
+              "text": "Select Next Page. Set webinar type to Live and choose the duration matching the start and end times. Select OnDemand Yes for 30 days, Webinar series No, No captions or translations are needed for this event, and 250–500 anticipated attendees for U.S. webinars.",
+              "showWhen": null,
+              "schedule": null,
+              "scheduleId": null,
+              "subs": null,
+              "sources": [],
+              "actions": [],
+              "id": "s1-g1-i4"
+            },
+            {
+              "text": "Elina submits the form and opens Cvent Events. Open the matching title and date from Events, or use the request's event link if available. Record the event code. Confirm that the overview offers Set up event.",
+              "showWhen": null,
+              "schedule": null,
+              "scheduleId": null,
+              "subs": null,
+              "sources": [],
+              "actions": [],
+              "id": "s1-g1-i5"
             }
           ]
         }
@@ -55,57 +126,94 @@
     {
       "id": "s2",
       "number": 2,
-      "title": "Create the event: approximately six weeks before",
+      "title": "Apply the template for the webinar type",
       "schedule": {
         "kind": "calendar",
         "days": -42,
         "label": "6 weeks before",
-        "reason": "Stated on the section: approximately six weeks before the event."
+        "reason": "Stated on the section: target 6 weeks before."
       },
+      "schedules": [
+        {
+          "kind": "calendar",
+          "days": -42,
+          "label": "6 weeks before",
+          "reason": "Stated on the section: target 6 weeks before."
+        }
+      ],
       "groups": [
         {
           "owner": "Elina",
           "items": [
             {
-              "text": "Apply the approved webinar template when creating the event.",
+              "text": "From the submitted event's Overview, select Set up event → Use template. Filter Template category to HIS Templates. Leave Event Category unset so both U.S. templates appear under Meeting.",
               "showWhen": null,
               "schedule": null,
+              "scheduleId": null,
               "subs": null,
               "sources": [],
               "actions": [],
               "id": "s2-g1-i1"
             },
             {
-              "text": "When applying the template, select hiswebinars@solventum.com as the email sender. Otherwise, each email may need to be updated manually.",
+              "text": "In New event, verify the selected source says EVENT TEMPLATE and shows the template for the webinar type. Enter or confirm the new title, session date, both times and Eastern time zone. The template wizard can supply a placeholder title and schedule.",
               "showWhen": null,
               "schedule": null,
+              "scheduleId": null,
               "subs": null,
-              "sources": [
-                {
-                  "label": "Lisa Paulenich in chat | Teams",
-                  "url": "https://teams.microsoft.com/l/message/19:37a7cf9be10e459ba2ff68bf21f3e9d3@thread.v2/1796308147230?context=%7B%22contextType%22:%22chat%22%7D"
-                }
-              ],
+              "sources": [],
               "actions": [],
               "id": "s2-g1-i2"
             },
             {
-              "text": "Open Details -> Event Features and turn on Registration, Website, Speakers, Agenda, Attendee Hub, and Surveys.",
+              "text": "Verify Meeting, Virtual, English, USA, HIS, USAC, External and Cvent. Verify the planner and set Planner Email to hiswebinars@solventum.com. The template wizard displayed Lisa Paulenich and this mailbox as defaults when checked.",
               "showWhen": null,
               "schedule": null,
+              "scheduleId": null,
               "subs": null,
               "sources": [],
               "actions": [],
               "id": "s2-g1-i3"
             },
             {
-              "text": "Record any changes made to the standard template in the template-change tracker.",
+              "text": "Review the email and Attendee Hub notification settings. Use manual during setup and testing. Select Create event and wait for processing. Verify the event code and meeting-request link on Overview so you can confirm the submitted record was configured.",
               "showWhen": null,
               "schedule": null,
+              "scheduleId": null,
               "subs": null,
               "sources": [],
               "actions": [],
               "id": "s2-g1-i4"
+            },
+            {
+              "text": "Open Details → Event Features. Verify Registration, Website, Speakers, Agenda, Attendee Hub and Surveys are enabled. Record approved template deviations in the template-change tracker.",
+              "showWhen": null,
+              "schedule": null,
+              "scheduleId": null,
+              "subs": null,
+              "sources": [],
+              "actions": [],
+              "id": "s2-g1-i5"
+            },
+            {
+              "text": "Open Details → Event Information and review the long description and event metadata. Compare the campaign fields, Airtable project and category to the submitted request and brief.",
+              "showWhen": null,
+              "schedule": null,
+              "scheduleId": null,
+              "subs": null,
+              "sources": [],
+              "actions": [],
+              "id": "s2-g1-i6"
+            },
+            {
+              "text": "Review Integrations if the brief calls for one. Both compared Quality events displayed No integrations found.",
+              "showWhen": null,
+              "schedule": null,
+              "scheduleId": null,
+              "subs": null,
+              "sources": [],
+              "actions": [],
+              "id": "s2-g1-i7"
             }
           ]
         }
@@ -116,120 +224,74 @@
     {
       "id": "s3",
       "number": 3,
-      "title": "Registration, website, speakers, and session",
+      "title": "Build the website and registration process",
       "schedule": {
         "kind": "calendar",
         "days": -28,
         "label": "4 weeks before",
-        "reason": "Inferred from checklist order: registration, website, speakers, and the session come before emails."
+        "reason": "Stated on the section: target 4 weeks before."
       },
+      "schedules": [
+        {
+          "kind": "calendar",
+          "days": -28,
+          "label": "4 weeks before",
+          "reason": "Stated on the section: target 4 weeks before."
+        }
+      ],
       "groups": [
         {
           "owner": "Elina",
           "items": [
             {
-              "text": "Under Registration -> Admission Items, set the registration deadline, capacity, and registration types.",
+              "text": "Open Website → Site Designer. In the page selector, preview the landing page and edit the widgets that carry the public title, date/time, description, images, presenter content and Register CTA. Preserve approved branding and layout. Confirm the CTA enters this event's registration path. In Summary, check the month-specific registration headline separately from the event title and date.",
               "showWhen": null,
               "schedule": null,
+              "scheduleId": null,
               "subs": null,
               "sources": [],
               "actions": [],
               "id": "s3-g1-i1"
             },
             {
-              "text": "Under Registration -> Registration Process, open Site Designer and set the Register now and Confirmation pages, including required fields and consent text.",
+              "text": "In Details → Registration Types, verify No Registration Type and Approved Virtual attendees. In Registration → Admission Items, verify Event Registration. The Quality template supplied both types and Unlimited capacity. Verify the actual deadline. Both Quality events showed a cutoff one minute before the end. Change eligibility, capacity or cutoff when the approved brief calls for it.",
               "showWhen": null,
               "schedule": null,
+              "scheduleId": null,
               "subs": null,
               "sources": [],
               "actions": [],
               "id": "s3-g1-i2"
             },
             {
-              "text": "Under Marketing -> Weblinks, create a tracked registration link for each approved campaign placement.",
+              "text": "Under Registration → Registration Process, open the registration designer. Review Register now and Confirmation pages, required attendee fields, consent language, routing, confirmation instructions and applicable links. Save and preview the pages.",
               "showWhen": null,
               "schedule": null,
+              "scheduleId": null,
               "subs": null,
-              "sources": [
-                {
-                  "label": "Reference webinar | Cvent",
-                  "url": "https://events.app.cvent.com/events/home?evtstub=30351f35-2110-420f-b12c-771191112eb7"
-                }
-              ],
+              "sources": [],
               "actions": [],
               "id": "s3-g1-i3"
             },
             {
-              "text": "Under Speakers -> Speaker List, add or update each speaker's name, email, title, company, bio, and headshot, and set Display to Attendees when they should be visible.",
+              "text": "In Marketing → Weblinks → Create link, choose Registration and set the approved Claravine code as the Cvent Reference ID. Create and test a link for each approved placement.",
               "showWhen": null,
               "schedule": null,
+              "scheduleId": null,
               "subs": null,
               "sources": [],
               "actions": [],
               "id": "s3-g1-i4"
             },
             {
-              "text": "Send each speaker the correct presenter access information.",
+              "text": "Run a test registration through the new link. Check the confirmation page, email, calendar link, session access and registration record. Have stakeholders approve the site before opening registration and sharing the link.",
               "showWhen": null,
               "schedule": null,
+              "scheduleId": null,
               "subs": null,
               "sources": [],
               "actions": [],
               "id": "s3-g1-i5"
-            },
-            {
-              "text": "Under Agenda -> Session List, add or update one Included virtual session with the approved public title, start and end, description, and How to Join instructions. Set Display on agenda to Yes and assign the speakers.",
-              "showWhen": null,
-              "schedule": null,
-              "subs": null,
-              "sources": [],
-              "actions": [],
-              "id": "s3-g1-i6"
-            },
-            {
-              "text": "Under the session Video Settings, choose Live -> Live stream -> Studio -> Cvent Video Player. Turn recording on when a replay is required, and set when attendees can watch it.",
-              "showWhen": null,
-              "schedule": null,
-              "subs": null,
-              "sources": [],
-              "actions": [],
-              "id": "s3-g1-i7"
-            },
-            {
-              "text": "Under the session Attendee Hub tab, add the live-event moderators and assign Video host and Audience engagement permissions.",
-              "showWhen": null,
-              "schedule": null,
-              "subs": null,
-              "sources": [],
-              "actions": [],
-              "id": "s3-g1-i8"
-            },
-            {
-              "text": "Engagement: Add this webinar's poll questions to the session. Confirm the poll setup path in Cvent.",
-              "showWhen": "polls",
-              "schedule": null,
-              "subs": null,
-              "sources": [],
-              "actions": [],
-              "id": "s3-g1-i9"
-            },
-            {
-              "text": "Submit a test registration from the new registration link.",
-              "showWhen": null,
-              "schedule": null,
-              "subs": null,
-              "sources": [],
-              "actions": [],
-              "id": "s3-g1-i10"
-            },
-            {
-              "text": "Get the registration page approved by stakeholders.",
-              "showWhen": null,
-              "schedule": null,
-              "subs": null,
-              "sources": [],
-              "actions": [],
-              "id": "s3-g1-i11"
             }
           ]
         }
@@ -240,86 +302,69 @@
     {
       "id": "s4",
       "number": 4,
-      "title": "Cvent emails",
+      "title": "Configure speakers, session and Attendee Hub",
       "schedule": {
         "kind": "calendar",
-        "days": -21,
-        "label": "3 weeks before",
-        "reason": "Cvent event emails are built about three weeks before the event."
+        "days": -28,
+        "label": "4 weeks before",
+        "reason": "Stated on the section: target 4 weeks before."
       },
+      "schedules": [
+        {
+          "kind": "calendar",
+          "days": -28,
+          "label": "4 weeks before",
+          "reason": "Stated on the section: target 4 weeks before."
+        }
+      ],
       "groups": [
         {
           "owner": "Elina",
           "items": [
             {
-              "text": "Open Email -> Event Emails and set up registration confirmation, cancellation confirmation, and the day-before and day-of reminders. Set From and Reply-To to hiswebinars@solventum.com.",
+              "text": "Go to Speakers → Speaker List. Add the speakers from the briefing and enter name, approved email, title, company, biography and headshot. Verify category and Display to Attendees. Review how speaker cards render. Send the approved presenter instructions and access link.",
               "showWhen": null,
               "schedule": null,
+              "scheduleId": null,
               "subs": null,
               "sources": [],
               "actions": [],
               "id": "s4-g1-i1"
             },
             {
-              "text": "Build thank you for signing up email in Cvent and get it approved.",
+              "text": "Go to Agenda → Session List. Create an Included Virtual session if the template has none. The fresh Quality template had zero sessions. Set the approved session title, date, start and end, long description, How to Join instructions and Included availability. Set Display on agenda to Yes and assign each speaker. Save, reopen and check the actual session times. Cvent stores event and session times independently.",
               "showWhen": null,
               "schedule": null,
+              "scheduleId": null,
               "subs": null,
               "sources": [],
               "actions": [],
               "id": "s4-g1-i2"
             },
             {
-              "text": "Set up a thank you email the day after the webinar ends to allow for the recording.",
+              "text": "Open Agenda → Session List → webinar session → Video Settings → Edit. Use Live → Live stream → Studio → Cvent Video Player. Set \"Do you want to record this session?\" to Yes and \"Recording availability after session is over\" to \"Available as an on-demand video.\" Save and verify the 30-day replay access. In the session's Attendee Hub tab, assign the named moderators and verify Video host and Audience engagement permissions.",
               "showWhen": null,
-              "schedule": {
-                "kind": "calendar",
-                "days": 1,
-                "label": "The day after the event"
-              },
+              "schedule": null,
+              "scheduleId": null,
               "subs": null,
               "sources": [],
               "actions": [],
               "id": "s4-g1-i3"
-            },
+            }
+          ]
+        },
+        {
+          "owner": "Lisa",
+          "items": [
             {
-              "text": "Set up the certificate of completion:",
-              "showWhen": "certificates",
-              "schedule": null,
-              "subs": [
-                {
-                  "text": "Create it under Attendees, then Badges and Certificates, or Certificates if that is the label in this account",
-                  "showWhen": null,
-                  "id": "s4-g1-i4-s1"
-                },
-                {
-                  "text": "On the certificate Details tab, choose Edit and turn on self-printing for the attendee registration type only",
-                  "showWhen": null,
-                  "id": "s4-g1-i4-s2"
-                },
-                {
-                  "text": "In the follow-up email, keep the certificate section and insert the certificate link",
-                  "showWhen": null,
-                  "id": "s4-g1-i4-s3"
-                },
-                {
-                  "text": "Register as a test attendee and download the certificate",
-                  "showWhen": null,
-                  "id": "s4-g1-i4-s4"
-                }
-              ],
-              "sources": [],
-              "actions": [],
-              "id": "s4-g1-i4"
-            },
-            {
-              "text": "Set the scheduled send dates and times.",
+              "text": "Open Attendee Hub → Website and App and review the attendee session page, links, resource visibility and access. Add approved PDFs or resource links from the brief. Configure polls and Q&A when called for. Confirm the poll controls and visibility during rehearsal. Verify Hub access as an attendee and make the intended surfaces live after approval.",
               "showWhen": null,
               "schedule": null,
+              "scheduleId": null,
               "subs": null,
               "sources": [],
               "actions": [],
-              "id": "s4-g1-i5"
+              "id": "s4-g2-i1"
             }
           ]
         }
@@ -330,25 +375,84 @@
     {
       "id": "s5",
       "number": 5,
-      "title": "Eloqua emails",
+      "title": "Configure Cvent emails and optional certificates",
       "schedule": {
         "kind": "calendar",
         "days": -21,
         "label": "3 weeks before",
-        "reason": "Eloqua invitation emails are built about three weeks before the event."
+        "reason": "Stated on the section: target 3 weeks before."
       },
+      "schedules": [
+        {
+          "kind": "calendar",
+          "days": -21,
+          "label": "3 weeks before",
+          "reason": "Stated on the section: target 3 weeks before."
+        }
+      ],
       "groups": [
         {
           "owner": "Elina",
           "items": [
             {
-              "text": "Build 3 invitation emails and get approvals.",
+              "text": "Go to Email → Event Emails. Review registration confirmation, cancellation confirmation, the day-before reminder and the day-of reminder. Check the From and Reply-To fields against hiswebinars@solventum.com. Update subject, body, title, dates, data tags, registration or join CTAs and any calendar link.",
               "showWhen": null,
               "schedule": null,
+              "scheduleId": null,
               "subs": null,
               "sources": [],
               "actions": [],
               "id": "s5-g1-i1"
+            },
+            {
+              "text": "Treat the registration confirmation as the thank-you-for-signing-up email unless a separate email is specified. Preview and send an approved test to verify the recipient experience.",
+              "showWhen": null,
+              "schedule": null,
+              "scheduleId": null,
+              "subs": null,
+              "sources": [],
+              "actions": [],
+              "id": "s5-g1-i2"
+            },
+            {
+              "text": "Create the calendar invitation email if required. The Quality template did not include the reference webinar's custom calendar email or its all-registrants follow-up.",
+              "showWhen": null,
+              "schedule": null,
+              "scheduleId": null,
+              "subs": null,
+              "sources": [],
+              "actions": [],
+              "id": "s5-g1-i3"
+            },
+            {
+              "text": "Prepare one Cvent follow-up for all accepted registrants, including attendees and no-shows. Use the December 3 webinar's all-registrants follow-up as a reference. Verify the audience, recording CTA, evaluation CTA eligibility and the final tracked resource URL from the separate follow-up ticket. Add the approved resource name and description. Set the approved next-day send date/time after confirming recording readiness. Use TBD when the send date is awaiting approval.",
+              "showWhen": null,
+              "schedule": null,
+              "scheduleId": null,
+              "subs": null,
+              "sources": [],
+              "actions": [],
+              "id": "s5-g1-i4"
+            },
+            {
+              "text": "If the brief requires a certificate, use Attendees → Badges and Certificates. Configure the certificate, enable self-printing for the intended attendee registration type, verify attendance eligibility, add the certificate link to the follow-up and download it as a test attendee.",
+              "showWhen": "certificates-yes",
+              "schedule": null,
+              "scheduleId": null,
+              "subs": null,
+              "sources": [],
+              "actions": [],
+              "id": "s5-g1-i5"
+            },
+            {
+              "text": "Check active vs. manual send settings, time zone, dates, audience and competing sends. Schedule approved communications after testing.",
+              "showWhen": null,
+              "schedule": null,
+              "scheduleId": null,
+              "subs": null,
+              "sources": [],
+              "actions": [],
+              "id": "s5-g1-i6"
             }
           ]
         }
@@ -359,25 +463,65 @@
     {
       "id": "s6",
       "number": 6,
-      "title": "Calendar invitation",
+      "title": "Coordinate Eloqua invites and calendar",
       "schedule": {
         "kind": "calendar",
-        "days": -14,
-        "label": "2 weeks before",
-        "reason": "Inferred from checklist order: the calendar invitation check follows email setup."
+        "days": -21,
+        "label": "Invitations 3 weeks before",
+        "reason": "Stated on the section: invitations 3 weeks before.",
+        "id": "invitations"
       },
+      "schedules": [
+        {
+          "kind": "calendar",
+          "days": -21,
+          "label": "Invitations 3 weeks before",
+          "reason": "Stated on the section: invitations 3 weeks before.",
+          "id": "invitations"
+        },
+        {
+          "kind": "calendar",
+          "days": -14,
+          "label": "Calendar 2 weeks before",
+          "reason": "Stated on the section: calendar 2 weeks before.",
+          "id": "calendar"
+        }
+      ],
       "groups": [
         {
-          "owner": "Lisa",
+          "owner": "Elina",
           "items": [
             {
-              "text": "Send the calendar invite when the brief calls for one, and include people who register later.",
+              "text": "Build and get approval for all three Eloqua promo emails. Use each approved send date, subject, preview text and tracked registration URL. Confirm Email 1 aligns to the Cvent campaign launch date.",
               "showWhen": null,
-              "schedule": null,
+              "schedule": {
+                "kind": "calendar",
+                "days": -21,
+                "label": "Invitations 3 weeks before",
+                "reason": "Stated on the section: invitations 3 weeks before.",
+                "id": "invitations"
+              },
+              "scheduleId": "invitations",
               "subs": null,
               "sources": [],
               "actions": [],
               "id": "s6-g1-i1"
+            },
+            {
+              "text": "Use the briefing's short description for the calendar invitation. Confirm the date, ET time, join instructions and attendee access. If the brief calls for a calendar invite, include later registrants via the approved registration/calendar workflow.",
+              "showWhen": null,
+              "schedule": {
+                "kind": "calendar",
+                "days": -14,
+                "label": "Calendar 2 weeks before",
+                "reason": "Stated on the section: calendar 2 weeks before.",
+                "id": "calendar"
+              },
+              "scheduleId": "calendar",
+              "subs": null,
+              "sources": [],
+              "actions": [],
+              "id": "s6-g1-i2"
             }
           ]
         }
@@ -388,34 +532,49 @@
     {
       "id": "s7",
       "number": 7,
-      "title": "Survey setup",
+      "title": "Configure the during-webinar evaluation",
       "schedule": {
         "kind": "calendar",
         "days": -10,
         "label": "10 days before",
-        "reason": "Inferred from checklist order: survey setup follows the calendar check and comes before final QA."
+        "reason": "Stated on the section: target 10 days before."
       },
+      "schedules": [
+        {
+          "kind": "calendar",
+          "days": -10,
+          "label": "10 days before",
+          "reason": "Stated on the section: target 10 days before."
+        }
+      ],
       "groups": [
         {
           "owner": "Elina",
           "items": [
             {
-              "text": "Under Surveys -> Feedback Surveys, create or link this webinar's evaluation, turn it on for attendees only, and set when it is available.",
+              "text": "Go to Surveys → Feedback Surveys. Open the webinar evaluation or create one if needed. Set the survey audience to \"All registrants\" and availability to \"Always available.\" Review the questions in Survey Designer, then save and activate the survey or publish approved changes as needed. Verify the evaluation link in the Cvent follow-up.",
               "showWhen": null,
               "schedule": null,
+              "scheduleId": null,
               "subs": null,
               "sources": [],
               "actions": [],
               "id": "s7-g1-i1"
-            },
+            }
+          ]
+        },
+        {
+          "owner": "Lisa",
+          "items": [
             {
-              "text": "Submit a test survey response.",
+              "text": "Agree on when the moderator will prompt the evaluation during the live session and where to share the link. Test the link with a registered attendee and a registrant who did not attend. Submit a test response and confirm it appears in Cvent.",
               "showWhen": null,
               "schedule": null,
+              "scheduleId": null,
               "subs": null,
               "sources": [],
               "actions": [],
-              "id": "s7-g1-i2"
+              "id": "s7-g2-i1"
             }
           ]
         }
@@ -426,43 +585,102 @@
     {
       "id": "s8",
       "number": 8,
-      "title": "Final quality check: one to two business days before",
+      "title": "Rehearse and complete final QA",
       "schedule": {
         "kind": "business",
-        "days": -1,
-        "label": "1 to 2 business days before",
-        "reason": "Stated on the section: one to two business days before. The due date is the last business day before the event. Weekends are skipped."
+        "days": -3,
+        "label": "Rehearsal 3 business days before",
+        "reason": "Stated on the section: rehearsal 3 business days before. Weekends are skipped.",
+        "id": "rehearsal"
       },
+      "schedules": [
+        {
+          "kind": "business",
+          "days": -3,
+          "label": "Rehearsal 3 business days before",
+          "reason": "Stated on the section: rehearsal 3 business days before. Weekends are skipped.",
+          "id": "rehearsal"
+        },
+        {
+          "kind": "business",
+          "days": -1,
+          "label": "Final QA 1 to 2 business days before",
+          "reason": "Stated on the section: final QA 1 to 2 business days before. The due date is the last business day before the event. Weekends are skipped.",
+          "id": "qa"
+        }
+      ],
       "groups": [
         {
           "owner": "Lisa",
           "items": [
             {
-              "text": "Website & App: Review final attendee and moderator experiences, including resources and survey.",
+              "text": "Create the dry-run session under Agenda → Session List and keep it out of the public agenda. Add testers and rehearsal participants, configure their host and presenter permissions, and share rehearsal access.",
               "showWhen": null,
-              "schedule": null,
+              "schedule": {
+                "kind": "business",
+                "days": -3,
+                "label": "Rehearsal 3 business days before",
+                "reason": "Stated on the section: rehearsal 3 business days before. Weekends are skipped.",
+                "id": "rehearsal"
+              },
+              "scheduleId": "rehearsal",
               "subs": null,
               "sources": [],
               "actions": [],
               "id": "s8-g1-i1"
             },
             {
-              "text": "End-to-end QA: Complete final attendee QA, approve follow-up emails, resolve rehearsal issues, and retest changed content/settings.",
+              "text": "In Studio, load slides, background and stock content. Verify microphones, cameras, slide control, recording, backup arrangements, attendee join experience, Q&A, polls and the evaluation. If access fails, test an alternate browser or private window and check whether VPN interferes.",
               "showWhen": null,
-              "schedule": null,
+              "schedule": {
+                "kind": "business",
+                "days": -3,
+                "label": "Rehearsal 3 business days before",
+                "reason": "Stated on the section: rehearsal 3 business days before. Weekends are skipped.",
+                "id": "rehearsal"
+              },
+              "scheduleId": "rehearsal",
               "subs": null,
               "sources": [],
               "actions": [],
               "id": "s8-g1-i2"
             },
             {
-              "text": "Final review: Hold final readiness review; confirm owners, run of show, support contacts, reminder schedules, and no unresolved launch-blocking issues.",
+              "text": "Run the full attendee journey from tracked registration through confirmation, calendar, reminder, live join, survey, follow-up and replay. Verify all event and session dates, URLs, sender and audience settings. Confirm owners, support contacts, run of show, readiness and final go/no-go authority. Retest changed settings.",
               "showWhen": null,
-              "schedule": null,
+              "schedule": {
+                "kind": "business",
+                "days": -1,
+                "label": "Final QA 1 to 2 business days before",
+                "reason": "Stated on the section: final QA 1 to 2 business days before. The due date is the last business day before the event. Weekends are skipped.",
+                "id": "qa"
+              },
+              "scheduleId": "qa",
               "subs": null,
               "sources": [],
               "actions": [],
               "id": "s8-g1-i3"
+            }
+          ]
+        },
+        {
+          "owner": "Elina and Lisa",
+          "items": [
+            {
+              "text": "QA the webinar set up from end to end",
+              "showWhen": null,
+              "schedule": {
+                "kind": "business",
+                "days": -1,
+                "label": "Final QA 1 to 2 business days before",
+                "reason": "Stated on the section: final QA 1 to 2 business days before. The due date is the last business day before the event. Weekends are skipped.",
+                "id": "qa"
+              },
+              "scheduleId": "qa",
+              "subs": null,
+              "sources": [],
+              "actions": [],
+              "id": "s8-g2-i1"
             }
           ]
         }
@@ -473,259 +691,70 @@
     {
       "id": "s9",
       "number": 9,
-      "title": "Rehearsal",
-      "schedule": {
-        "kind": "business",
-        "days": -3,
-        "label": "Before final QA (3 business days before)",
-        "reason": "Targeted before the final quality check. Three business days before the event. Weekends are skipped."
-      },
-      "groups": [
-        {
-          "owner": "Lisa",
-          "items": [
-            {
-              "text": "Session List: Create the dry-run test session; keep it out of the public attendee agenda.",
-              "showWhen": null,
-              "schedule": null,
-              "subs": null,
-              "sources": [],
-              "actions": [],
-              "id": "s9-g1-i1"
-            },
-            {
-              "text": "Studio: Configure dry-run Studio settings: upload session presentation PDF, stage background, and stock content.",
-              "showWhen": null,
-              "schedule": null,
-              "subs": null,
-              "sources": [],
-              "actions": [],
-              "id": "s9-g1-i2"
-            },
-            {
-              "text": "Attendee List: Register testers and rehearsal participants for the event.",
-              "showWhen": null,
-              "schedule": null,
-              "subs": null,
-              "sources": [],
-              "actions": [],
-              "id": "s9-g1-i3"
-            },
-            {
-              "text": "Attendee List: Add testers & rehearsal participants to the dry run session.",
-              "showWhen": null,
-              "schedule": null,
-              "subs": null,
-              "sources": [],
-              "actions": [],
-              "id": "s9-g1-i4"
-            },
-            {
-              "text": "Permissions: Assign dry-run moderator, host, and speaker permissions.",
-              "showWhen": null,
-              "schedule": null,
-              "subs": null,
-              "sources": [],
-              "actions": [],
-              "id": "s9-g1-i5"
-            },
-            {
-              "text": "Joining instructions: Share the appropriate joining link and instructions with rehearsal participants.",
-              "showWhen": null,
-              "schedule": null,
-              "subs": null,
-              "sources": [],
-              "actions": [],
-              "id": "s9-g1-i6"
-            },
-            {
-              "text": "Studio: Conduct rehearsal: verify assignments, permissions, slide control, microphones, cameras, video/audio, and engagement activities; confirm backup arrangements.",
-              "showWhen": null,
-              "schedule": null,
-              "subs": null,
-              "sources": [],
-              "actions": [],
-              "id": "s9-g1-i7"
-            },
-            {
-              "text": "Remind speakers to turn off VPN if it interferes with access.",
-              "showWhen": null,
-              "schedule": null,
-              "subs": null,
-              "sources": [],
-              "actions": [],
-              "id": "s9-g1-i8"
-            },
-            {
-              "text": "Have speakers test an alternate browser or incognito window if they cannot join.",
-              "showWhen": null,
-              "schedule": null,
-              "subs": null,
-              "sources": [],
-              "actions": [],
-              "id": "s9-g1-i9"
-            }
-          ]
-        }
-      ],
-      "notes": [],
-      "troubleshooting": null
-    },
-    {
-      "id": "s10",
-      "number": 10,
-      "title": "Webinar day",
+      "title": "Run the webinar and close out",
       "schedule": {
         "kind": "calendar",
         "days": 0,
         "label": "Webinar day",
-        "reason": "The event date."
+        "reason": "Stated on the section: webinar day.",
+        "id": "day"
       },
-      "groups": [
+      "schedules": [
         {
-          "owner": "Lisa",
-          "items": [
-            {
-              "text": "Production call: Join 30 minutes early; confirm presenter access, microphones, cameras, final content, permissions, and backup arrangements.",
-              "showWhen": null,
-              "schedule": null,
-              "subs": null,
-              "sources": [],
-              "actions": [],
-              "id": "s10-g1-i1"
-            },
-            {
-              "text": "Communications: Verify scheduled reminders and any selected day-of invitation; resolve delivery or attendee access issues.",
-              "showWhen": null,
-              "schedule": null,
-              "subs": null,
-              "sources": [],
-              "actions": [],
-              "id": "s10-g1-i2"
-            },
-            {
-              "text": "Studio: Start the stream at the agreed time.",
-              "showWhen": null,
-              "schedule": null,
-              "subs": null,
-              "sources": [],
-              "actions": [],
-              "id": "s10-g1-i3"
-            },
-            {
-              "text": "Studio: Manage stage, slides, videos, and speakers.",
-              "showWhen": null,
-              "schedule": null,
-              "subs": null,
-              "sources": [],
-              "actions": [],
-              "id": "s10-g1-i4"
-            },
-            {
-              "text": "Q&A: Monitor and manage Q&A; route unanswered questions for follow-up if Q&A is used.",
-              "showWhen": null,
-              "schedule": null,
-              "subs": null,
-              "sources": [],
-              "actions": [],
-              "id": "s10-g1-i5"
-            },
-            {
-              "text": "Polls: Launch polls and display results if used.",
-              "showWhen": "polls",
-              "schedule": null,
-              "subs": null,
-              "sources": [],
-              "actions": [],
-              "id": "s10-g1-i6"
-            },
-            {
-              "text": "Studio: Prompt the survey if applicable, close on the final slide, stop the stream, and confirm the broadcast has ended.",
-              "showWhen": null,
-              "schedule": null,
-              "subs": null,
-              "sources": [],
-              "actions": [],
-              "id": "s10-g1-i7"
-            }
-          ]
+          "kind": "calendar",
+          "days": 0,
+          "label": "Webinar day",
+          "reason": "Stated on the section: webinar day.",
+          "id": "day"
+        },
+        {
+          "kind": "business",
+          "days": 1,
+          "label": "Next business day",
+          "reason": "Stated on the section: the next business day. Weekends are skipped.",
+          "id": "after"
         }
       ],
-      "notes": [],
-      "troubleshooting": {
-        "title": "If an attendee cannot join (troubleshooting reference, not checkboxes)",
-        "lines": [
-          {
-            "text": "Confirm the attendee used the registration email address.",
-            "sources": []
-          },
-          {
-            "text": "Confirm the email address and mobile number are correct if verification is required.",
-            "sources": []
-          },
-          {
-            "text": "Ask the attendee to turn off VPN.",
-            "sources": []
-          },
-          {
-            "text": "Ask them to try another supported browser or an incognito/private window.",
-            "sources": []
-          },
-          {
-            "text": "Ask whether a hospital or corporate firewall may be blocking Cvent.",
-            "sources": []
-          },
-          {
-            "text": "Capture the attendee's email address and exact error message for a Cvent support ticket.",
-            "sources": []
-          },
-          {
-            "text": "Recommend a desktop browser because mobile access may omit engagement tools.",
-            "sources": [
-              {
-                "label": "Kathryn Hallgren in chat | Teams",
-                "url": "https://teams.microsoft.com/l/message/19:e536569a2eac4a389c0773d31abc5466@thread.v2/1793106140096?context=%7B%22contextType%22:%22chat%22%7D"
-              },
-              {
-                "label": "Kathryn Hallgren in chat | Teams",
-                "url": "https://teams.microsoft.com/l/message/19:37a7cf9be10e459ba2ff68bf21f3e9d3@thread.v2/1796322615610?context=%7B%22contextType%22:%22chat%22%7D"
-              }
-            ]
-          }
-        ]
-      }
-    },
-    {
-      "id": "s11",
-      "number": 11,
-      "title": "Post-webinar",
-      "schedule": {
-        "kind": "business",
-        "days": 1,
-        "label": "Next business day",
-        "reason": "Post-webinar work. The due date is the next business day. Weekends are skipped."
-      },
       "groups": [
         {
           "owner": "Lisa",
           "items": [
             {
-              "text": "Recording: Review recording; make approved updates and confirm on-demand access and availability before sharing replay links.",
+              "text": "Join Studio 30 minutes early. Verify access, AV, slides, permissions and backups. Check reminder delivery, start the stream, manage presenters and engagement, launch any approved polls and prompt the evaluation while live. Stop the stream and confirm the broadcast ended.",
               "showWhen": null,
-              "schedule": null,
+              "schedule": {
+                "kind": "calendar",
+                "days": 0,
+                "label": "Webinar day",
+                "reason": "Stated on the section: webinar day.",
+                "id": "day"
+              },
+              "scheduleId": "day",
               "subs": null,
               "sources": [],
               "actions": [],
-              "id": "s11-g1-i1"
-            },
+              "id": "s9-g1-i1"
+            }
+          ]
+        },
+        {
+          "owner": "Elina and Lisa",
+          "items": [
             {
-              "text": "Q&A follow-up: Route and resolve unanswered attendee questions with the appropriate owner.",
+              "text": "Review and publish the approved recording. Test the attendee replay link and confirm the 30-day availability. Verify the recording before releasing the approved next-day Cvent follow-up. Route unanswered Q&A.",
               "showWhen": null,
-              "schedule": null,
+              "schedule": {
+                "kind": "business",
+                "days": 1,
+                "label": "Next business day",
+                "reason": "Stated on the section: the next business day. Weekends are skipped.",
+                "id": "after"
+              },
+              "scheduleId": "after",
               "subs": null,
               "sources": [],
               "actions": [],
-              "id": "s11-g1-i2"
+              "id": "s9-g2-i1"
             }
           ]
         },
@@ -733,22 +762,36 @@
           "owner": "Elina",
           "items": [
             {
-              "text": "Reporting: Compile registration, attendance, engagement, and available survey reports.",
+              "text": "Run the saved Quality reports for Claravine registration tracking, session attendance and registration history, and session feedback. Verify filters and schedules. Compile registration, attendance, engagement, replay and survey results, and share closeout actions and the replay closure date.",
               "showWhen": null,
-              "schedule": null,
+              "schedule": {
+                "kind": "business",
+                "days": 1,
+                "label": "Next business day",
+                "reason": "Stated on the section: the next business day. Weekends are skipped.",
+                "id": "after"
+              },
+              "scheduleId": "after",
               "subs": null,
               "sources": [],
               "actions": [],
-              "id": "s11-g2-i1"
+              "id": "s9-g3-i1"
             },
             {
-              "text": "Closeout: Share performance, lessons learned, outstanding actions, and the agreed on-demand closure date.",
+              "text": "Hand the master checklist and template-change tracker to Lisa for the agreed SharePoint folder.",
               "showWhen": null,
-              "schedule": null,
+              "schedule": {
+                "kind": "business",
+                "days": 1,
+                "label": "Next business day",
+                "reason": "Stated on the section: the next business day. Weekends are skipped.",
+                "id": "after"
+              },
+              "scheduleId": "after",
               "subs": null,
               "sources": [],
               "actions": [],
-              "id": "s11-g2-i2"
+              "id": "s9-g3-i2"
             }
           ]
         }
@@ -757,23 +800,18 @@
       "troubleshooting": null
     }
   ],
-  "decisionsTitle": "Decisions to finalize as your standard",
-  "decisionsHint": "Open questions, each with a free-text answer field.",
+  "decisionsTitle": "Decisions to confirm",
+  "decisionsHint": "Each decision has a free-text answer field.",
   "decisions": [
     {
-      "text": "What is the standard destination for the upcoming/on-demand webinar link?",
+      "text": "Confirm owner  Replay and upcoming webinar CTA destinations. For each CTA, specify the exact destination to use. For example, choose the new event's Cvent registration page for an upcoming webinar or its Attendee Hub session page for the replay. Confirm who supplies the final link and when.",
       "sources": [],
       "id": "d1"
     },
     {
-      "text": "Who owns the final go/no-go approval?",
+      "text": "Confirm owner  Final go/no-go owner. Confirm who approves opening registration and who confirms readiness to broadcast.",
       "sources": [],
       "id": "d2"
-    },
-    {
-      "text": "Where will the master checklist and template-change tracker be stored?",
-      "sources": [],
-      "id": "d3"
     }
   ]
 };
