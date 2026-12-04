@@ -2,6 +2,7 @@
 (function () {
   const STORAGE_KEY = "cvent-webinar-checklist.v1";
   const PREFS_KEY = "cvent-webinar-checklist.prefs";
+  const PRESETS_KEY = "cvent-webinar-checklist.presets";
   const checklist = window.CHECKLIST;
   const schedule = window.ChecklistSchedule;
   const app = document.getElementById("app");
@@ -20,6 +21,7 @@
     });
   });
 
+  const presetLibrary = loadPresetLibrary();
   const state = loadState();
   const prefs = loadPrefs();
   let confirmResolver = null;
@@ -36,7 +38,7 @@
 
   function blankWebinar() {
     const now = new Date().toISOString();
-    return {
+    const webinar = {
       id: newId(),
       archived: false,
       createdAt: now,
@@ -58,7 +60,12 @@
       importSummary: null,
       settings: { certificates: "", polls: "", pollQuestions: "", category: "" },
       checklistVersion: 6,
+      generated: null,
     };
+    if (window.WebinarPresets && presetLibrary) {
+      window.WebinarPresets.applyGenerated(webinar, presetLibrary, null, { refreshModerators: true });
+    }
+    return webinar;
   }
 
   function stringField(value) {
@@ -89,7 +96,7 @@
     const fields = source.fields && typeof source.fields === "object" ? source.fields : {};
     const settings = source.settings && typeof source.settings === "object" ? source.settings : {};
     const now = new Date().toISOString();
-    return {
+    const webinar = {
       id: raw.id,
       archived: raw.archived === true,
       createdAt: typeof raw.createdAt === "string" ? raw.createdAt : now,
@@ -116,7 +123,26 @@
         category: ["CDI Innovation", "Quality", "Spanish", "Italian", "Other"].indexOf(settings.category) === -1 ? "" : settings.category,
       },
       checklistVersion: 6,
+      generated: source.generated && typeof source.generated === "object" ? source.generated : null,
     };
+    if (window.WebinarPresets && presetLibrary) {
+      window.WebinarPresets.applyGenerated(webinar, presetLibrary, null, {});
+    }
+    return webinar;
+  }
+
+  function loadPresetLibrary() {
+    if (!window.WebinarPresets) return null;
+    try {
+      return window.WebinarPresets.normalizeLibrary(JSON.parse(localStorage.getItem(PRESETS_KEY) || "null"));
+    } catch (error) {
+      return window.WebinarPresets.defaultLibrary();
+    }
+  }
+
+  function savePresetLibrary() {
+    if (!presetLibrary) return;
+    localStorage.setItem(PRESETS_KEY, JSON.stringify(presetLibrary));
   }
 
   function loadState() {
@@ -156,6 +182,7 @@
       JSON.stringify({ version: 1, activeId: state.activeId, webinars: state.webinars })
     );
     localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+    savePresetLibrary();
   }
 
   function current() {
@@ -461,6 +488,7 @@
       '<button type="button" id="import-btn" class="btn">Import</button>' +
       '<button type="button" id="print-btn" class="btn">Print</button>' +
       '<button type="button" id="copy-btn" class="btn">Copy as text</button>' +
+      '<button type="button" id="presets-btn" class="btn">Presets</button>' +
       "</div>" +
       '<p id="view-note" class="view-note checklist-only"></p>' +
       '<p id="status" class="status" role="status" aria-live="polite"></p>' +
@@ -506,6 +534,7 @@
       '<button type="button" id="copy-share-link" class="btn">Copy share link</button>' +
       '<p class="fine">The share link contains this webinar\'s details, including names, emails, and campaign fields.</p>' +
       "</div></form>" +
+      '<div id="type-presets"></div>' +
       '<h2>Webinar details</h2>' +
       '<p class="fine">Parsed from the briefing. This is not part of the checklist.</p>' +
       '<fieldset class="brief-settings"><legend>Certificates and polls</legend>' +
@@ -533,7 +562,12 @@
       '<dialog id="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-body">' +
       '<h2 id="confirm-title"></h2><p id="confirm-body"></p>' +
       '<div class="dialog-actions"><button type="button" id="confirm-cancel" class="btn">Cancel</button>' +
-      '<button type="button" id="confirm-ok" class="btn solid-danger">Delete webinar</button></div></dialog>';
+      '<button type="button" id="confirm-ok" class="btn solid-danger">Delete webinar</button></div></dialog>' +
+      '<dialog id="presets-dialog" aria-labelledby="presets-title">' +
+      '<h2 id="presets-title">Presets</h2>' +
+      '<p class="fine">Patterns and moderator lists stay in this browser. JSON export includes them. Share links do not.</p>' +
+      '<div id="presets-editor"></div>' +
+      '<div class="dialog-actions"><button type="button" id="presets-close" class="btn">Close</button></div></dialog>';
 
     const list = document.getElementById("schedule-list");
     checklist.sections.forEach(function (section) {
@@ -592,8 +626,10 @@
         if (pair[1] === "eventDate") {
           setBriefingValue(current(), "dates", "date", event.target.value);
           if (current().briefing) current().briefing.dateWarning = "";
+          applyTypePresets(current(), { refreshModerators: false });
           renderChecklist();
           renderDateWarning(current());
+          renderTypePresets(current());
         }
         if (pair[1] === "landingPage") syncLanding();
         if (pair[1] === "name" || pair[1] === "eventDate" || pair[1] === "eventCode") renderCompact(current());
@@ -603,9 +639,11 @@
       const webinar = current();
       if (!webinar.settings) webinar.settings = { certificates: "", polls: "", pollQuestions: "", category: "" };
       webinar.settings.category = event.target.value;
+      applyTypePresets(webinar, { refreshModerators: true });
       touch();
       save();
       renderChecklist();
+      renderTypePresets(webinar);
     });
     document.getElementById("edit-details").addEventListener("click", function () {
       setTab("details");
@@ -709,6 +747,21 @@
       renderChecklist();
     });
     document.getElementById("print-btn").addEventListener("click", printChecklist);
+    document.getElementById("presets-btn").addEventListener("click", function () {
+      renderPresetsEditor();
+      document.getElementById("presets-dialog").showModal();
+    });
+    document.getElementById("presets-close").addEventListener("click", function () {
+      document.getElementById("presets-dialog").close();
+    });
+    document.getElementById("presets-editor").addEventListener("input", onPresetLibraryInput);
+    document.getElementById("presets-editor").addEventListener("click", onPresetLibraryClick);
+    document.getElementById("type-presets").addEventListener("input", onWebinarPresetInput);
+    document.getElementById("type-presets").addEventListener("change", function (event) {
+      onWebinarPresetInput(event);
+      if (event.target.dataset && (event.target.dataset.presetField || event.target.dataset.promo)) renderTypePresets(current());
+    });
+    document.getElementById("type-presets").addEventListener("click", onWebinarPresetClick);
     document.getElementById("copy-btn").addEventListener("click", copyChecklist);
 
     document.getElementById("sections").addEventListener("change", onCheck);
@@ -1204,7 +1257,9 @@
 
   async function copyShareLink() {
     try {
-      const payload = await window.Briefing.encodeShare(current());
+      const shared = JSON.parse(JSON.stringify(current()));
+      delete shared.presetLibrary;
+      const payload = await window.Briefing.encodeShare(shared);
       const link = pageLink("#/s/" + payload);
       await copyText(link);
       setStatus("Copied a share link. It contains this webinar's details.");
@@ -1263,6 +1318,7 @@
     webinar.importSummary = built.summary;
     webinar.settings = built.settings || webinar.settings;
     if (built.category) webinar.settings.category = built.category;
+    applyTypePresets(webinar, { refreshModerators: true, facts: built.campaignFacts || null });
     currentTab = "details";
     state.webinars.push(webinar);
     state.activeId = webinar.id;
@@ -1550,10 +1606,244 @@
     root.append(list);
   }
 
+  function onWebinarPresetInput(event) {
+    const webinar = current();
+    const gen = webinar.generated;
+    if (!gen) return;
+    const target = event.target;
+    if (target.dataset.presetField && gen[target.dataset.presetField]) {
+      gen[target.dataset.presetField].value = target.value;
+      gen[target.dataset.presetField].origin = "edited";
+    }
+    if (target.dataset.promo) {
+      const row = gen.promos.filter(function (item) { return item.key === target.dataset.promo; })[0];
+      if (row && target.dataset.part) {
+        row[target.dataset.part] = target.value;
+        const originKey = target.dataset.part === "sendDate" ? "sendOrigin" : target.dataset.part + "Origin";
+        row[originKey] = "edited";
+      }
+    }
+    if (target.dataset.modName || target.dataset.modEmail) {
+      const id = target.dataset.modName || target.dataset.modEmail;
+      const row = gen.moderators.filter(function (item) { return item.id === id; })[0];
+      if (row) {
+        if (target.dataset.modName) row.name = target.value;
+        if (target.dataset.modEmail) row.email = target.value;
+        row.origin = "edited";
+        gen.moderatorsTouched = true;
+      }
+    }
+    if (target.dataset.modInclude) {
+      const row = gen.moderators.filter(function (item) { return item.id === target.dataset.modInclude; })[0];
+      if (row) row.included = target.checked;
+      gen.moderatorsTouched = true;
+    }
+    touch(webinar);
+    save();
+  }
+
+  function onWebinarPresetClick(event) {
+    const webinar = current();
+    const button = event.target.closest("button");
+    if (!button || !webinar.generated) return;
+    if (button.dataset.presetReset) {
+      window.WebinarPresets.resetField(webinar, presetLibrary, button.dataset.presetReset);
+      renderTypePresets(webinar);
+      save();
+      return;
+    }
+    if (button.dataset.promoReset) {
+      window.WebinarPresets.resetPromo(webinar, presetLibrary, button.dataset.promoReset, button.dataset.part);
+      renderTypePresets(webinar);
+      save();
+      return;
+    }
+    if (button.id === "add-moderator") {
+      webinar.generated.moderators.push({
+        id: "mod-" + Date.now().toString(36),
+        name: "",
+        email: "",
+        included: true,
+        origin: "edited",
+      });
+      webinar.generated.moderatorsTouched = true;
+      renderTypePresets(webinar);
+      save();
+    }
+  }
+
+  function onPresetLibraryInput(event) {
+    const target = event.target;
+    const type = target.dataset.patternType || target.dataset.libModType;
+    if (!type || !presetLibrary.patterns[type]) return;
+    if (target.dataset.patternField) {
+      presetLibrary.patterns[type][target.dataset.patternField] = target.value;
+    }
+    if (target.dataset.patternEmail != null && target.dataset.patternPart) {
+      const email = presetLibrary.patterns[type].emails[Number(target.dataset.patternEmail)];
+      if (email) email[target.dataset.patternPart] = target.value;
+    }
+    if (target.dataset.libModIndex != null && target.dataset.libModPart) {
+      const mod = presetLibrary.moderators[type][Number(target.dataset.libModIndex)];
+      if (mod) mod[target.dataset.libModPart] = target.value;
+    }
+    savePresetLibrary();
+    const webinar = current();
+    applyTypePresets(webinar, { refreshModerators: !webinar.generated || !webinar.generated.moderatorsTouched });
+    renderTypePresets(webinar);
+  }
+
+  function onPresetLibraryClick(event) {
+    const button = event.target.closest("button");
+    if (!button) return;
+    const type = button.dataset.resetPatterns || button.dataset.libModAdd || button.dataset.libModRemove;
+    if (!type) return;
+    if (button.dataset.resetPatterns) {
+      const fresh = window.WebinarPresets.defaultLibrary().patterns[type];
+      presetLibrary.patterns[type] = JSON.parse(JSON.stringify(fresh));
+    }
+    if (button.dataset.libModAdd) {
+      presetLibrary.moderators[type].push({ name: "", email: "" });
+    }
+    if (button.dataset.libModRemove) {
+      presetLibrary.moderators[type].splice(Number(button.dataset.libModIndex), 1);
+    }
+    savePresetLibrary();
+    renderPresetsEditor();
+    const webinar = current();
+    applyTypePresets(webinar, { refreshModerators: !(webinar.generated && webinar.generated.moderatorsTouched) });
+    renderTypePresets(webinar);
+    save();
+  }
+
+  function applyTypePresets(webinar, options) {
+    if (!window.WebinarPresets || !presetLibrary || !webinar) return;
+    window.WebinarPresets.applyGenerated(webinar, presetLibrary, options && options.facts, {
+      refreshModerators: !!(options && options.refreshModerators),
+    });
+  }
+
+  function presetTag(origin, value) {
+    if (origin !== "preset" || !value) return null;
+    return h("span", { class: "preset-tag", text: "from preset" });
+  }
+
+  function renderTypePresets(webinar) {
+    const root = document.getElementById("type-presets");
+    if (!root) return;
+    const gen = webinar && webinar.generated;
+    if (!gen || !window.WebinarPresets) {
+      root.replaceChildren();
+      return;
+    }
+    const category = (webinar.settings && webinar.settings.category) || "";
+    const pattern = category && presetLibrary.patterns[category] ? presetLibrary.patterns[category] : null;
+    const block = h("section", { class: "type-presets", "aria-label": "Type presets" });
+    block.append(h("h3", { text: "Campaign values" }));
+    block.append(h("p", { class: "fine", text: category
+      ? "Filled from the " + category + " preset and the event date, unless you edited them or the brief had a real value."
+      : "Choose an HIS event category and an event date to fill campaign values from a preset." }));
+    [
+      ["sfdcName", "SFDC campaign name", !!(pattern && pattern.sfdcName)],
+      ["eloquaName", "Eloqua campaign name", !!(pattern && pattern.eloquaName)],
+      ["sfdcId", "SFDC campaign ID", false],
+    ].forEach(function (spec) {
+      const slot = gen[spec[0]];
+      const input = h("input", { id: "preset-" + spec[0], type: "text", "data-preset-field": spec[0], autocomplete: "off" });
+      input.value = slot.value || "";
+      const row = h("div", { class: "preset-field" },
+        h("label", { htmlFor: "preset-" + spec[0], text: spec[1] }),
+        input,
+        presetTag(slot.origin, slot.value)
+      );
+      if (spec[2]) row.append(h("button", { type: "button", class: "summary-edit", "data-preset-reset": spec[0] }, "Reset"));
+      if (spec[0] === "sfdcId") row.append(h("span", { class: "fine", text: "Not generated." }));
+      block.append(row);
+    });
+    block.append(h("h3", { text: "Promotional invites (Eloqua)" }));
+    const table = h("table", { class: "promo-table" });
+    table.append(h("thead", {}, h("tr", {}, ["Email", "Send date", "Subject", "Preview"].map(function (label) {
+      return h("th", { scope: "col", text: label });
+    }))));
+    const tbody = h("tbody");
+    gen.promos.forEach(function (promo) {
+      const send = h("input", { type: "text", "data-promo": promo.key, "data-part": "sendDate", "aria-label": promo.label + " send date", autocomplete: "off" });
+      const subject = h("input", { type: "text", "data-promo": promo.key, "data-part": "subject", "aria-label": promo.label + " subject", autocomplete: "off" });
+      const preview = h("input", { type: "text", "data-promo": promo.key, "data-part": "preview", "aria-label": promo.label + " preview", autocomplete: "off" });
+      send.value = promo.sendDate || "";
+      subject.value = promo.subject || "";
+      preview.value = promo.preview || "";
+      tbody.append(h("tr", {},
+        h("th", { scope: "row", text: promo.label }),
+        h("td", {}, send),
+        h("td", {}, subject, presetTag(promo.subjectOrigin, promo.subject), pattern && pattern.emails ? h("button", { type: "button", class: "summary-edit", "data-promo-reset": promo.key, "data-part": "subject" }, "Reset") : null),
+        h("td", {}, preview, presetTag(promo.previewOrigin, promo.preview), pattern && pattern.emails ? h("button", { type: "button", class: "summary-edit", "data-promo-reset": promo.key, "data-part": "preview" }, "Reset") : null)
+      ));
+    });
+    table.append(tbody);
+    block.append(table);
+    block.append(h("h3", { text: "Moderators" }));
+    block.append(h("p", { class: "fine", text: "Checked rows are included for this webinar. The standard list for each type is edited in Presets and stays in this browser." }));
+    const list = h("ul", { class: "mod-list" });
+    if (!gen.moderators.length) list.append(h("li", { class: "fine", text: "No moderators yet." }));
+    gen.moderators.forEach(function (mod) {
+      const box = h("input", { type: "checkbox", "data-mod-include": mod.id, "aria-label": "Include " + (mod.name || mod.email || "moderator") });
+      box.checked = mod.included !== false;
+      const name = h("input", { type: "text", "data-mod-name": mod.id, "aria-label": "Moderator name", autocomplete: "off" });
+      const email = h("input", { type: "text", "data-mod-email": mod.id, "aria-label": "Moderator email", autocomplete: "off" });
+      name.value = mod.name || "";
+      email.value = mod.email || "";
+      list.append(h("li", {}, box, name, email, presetTag(mod.origin, mod.name || mod.email)));
+    });
+    block.append(list);
+    block.append(h("button", { type: "button", class: "btn", id: "add-moderator" }, "Add moderator"));
+    root.replaceChildren(block);
+  }
+
+  function renderPresetsEditor() {
+    const root = document.getElementById("presets-editor");
+    if (!root || !window.WebinarPresets) return;
+    root.replaceChildren();
+    window.WebinarPresets.TYPES.forEach(function (type) {
+      const pattern = presetLibrary.patterns[type];
+      const section = h("section", { class: "preset-editor-type" }, h("h3", { text: type }));
+      [
+        ["sfdcName", "SFDC campaign name pattern"],
+        ["eloquaName", "Eloqua campaign name pattern"],
+      ].forEach(function (spec) {
+        const input = h("input", { type: "text", "data-pattern-type": type, "data-pattern-field": spec[0], "aria-label": type + " " + spec[1] });
+        input.value = pattern[spec[0]] || "";
+        section.append(h("label", { class: "preset-field", text: spec[1] }, input));
+      });
+      pattern.emails.forEach(function (email, index) {
+        const subject = h("input", { type: "text", "data-pattern-type": type, "data-pattern-email": String(index), "data-pattern-part": "subject", "aria-label": type + " " + email.label + " subject" });
+        const preview = h("input", { type: "text", "data-pattern-type": type, "data-pattern-email": String(index), "data-pattern-part": "preview", "aria-label": type + " " + email.label + " preview" });
+        subject.value = email.subject || "";
+        preview.value = email.preview || "";
+        section.append(h("p", { class: "fine", text: email.label }));
+        section.append(h("label", { class: "preset-field", text: "Subject" }, subject));
+        section.append(h("label", { class: "preset-field", text: "Preview" }, preview));
+      });
+      section.append(h("button", { type: "button", class: "btn", "data-reset-patterns": type }, "Reset patterns"));
+      section.append(h("h4", { text: "Moderators" }));
+      const mods = presetLibrary.moderators[type] || [];
+      mods.forEach(function (mod, index) {
+        const name = h("input", { type: "text", "data-lib-mod-type": type, "data-lib-mod-index": String(index), "data-lib-mod-part": "name", "aria-label": type + " moderator name" });
+        const email = h("input", { type: "text", "data-lib-mod-type": type, "data-lib-mod-index": String(index), "data-lib-mod-part": "email", "aria-label": type + " moderator email" });
+        name.value = mod.name || "";
+        email.value = mod.email || "";
+        section.append(h("div", { class: "mod-edit" }, name, email, h("button", { type: "button", class: "btn", "data-lib-mod-remove": type, "data-lib-mod-index": String(index) }, "Remove")));
+      });
+      section.append(h("button", { type: "button", class: "btn", "data-lib-mod-add": type }, "Add moderator"));
+      root.append(section);
+    });
+  }
+
   function renderAll() {
     const webinar = current();
     document.title = displayName(webinar) + " · Cvent Webinar Checklist";
     fillForm(webinar);
+    renderTypePresets(webinar);
     renderDateWarning(webinar);
     renderSettings(webinar);
     renderSummary(webinar);
@@ -1633,6 +1923,7 @@
       exportedAt: new Date().toISOString(),
       activeId: state.activeId,
       webinars: state.webinars,
+      presets: presetLibrary,
     };
   }
 
@@ -1682,6 +1973,14 @@
     state.activeId = webinars.some(function (webinar) { return webinar.id === data.activeId; })
       ? data.activeId
       : webinars[0].id;
+    if (data.presets && window.WebinarPresets) {
+      const loaded = window.WebinarPresets.normalizeLibrary(data.presets);
+      presetLibrary.patterns = loaded.patterns;
+      presetLibrary.moderators = loaded.moderators;
+      webinars.forEach(function (webinar) {
+        window.WebinarPresets.applyGenerated(webinar, presetLibrary, null, {});
+      });
+    }
     save();
     renderAll();
     setStatus("Imported " + webinars.length + (webinars.length === 1 ? " webinar." : " webinars."));

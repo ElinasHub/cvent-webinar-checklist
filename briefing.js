@@ -591,14 +591,6 @@
 
     const toFill = [];
     sections.forEach(function (section) {
-      (section.fields || []).forEach(function (item) {
-        if (section.id === "campaigns" && item.key === "eloquaName") {
-          item.value = "";
-          item.placeholder = true;
-          item.fillIn = true;
-          if (toFill.indexOf(item.label || "Eloqua campaign name") === -1) toFill.push(item.label || "Eloqua campaign name");
-        }
-      });
       if (section.fields) {
         section.fields = section.fields.filter(function (item) {
           if (section.id === "dates" && (item.key === "date" || item.key === "time" || item.key === "dryRun")) return false;
@@ -607,9 +599,35 @@
         });
       }
     });
-    missing.forEach(function (label, index) {
-      if (/eloqua campaign name/i.test(label)) missing.splice(index, 1);
-    });
+    function realField(sectionId, key) {
+      const section = byId(sections, sectionId);
+      const item = section && section.fields && section.fields.filter(function (entry) { return entry.key === key; })[0];
+      const value = item && !item.placeholder ? String(item.value || "").trim() : "";
+      return { value: value, real: !!value };
+    }
+    const promoRows = emailSection && emailSection.rows ? emailSection.rows : [];
+    const campaignFacts = {
+      sfdcName: realField("campaigns", "sfdcName"),
+      eloquaName: realField("campaigns", "eloquaName"),
+      sfdcId: realField("campaigns", "sfdcId"),
+      promos: promoRows.slice(0, 2).map(function (row) {
+        const sendDate = String(row[1] || "").trim();
+        const subject = String(row[2] || "").trim();
+        const preview = String(row[3] || "").trim();
+        return {
+          label: String(row[0] || "").trim(),
+          sendDate: sendDate,
+          subject: subject,
+          preview: preview,
+          sendReal: !!sendDate,
+          subjectReal: !!subject,
+          previewReal: !!preview,
+        };
+      }),
+      moderators: ((byId(sections, "moderators") || {}).rows || []).map(function (row) {
+        return { name: String(row[0] || "").trim(), email: String(row[1] || "").trim() };
+      }).filter(function (mod) { return mod.name || mod.email; }),
+    };
 
     return {
       fields: {
@@ -636,6 +654,7 @@
         sections: sections,
       },
       summary: { filled: filled, missing: missing, warnings: warnings, toFill: toFill },
+      campaignFacts: campaignFacts,
     };
   }
 
