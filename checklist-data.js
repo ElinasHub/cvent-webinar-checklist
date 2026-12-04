@@ -300,6 +300,16 @@
               "sources": [],
               "actions": [],
               "id": "s3-g1-i5"
+            },
+            {
+              "text": "Confirm the test registration records the expected Cvent Reference ID.",
+              "showWhen": null,
+              "schedule": null,
+              "scheduleId": null,
+              "subs": null,
+              "sources": [],
+              "actions": [],
+              "id": "s3-g1-i6"
             }
           ]
         }
@@ -350,7 +360,7 @@
               "id": "s4-g1-i2"
             },
             {
-              "text": "Open Agenda → Session List → webinar session → Video Settings → Edit. Use Live → Live stream → Studio → Cvent Video Player. Set \"Do you want to record this session?\" to Yes and \"Recording availability after session is over\" to \"Available as an on-demand video.\" Save and verify the 30-day replay access. In the session's Attendee Hub tab, assign the named moderators and verify Video host and Audience engagement permissions.",
+              "text": "Open Agenda → Session List → webinar session → Video Settings → Edit. Use Live → Live stream → Studio → Cvent Video Player. Set \"Do you want to record this session?\" to Yes and \"Recording availability after session is over\" to \"Available as an on-demand video.\" Enable recording and on-demand replay. In the session's Attendee Hub tab, assign the named moderators and verify Video host and Audience engagement permissions.",
               "showWhen": null,
               "schedule": null,
               "scheduleId": null,
@@ -358,6 +368,16 @@
               "sources": [],
               "actions": [],
               "id": "s4-g1-i3"
+            },
+            {
+              "text": "Record the replay cutoff date (30 days) and its owner. Use the Archive Date if the whole Hub can close then; otherwise add a day-30 task to turn off replay.",
+              "showWhen": null,
+              "schedule": null,
+              "scheduleId": null,
+              "subs": null,
+              "sources": [],
+              "actions": [],
+              "id": "s4-g1-i4"
             }
           ]
         },
@@ -560,7 +580,7 @@
           "owner": "Elina",
           "items": [
             {
-              "text": "Go to Surveys → Feedback Surveys. Open the webinar evaluation or create one if needed. Set the survey audience to \"All registrants\" and availability to \"Always available.\" Review the questions in Survey Designer, then save and activate the survey or publish approved changes as needed. Verify the evaluation link in the Cvent follow-up.",
+              "text": "Go to Surveys → Feedback Surveys. Open the webinar evaluation or create one if needed. For a Session Feedback survey, set Session Registrants and Always, associate the live session, and check any automatic close date. For a General Event Feedback survey, set Event Registrants and check the opening rules. Review the questions in Survey Designer, then save and activate the survey. Verify the evaluation link in the Cvent follow-up.",
               "showWhen": null,
               "schedule": null,
               "scheduleId": null,
@@ -568,6 +588,16 @@
               "sources": [],
               "actions": [],
               "id": "s7-g1-i1"
+            },
+            {
+              "text": "Check the survey header for old dates, then publish.",
+              "showWhen": null,
+              "schedule": null,
+              "scheduleId": null,
+              "subs": null,
+              "sources": [],
+              "actions": [],
+              "id": "s7-g1-i2"
             }
           ]
         },
@@ -652,22 +682,6 @@
               "sources": [],
               "actions": [],
               "id": "s8-g1-i2"
-            },
-            {
-              "text": "Run the full attendee journey from tracked registration through confirmation, calendar, reminder, live join, survey, follow-up and replay. Verify all event and session dates, URLs, sender and audience settings. Confirm owners, support contacts, run of show, readiness and final go/no-go authority. Retest changed settings.",
-              "showWhen": null,
-              "schedule": {
-                "kind": "business",
-                "days": -1,
-                "label": "Final QA 1 to 2 business days before",
-                "reason": "Stated on the section: final QA 1 to 2 business days before. The due date is the last business day before the event. Weekends are skipped.",
-                "id": "qa"
-              },
-              "scheduleId": "qa",
-              "subs": null,
-              "sources": [],
-              "actions": [],
-              "id": "s8-g1-i3"
             }
           ]
         },
@@ -675,7 +689,7 @@
           "owner": "Elina and Lisa",
           "items": [
             {
-              "text": "QA the webinar set up from end to end",
+              "text": "QA the webinar set up from end to end before broadcast. Run the attendee journey from tracked registration through confirmation, calendar, reminder, live join and survey. Verify the replay configuration (not test playback) and preview the follow-up. Verify all event and session dates, URLs, sender and audience settings. Confirm owners, support contacts, run of show, readiness and final go/no-go authority. Retest changed settings.",
               "showWhen": null,
               "schedule": {
                 "kind": "business",
@@ -721,6 +735,13 @@
           "label": "Next business day",
           "reason": "Stated on the section: the next business day. Weekends are skipped.",
           "id": "after"
+        },
+        {
+          "kind": "calendar",
+          "days": 30,
+          "label": "30 days after the event",
+          "reason": "Turn off replay access 30 calendar days after the event.",
+          "id": "replay"
         }
       ],
       "groups": [
@@ -763,6 +784,22 @@
               "sources": [],
               "actions": [],
               "id": "s9-g2-i1"
+            },
+            {
+              "text": "Turn off replay access (or confirm the Archive Date closed it).",
+              "showWhen": null,
+              "schedule": {
+                "kind": "calendar",
+                "days": 30,
+                "label": "30 days after the event",
+                "reason": "Turn off replay access 30 calendar days after the event.",
+                "id": "replay"
+              },
+              "scheduleId": "replay",
+              "subs": null,
+              "sources": [],
+              "actions": [],
+              "id": "s9-g2-i2"
             }
           ]
         },
@@ -770,7 +807,7 @@
           "owner": "Elina",
           "items": [
             {
-              "text": "Run the saved Quality reports for Claravine registration tracking, session attendance and registration history, and session feedback. Verify filters and schedules. Compile registration, attendance, engagement, replay and survey results, and share closeout actions and the replay closure date.",
+              "text": "Check Email Overview for sent, pending, accepted and undeliverable counts for the follow-up.",
               "showWhen": null,
               "schedule": {
                 "kind": "business",
@@ -786,7 +823,7 @@
               "id": "s9-g3-i1"
             },
             {
-              "text": "Hand the master checklist and template-change tracker to Lisa for the agreed SharePoint folder.",
+              "text": "Run the saved reports for this webinar's series: Claravine registration tracking, session attendance and registration history, and session feedback. Group registrations by Cvent Reference ID, map them to Claravine placements, and reconcile totals, including blanks and test records. Verify filters and schedules. Compile registration, attendance, engagement, replay and survey results, and share closeout actions and the replay closure date.",
               "showWhen": null,
               "schedule": {
                 "kind": "business",
@@ -800,6 +837,22 @@
               "sources": [],
               "actions": [],
               "id": "s9-g3-i2"
+            },
+            {
+              "text": "Hand the master checklist and template-change tracker to Lisa for the agreed SharePoint folder.",
+              "showWhen": null,
+              "schedule": {
+                "kind": "business",
+                "days": 1,
+                "label": "Next business day",
+                "reason": "Stated on the section: the next business day. Weekends are skipped.",
+                "id": "after"
+              },
+              "scheduleId": "after",
+              "subs": null,
+              "sources": [],
+              "actions": [],
+              "id": "s9-g3-i3"
             }
           ]
         }

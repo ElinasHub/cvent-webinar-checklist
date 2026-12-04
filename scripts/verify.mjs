@@ -6,6 +6,7 @@ const context = { globalThis: {} };
 vm.createContext(context);
 vm.runInContext(fs.readFileSync(new URL("../schedule.js", import.meta.url), "utf8"), context);
 vm.runInContext(fs.readFileSync(new URL("../checklist-data.js", import.meta.url), "utf8"), context);
+vm.runInContext(fs.readFileSync(new URL("../checklist-migrate.js", import.meta.url), "utf8"), context);
 
 const schedule = context.globalThis.ChecklistSchedule;
 const checklist = context.globalThis.CHECKLIST;
@@ -55,7 +56,7 @@ checklist.sections.forEach(function (section) {
   }
 });
 
-assert(leaves === 39, "expected 39 checkboxes, got " + leaves);
+assert(leaves === 43, "expected 43 checkboxes, got " + leaves);
 assert(links === 0, "expected 0 source links, got " + links);
 assert(checklist.sections[0].groups[0].items[0].actions[0].label === "Open request form", "request form link");
 assert(checklist.sections[4].groups[0].items[4].showWhen === "certificates-yes", "certificate only when yes");
@@ -63,8 +64,20 @@ assert(checklist.sections[5].groups[0].owner === "Elina", "calendar section owne
 assert(checklist.sections[5].groups[0].items[1].scheduleId === "calendar", "calendar target");
 assert(checklist.sections[5].groups[0].items[0].scheduleId === "invitations", "invitation target");
 assert(checklist.sections[7].groups[0].items[0].schedule.days === -3, "rehearsal target");
-assert(checklist.sections[7].groups[0].items[2].schedule.days === -1, "final QA target");
+assert(checklist.sections[7].groups[0].items.length === 2, "rehearsal stays with Lisa");
+assert(checklist.sections[7].groups[1].owner === "Elina and Lisa", "final QA is joint");
+assert(checklist.sections[7].groups[1].items.length === 1, "one final QA item");
+assert(checklist.sections[7].groups[1].items[0].schedule.days === -1, "final QA target");
+assert(checklist.sections[7].groups[1].items[0].text.indexOf("not test playback") !== -1, "replay configuration, not playback");
+assert(checklist.sections[7].groups[1].items[0].text.indexOf("preview the follow-up") !== -1, "preview the follow-up");
 assert(checklist.sections[8].schedules[0].days === 0 && checklist.sections[8].schedules[1].days === 1, "webinar day and next business day");
+assert(checklist.sections[8].schedules[2].days === 30 && checklist.sections[8].schedules[2].kind === "calendar", "replay cutoff is 30 calendar days");
+assert(checklist.sections[8].groups[1].items[1].scheduleId === "replay", "turn off replay is dated");
+assert(checklist.sections[8].groups[2].items[1].text.indexOf("this webinar's series") !== -1, "series is not Quality-only");
+assert(checklist.sections[8].groups[2].items[1].text.indexOf("Quality") === -1, "reporting is not Quality-only");
+assert(checklist.sections[2].groups[0].items[5].text.indexOf("Cvent Reference ID") !== -1, "reference id check");
+assert(checklist.sections[6].groups[0].items[1].text === "Check the survey header for old dates, then publish.", "survey header action");
+assert(checklist.sections[6].groups[1].items[0].text.indexOf("did not attend") !== -1, "no-show test stays");
 assert(checklist.decisions.length === 2, "two decisions");
 assert(checklist.decisions[0].text.indexOf("CTA destinations") !== -1, "cta decision");
 assert(checklist.decisions[1].text.indexOf("go/no-go") !== -1, "go no go decision");
@@ -80,6 +93,7 @@ assert(iso("2026-06-03", 7) === "2026-05-29", "rehearsal before QA");
 assert(iso("2026-06-03", 8) === "2026-06-03", "webinar day");
 assert(schedule.formatISODate(schedule.targetDate(checklist.sections[7].schedules[1], "2026-06-03")) === "2026-06-02", "final QA");
 assert(schedule.formatISODate(schedule.targetDate(checklist.sections[8].schedules[1], "2026-06-05")) === "2026-06-08", "post Friday is Monday");
+assert(schedule.formatISODate(schedule.targetDate(checklist.sections[8].schedules[2], "2026-06-03")) === "2026-07-03", "replay off is event plus 30 days");
 
 ["2026-06-03", "2026-06-05", "2026-06-06", "2026-06-08"].forEach(function (event) {
   const dates = checklist.sections.map(function (section) {
@@ -97,5 +111,37 @@ const notYet = schedule.isOverdue(checklist.sections[1].schedule, "2026-06-03", 
 assert(notYet === false, "due today is not overdue");
 const done = schedule.isOverdue(checklist.sections[1].schedule, "2026-06-03", true, new Date(2026, 4, 1));
 assert(done === false, "complete work is not overdue");
+
+const migrate = context.globalThis.ChecklistMigrate.migrate;
+const carried = migrate({
+  checklistVersion: 6,
+  checks: {
+    "s3-g1-i5": true,
+    "s7-g2-i1": true,
+    "s8-g1-i3": true,
+    "s8-g2-i1": true,
+    "s9-g2-i1": true,
+    "s9-g3-i1": true,
+    "s9-g3-i2": true,
+  },
+  notes: {
+    "s8-g1-i3": "Journey checked.",
+    "s8-g2-i1": "Short QA note.",
+    "s4-g1-i3": "Recording enabled.",
+  },
+  decisions: { d1: "Hub page" },
+});
+assert(carried.checklistVersion === 7, "migrates to version 7");
+assert(carried.checks["s8-g2-i1"] === true && carried.checks["s8-g1-i3"] == null, "both QA checks become the joint item");
+assert(carried.checks["s9-g3-i2"] === true && carried.checks["s9-g3-i1"] == null, "reporting check moves past the new email row");
+assert(carried.checks["s9-g3-i3"] === true, "handoff check moves with the reporting row");
+assert(carried.checks["s9-g2-i1"] === true, "playback test stays");
+assert(carried.checks["s7-g2-i1"] === true, "no-show test stays");
+assert(carried.checks["s3-g1-i5"] === true, "test registration stays");
+assert(carried.notes["s8-g2-i1"].indexOf("Journey checked.") !== -1 && carried.notes["s8-g2-i1"].indexOf("Short QA note.") !== -1, "both QA notes carry over");
+assert(carried.notes["s4-g1-i3"] === "Recording enabled.", "unchanged item note stays");
+assert(carried.decisions.d1 === "Hub page", "decisions stay");
+const current = migrate({ checklistVersion: 7, checks: { "s9-g3-i1": true } });
+assert(current.checks["s9-g3-i1"] === true, "version 7 is left as saved");
 
 console.log("verify ok");

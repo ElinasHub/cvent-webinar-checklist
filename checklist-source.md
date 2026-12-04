@@ -42,13 +42,15 @@ Elina
 - Under Registration → Registration Process, open the registration designer. Review Register now and Confirmation pages, required attendee fields, consent language, routing, confirmation instructions and applicable links. Save and preview the pages.
 - In Marketing → Weblinks → Create link, choose Registration and set the approved Claravine code as the Cvent Reference ID. Create and test a link for each approved placement.
 - Run a test registration through the new link. Check the confirmation page, email, calendar link, session access and registration record. Have stakeholders approve the site before opening registration and sharing the link.
+- Confirm the test registration records the expected Cvent Reference ID.
 
 4. Configure speakers, session and Attendee Hub
 
 Elina
 - Go to Speakers → Speaker List. Add the speakers from the briefing and enter name, approved email, title, company, biography and headshot. Verify category and Display to Attendees. Review how speaker cards render. Send the approved presenter instructions and access link.
 - Go to Agenda → Session List. Create an Included Virtual session if the template has none. The fresh Quality template had zero sessions. Set the approved session title, date, start and end, long description, How to Join instructions and Included availability. Set Display on agenda to Yes and assign each speaker. Save, reopen and check the actual session times. Cvent stores event and session times independently.
-- Open Agenda → Session List → webinar session → Video Settings → Edit. Use Live → Live stream → Studio → Cvent Video Player. Set "Do you want to record this session?" to Yes and "Recording availability after session is over" to "Available as an on-demand video." Save and verify the 30-day replay access. In the session's Attendee Hub tab, assign the named moderators and verify Video host and Audience engagement permissions.
+- Open Agenda → Session List → webinar session → Video Settings → Edit. Use Live → Live stream → Studio → Cvent Video Player. Set "Do you want to record this session?" to Yes and "Recording availability after session is over" to "Available as an on-demand video." Enable recording and on-demand replay. In the session's Attendee Hub tab, assign the named moderators and verify Video host and Audience engagement permissions.
+- Record the replay cutoff date (30 days) and its owner. Use the Archive Date if the whole Hub can close then; otherwise add a day-30 task to turn off replay.
 
 Lisa
 - Open Attendee Hub → Website and App and review the attendee session page, links, resource visibility and access. Add approved PDFs or resource links from the brief. Configure polls and Q&A when called for. Confirm the poll controls and visibility during rehearsal. Verify Hub access as an attendee and make the intended surfaces live after approval.
@@ -72,7 +74,8 @@ Elina
 7. Configure the during-webinar evaluation
 
 Elina
-- Go to Surveys → Feedback Surveys. Open the webinar evaluation or create one if needed. Set the survey audience to "All registrants" and availability to "Always available." Review the questions in Survey Designer, then save and activate the survey or publish approved changes as needed. Verify the evaluation link in the Cvent follow-up.
+- Go to Surveys → Feedback Surveys. Open the webinar evaluation or create one if needed. For a Session Feedback survey, set Session Registrants and Always, associate the live session, and check any automatic close date. For a General Event Feedback survey, set Event Registrants and check the opening rules. Review the questions in Survey Designer, then save and activate the survey. Verify the evaluation link in the Cvent follow-up.
+- Check the survey header for old dates, then publish.
 
 Lisa
 - Agree on when the moderator will prompt the evaluation during the live session and where to share the link. Test the link with a registered attendee and a registrant who did not attend. Submit a test response and confirm it appears in Cvent.
@@ -82,10 +85,9 @@ Lisa
 Lisa
 - Create the dry-run session under Agenda → Session List and keep it out of the public agenda. Add testers and rehearsal participants, configure their host and presenter permissions, and share rehearsal access. {target:rehearsal}
 - In Studio, load slides, background and stock content. Verify microphones, cameras, slide control, recording, backup arrangements, attendee join experience, Q&A, polls and the evaluation. If access fails, test an alternate browser or private window and check whether VPN interferes. {target:rehearsal}
-- Run the full attendee journey from tracked registration through confirmation, calendar, reminder, live join, survey, follow-up and replay. Verify all event and session dates, URLs, sender and audience settings. Confirm owners, support contacts, run of show, readiness and final go/no-go authority. Retest changed settings. {target:qa}
 
 Elina and Lisa
-- QA the webinar set up from end to end {target:qa}
+- QA the webinar set up from end to end before broadcast. Run the attendee journey from tracked registration through confirmation, calendar, reminder, live join and survey. Verify the replay configuration (not test playback) and preview the follow-up. Verify all event and session dates, URLs, sender and audience settings. Confirm owners, support contacts, run of show, readiness and final go/no-go authority. Retest changed settings. {target:qa}
 
 9. Run the webinar and close out
 
@@ -94,9 +96,11 @@ Lisa
 
 Elina and Lisa
 - Review and publish the approved recording. Test the attendee replay link and confirm the 30-day availability. Verify the recording before releasing the approved next-day Cvent follow-up. Route unanswered Q&A. {target:after}
+- Turn off replay access (or confirm the Archive Date closed it). {target:replay}
 
 Elina
-- Run the saved Quality reports for Claravine registration tracking, session attendance and registration history, and session feedback. Verify filters and schedules. Compile registration, attendance, engagement, replay and survey results, and share closeout actions and the replay closure date. {target:after}
+- Check Email Overview for sent, pending, accepted and undeliverable counts for the follow-up. {target:after}
+- Run the saved reports for this webinar's series: Claravine registration tracking, session attendance and registration history, and session feedback. Group registrations by Cvent Reference ID, map them to Claravine placements, and reconcile totals, including blanks and test records. Verify filters and schedules. Compile registration, attendance, engagement, replay and survey results, and share closeout actions and the replay closure date. {target:after}
 - Hand the master checklist and template-change tracker to Lisa for the agreed SharePoint folder. {target:after}
 
 Decisions to confirm
