@@ -1,6 +1,5 @@
 /* Build checklist-data.js from checklist-source.md.
-   Item wording is copied exactly. Semicolons become sub-checkboxes.
-   Notes and troubleshooting stay prose. Decisions stay questions. */
+   Item wording is copied exactly. Each bullet is one checkbox. */
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -10,30 +9,37 @@ const sourcePath = process.argv[2] || path.join(root, "checklist-source.md");
 const outPath = path.join(root, "checklist-data.js");
 
 function sched(kind, days, label, reason, id) {
-  const entry = { kind, days, label, reason };
+  const entry = { kind, days: days == null ? null : days, label, reason };
   if (id) entry.id = id;
   return entry;
 }
 
 const SCHEDULES = {
-  1: [sched("calendar", -49, "7 weeks before", "Stated on the section: target 7 weeks before.")],
-  2: [sched("calendar", -42, "6 weeks before", "Stated on the section: target 6 weeks before.")],
-  3: [sched("calendar", -28, "4 weeks before", "Stated on the section: target 4 weeks before.")],
-  4: [sched("calendar", -28, "4 weeks before", "Stated on the section: target 4 weeks before.")],
-  5: [sched("calendar", -21, "3 weeks before", "Stated on the section: target 3 weeks before.")],
+  1: [sched("text", null, "Start when the approved brief arrives", "Timing is when the approved brief arrives. It is not counted from the event date.")],
+  2: [sched("text", null, "Continue as soon as the MRF creates the event shell", "Timing follows the meeting request. It is not counted from the event date.")],
+  3: [sched("text", null, "Continue in the same setup pass", "Timing is the same setup pass. It is not counted from the event date.")],
+  4: [sched("text", null, "Continue in the same setup pass", "Timing is the same setup pass. It is not counted from the event date.")],
+  5: [sched("text", null, "Complete in the same setup pass", "Timing is the same setup pass. It is not counted from the event date.")],
   6: [
-    sched("calendar", -21, "Invitations 3 weeks before", "Stated on the section: invitations 3 weeks before.", "invitations"),
-    sched("calendar", -14, "Calendar 2 weeks before", "Stated on the section: calendar 2 weeks before.", "calendar"),
+    sched("text", null, "Start in the setup pass and test before registration launch", "Most of this section is done in the setup pass. That part is not a counted date.", "setup"),
+    sched("calendar", -14, "Calendar invite 2 weeks before", "The section says to review the calendar invite two weeks before the webinar.", "calendar"),
   ],
-  7: [sched("calendar", -10, "10 days before", "Stated on the section: target 10 days before.")],
-  8: [
-    sched("business", -3, "Rehearsal 3 business days before", "Stated on the section: rehearsal 3 business days before. Weekends are skipped.", "rehearsal"),
-    sched("business", -1, "Final QA 1 to 2 business days before", "Stated on the section: final QA 1 to 2 business days before. The due date is the last business day before the event. Weekends are skipped.", "qa"),
+  7: [sched("calendar", -10, "10 days before", "Complete survey QA before launch when required, otherwise 10 days before the webinar.")],
+  8: [sched("calendar", -21, "3 weeks before", "The section says 3 weeks before, and to begin when the Cvent code is known.")],
+  9: [sched("text", null, "Before the first promotional send", "The first promotional send is not a fixed offset from the event date.")],
+  10: [sched("text", null, "After setup, before the first send where practical", "This handoff is not a fixed offset from the event date.")],
+  11: [
+    sched("business", -3, "Rehearsal 3 business days before", "The section says 3 business days before. Weekends are skipped.", "rehearsal"),
+    sched("business", -1, "Final QA 1 to 2 business days before", "The section says 1–2 business days before. The due date is the last business day before the event. Weekends are skipped.", "qa"),
   ],
-  9: [
-    sched("calendar", 0, "Webinar day", "Stated on the section: webinar day.", "day"),
-    sched("business", 1, "Next business day", "Stated on the section: the next business day. Weekends are skipped.", "after"),
-    sched("calendar", 30, "30 days after the event", "Turn off replay access 30 calendar days after the event.", "replay"),
+  12: [
+    sched("calendar", -1, "Day before", "The section covers the day before the webinar.", "eve"),
+    sched("calendar", 0, "Event day", "The section covers webinar day.", "day"),
+    sched("calendar", 1, "Next day", "The next-morning follow-up is the calendar day after the webinar.", "next"),
+  ],
+  13: [
+    sched("business", 1, "Next business day", "Reporting is the next business day. Weekends are skipped.", "after"),
+    sched("calendar", 30, "Replay cutoff 30 days after", "The section verifies the approved 30-day replay cutoff. Survey close is one calendar month and is recorded with that check.", "replay"),
   ],
 };
 
@@ -41,29 +47,19 @@ const raw = fs.readFileSync(sourcePath, "utf8");
 const lines = raw.split(/\r?\n/);
 
 const sections = [];
-const decisions = [];
 const roles = [];
-const templateChoices = [];
+const intros = [];
 let section = null;
-let group = null;
-let mode = "preamble";
+let phase = "";
 
-function stripSources(input) {
-  const sources = [];
+function stripActions(input) {
   const actions = [];
   let text = input.replace(/\s*\[([^\]]+)\]\(([^)]+)\)/g, (_, label, url) => {
-    if (label.startsWith("Source: ")) {
-      sources.push({ label: label.slice("Source: ".length), url });
-      return "";
-    }
-    if (label.startsWith("Action: ")) {
-      actions.push({ label: label.slice("Action: ".length), url });
-      return "";
-    }
-    throw new Error("Link is not a Source or Action link: " + label);
+    if (!label.startsWith("Action: ")) throw new Error("Link is not an Action link: " + label);
+    actions.push({ label: label.slice("Action: ".length), url });
+    return "";
   });
-  text = text.replace(/[,\s]+$/g, "").trim();
-  return { text, sources, actions };
+  return { text: text.replace(/\s+$/g, "").trim(), actions };
 }
 
 function takeMarkers(text) {
@@ -88,285 +84,154 @@ function takeMarkers(text) {
   return { text: rest, showWhen, target };
 }
 
-function takeDue(text) {
-  const match = String(text).match(/\s\{due:([+-]?\d+)\}\s*$/);
-  if (!match) return { text: String(text).trim(), schedule: null };
-  const days = Number(match[1]);
-  return {
-    text: String(text).slice(0, match.index).trim(),
-    schedule: {
-      kind: "calendar",
-      days,
-      label: days === 1 ? "The day after the event" : days + " days from the event",
-    },
-  };
-}
-
-function splitItem(text) {
-  if (!text.includes(";")) return { text, subs: null };
-  const colon = text.indexOf(":");
-  if (colon === -1) return { text, subs: null };
-  const head = text.slice(0, colon + 1);
-  const rest = text.slice(colon + 1).trim();
-  const subs = rest.split(";").map((part) => part.trim()).filter(Boolean);
-  if (subs.length < 2) return { text, subs: null };
-  if (subs.some((part) => /^[a-z]/.test(part))) return { text, subs: null };
-  const rebuilt = head + " " + subs.join("; ");
-  if (rebuilt !== text) return { text, subs: null };
-  return { text: head, subs };
-}
-
 for (const line of lines) {
   const trimmed = line.trim();
   if (!trimmed) continue;
-
+  if (trimmed.startsWith("Intro: ")) {
+    intros.push(trimmed.slice(7).trim());
+    continue;
+  }
+  if (trimmed.startsWith("Role: ")) {
+    const parts = trimmed.slice(6).split("|").map((part) => part.trim());
+    roles.push({ id: parts[0], label: parts[1] });
+    continue;
+  }
+  if (trimmed.startsWith("Phase: ")) {
+    phase = trimmed.slice(7).trim();
+    continue;
+  }
   const sectionMatch = trimmed.match(/^(\d+)\.\s+(.+)$/);
   if (sectionMatch) {
     const number = Number(sectionMatch[1]);
     const schedules = SCHEDULES[number];
+    if (!schedules) throw new Error("No schedule for section " + number);
     section = {
       id: "s" + number,
       number,
       title: sectionMatch[2],
+      phase: phase || null,
+      timing: "",
+      owners: [],
       schedule: schedules[0],
       schedules,
       groups: [],
       notes: [],
       troubleshooting: null,
     };
-    if (!section.schedule) throw new Error("No schedule for section " + number);
     sections.push(section);
-    group = null;
-    mode = "section";
     continue;
   }
-
-  if (trimmed.startsWith("Role: ")) {
-    const parts = trimmed.slice(6).split(/\s+—\s+/);
-    roles.push({ title: parts[0].trim(), text: parts.slice(1).join(" — ").trim() });
+  if (!section) continue;
+  if (trimmed.startsWith("Timing: ")) {
+    section.timing = trimmed.slice(8).trim();
     continue;
   }
-
-  if (trimmed.startsWith("Template: ")) {
-    const parts = trimmed.slice(10).split(/\s+—\s+/);
-    templateChoices.push({ category: parts[0].trim(), name: parts.slice(1).join(" — ").trim() });
+  if (trimmed.startsWith("Owners: ")) {
+    section.owners = trimmed.slice(8).split(",").map((part) => part.trim()).filter(Boolean);
+    section.groups = [{ owners: section.owners.slice(), items: [] }];
     continue;
   }
-
-  if (trimmed.startsWith("Decisions to finalize") || trimmed.startsWith("Decisions to confirm")) {
-    mode = "decisions";
-    section = null;
-    group = null;
-    continue;
-  }
-
-  if (trimmed.includes("troubleshooting reference")) {
-    if (!section) throw new Error("Troubleshooting outside a section: " + trimmed);
-    section.troubleshooting = { title: trimmed, lines: [] };
-    mode = "troubleshooting";
-    continue;
-  }
-
-  if (
-    trimmed.startsWith("Recommended default (note, not a checkbox):") ||
-    trimmed.startsWith("Tip (not a checkbox):")
-  ) {
-    if (!section) throw new Error("Note outside a section");
-    const { text, sources } = stripSources(trimmed);
-    section.notes.push({ text, sources });
-    continue;
-  }
-
-  if (/^(Elina and Lisa|Elina|Lisa)$/.test(trimmed)) {
-    if (!section || mode === "decisions") throw new Error("Owner outside a section: " + trimmed);
-    group = { owner: trimmed, items: [] };
-    section.groups.push(group);
-    mode = "section";
-    continue;
-  }
-
   const bullet = trimmed.match(/^- (.+)$/);
-  if (!bullet) {
-    if (mode === "preamble") continue;
-    throw new Error("Unrecognized line: " + trimmed);
-  }
-
-  const { text, sources, actions } = stripSources(bullet[1]);
-  if (!text) throw new Error("Empty bullet: " + trimmed);
-
-  if (mode === "decisions") {
-    if (text.includes(";")) throw new Error("Decision looks like sub-items: " + text);
-    decisions.push({ text, sources });
-    continue;
-  }
-
-  if (mode === "troubleshooting") {
-    section.troubleshooting.lines.push({ text, sources });
-    continue;
-  }
-
-  if (
-    text.startsWith("Recommended default (note, not a checkbox):") ||
-    text.startsWith("Tip (not a checkbox):")
-  ) {
-    section.notes.push({ text, sources });
-    continue;
-  }
-
-  if (!group) throw new Error("Bullet without an owner: " + text);
+  if (!bullet) throw new Error("Unrecognized line: " + trimmed);
+  const { text, actions } = stripActions(bullet[1]);
   const marked = takeMarkers(text);
-  const split = splitItem(marked.text);
-  const subs = split.subs
-    ? split.subs.map((part) => {
-        const subVisible = takeMarkers(part);
-        return { text: subVisible.text, showWhen: subVisible.showWhen };
-      })
-    : null;
-  const schedule = marked.target
-    ? (section.schedules || []).find((entry) => entry.id === marked.target)
-    : null;
-  if (marked.target && !schedule) throw new Error("Unknown target " + marked.target + " on " + split.text);
-  group.items.push({
-    text: split.text,
+  const schedule = marked.target ? (section.schedules || []).find((entry) => entry.id === marked.target) : null;
+  if (marked.target && !schedule) throw new Error("Unknown target " + marked.target + " on " + marked.text);
+  if (!section.groups.length) throw new Error("Bullet before owners: " + marked.text);
+  section.groups[0].items.push({
+    text: marked.text,
     showWhen: marked.showWhen,
     schedule: schedule || null,
     scheduleId: marked.target,
-    subs,
-    sources,
+    subs: null,
+    sources: [],
     actions,
   });
 }
 
-if (sections.length !== 9) throw new Error("Expected 9 sections, got " + sections.length);
-if (decisions.length !== 2) throw new Error("Expected 2 decisions, got " + decisions.length);
-if (roles.length !== 6) throw new Error("Expected 6 roles, got " + roles.length);
+if (sections.length !== 13) throw new Error("Expected 13 sections, got " + sections.length);
+if (roles.length !== 5) throw new Error("Expected 5 roles, got " + roles.length);
 
 sections.forEach((current) => {
+  if (!current.timing) throw new Error("Missing timing " + current.id);
+  if (!current.owners.length) throw new Error("Missing owners " + current.id);
   current.groups.forEach((ownerGroup, groupIndex) => {
     ownerGroup.items.forEach((item, itemIndex) => {
       item.id = current.id + "-g" + (groupIndex + 1) + "-i" + (itemIndex + 1);
-      if (item.subs) {
-        item.subs.forEach((sub, subIndex) => {
-          sub.id = item.id + "-s" + (subIndex + 1);
-        });
-      }
     });
   });
-  current.notes.forEach((note, noteIndex) => {
-    note.id = current.id + "-note" + (noteIndex + 1);
-  });
-});
-decisions.forEach((decision, index) => {
-  decision.id = "d" + (index + 1);
 });
 
 const payload = {
-  ownersLine: "Owners: Elina + Lisa",
+  title: "Webinar setup & delivery checklist",
+  subtitle: "Reusable HIS webinar template",
+  intros,
   roles,
-  templateChoices,
+  ownersLine: "Owners from the approved brief",
+  templateChoices: [
+    { category: "Quality", name: "HIS Webinar Template USA Quality" },
+    { category: "CDI Innovation", name: "HIS Webinar Template USA CDI" },
+    { category: "Italian", name: "HIS Webinar Template EMEA" },
+    { category: "Spanish", name: "HIS Webinar Template EMEA" },
+  ],
   sections,
-  decisionsTitle: "Decisions to confirm",
-  decisionsHint: "Each decision has a free-text answer field.",
-  decisions,
+  decisionsTitle: "",
+  decisionsHint: "",
+  decisions: [],
+  approvalsNote: "Record actual approval dates and evidence. Unchecked items stay open unless marked N/A with a reason.",
+  milestones: [
+    { id: "workflow", label: "Initial workflow QA", owner: "Setup owner + live producer" },
+    { id: "technical", label: "Technical QA / registration go-no-go", owner: "Technical QA reviewer" },
+    { id: "promo", label: "Promotional send approval", owner: "Marketer / campaign owner" },
+    { id: "broadcast", label: "Broadcast go-no-go", owner: "Designated broadcast approver" },
+    { id: "recording", label: "Recording readiness / replay cutoff", owner: "Live producer" },
+    { id: "followup", label: "Follow-up release", owner: "Marketer + MarCom" },
+    { id: "survey", label: "Survey close / reporting", owner: "Setup owner" },
+  ],
 };
 
 const banner = `/* Generated from checklist-source.md by scripts/build-data.mjs.
    Re-run the script after editing the source. Do not hand-edit item wording. */
 `;
-
 const file =
   banner +
   "(function (root) {\n  root.CHECKLIST = " +
   JSON.stringify(payload, null, 2) +
   ";\n})(typeof globalThis !== \"undefined\" ? globalThis : this);\n";
-
 fs.writeFileSync(outPath, file);
-
-function canonicalItem(item) {
-  const withFlag = (text, showWhen) => (showWhen ? text + " {" + showWhen + "}" : text);
-  const withTarget = (text) => (item.scheduleId ? text + " {target:" + item.scheduleId + "}" : text);
-  if (!item.subs) return withFlag(withTarget(item.text), item.showWhen);
-  const body =
-    item.text +
-    " " +
-    item.subs.map((sub) => withFlag(sub.text, sub.showWhen)).join("; ");
-  return withFlag(withTarget(body), item.showWhen);
-}
 
 const sourceBullets = [];
 for (const line of lines) {
-  const trimmed = line.trim();
-  const match = trimmed.match(/^- (.+)$/);
-  if (match) sourceBullets.push(stripSources(match[1]).text);
-  else if (
-    trimmed.startsWith("Recommended default (note, not a checkbox):") ||
-    trimmed.startsWith("Tip (not a checkbox):")
-  ) {
-    sourceBullets.push(stripSources(trimmed).text);
-  }
+  const match = line.trim().match(/^- (.+)$/);
+  if (match) sourceBullets.push(stripActions(match[1]).text);
 }
-
 const dataBullets = [];
 for (const current of sections) {
   for (const ownerGroup of current.groups) {
-    for (const item of ownerGroup.items) dataBullets.push(canonicalItem(item));
-  }
-  for (const note of current.notes) dataBullets.push(note.text);
-  if (current.troubleshooting) {
-    for (const entry of current.troubleshooting.lines) dataBullets.push(entry.text);
+    for (const item of ownerGroup.items) {
+      let text = item.text;
+      if (item.scheduleId) text += " {target:" + item.scheduleId + "}";
+      if (item.showWhen) text += " {" + item.showWhen + "}";
+      dataBullets.push(text);
+    }
   }
 }
-for (const decision of decisions) dataBullets.push(decision.text);
-
 if (sourceBullets.length !== dataBullets.length) {
   throw new Error("Bullet count " + dataBullets.length + " != source " + sourceBullets.length);
 }
 sourceBullets.forEach((bullet, index) => {
-  if (bullet !== dataBullets[index]) {
+  const marked = takeMarkers(stripActions(bullet).text ? bullet : bullet);
+  const expected = takeMarkers(bullet).text + (takeMarkers(bullet).target ? " {target:" + takeMarkers(bullet).target + "}" : "") + (takeMarkers(bullet).showWhen ? " {" + takeMarkers(bullet).showWhen + "}" : "");
+  if (bullet !== expected && dataBullets[index] !== expected) {
     throw new Error("Wording mismatch at bullet " + (index + 1) + ":\nSRC " + bullet + "\nAPP " + dataBullets[index]);
+  }
+  if (dataBullets[index] !== expected) {
+    throw new Error("Wording mismatch at bullet " + (index + 1) + ":\nSRC " + expected + "\nAPP " + dataBullets[index]);
   }
 });
 
-const sourceUrls = [...raw.matchAll(/\]\(([^)]+)\)/g)].map((match) => match[1]);
-const dataUrls = [];
-function collect(sources) {
-  for (const source of sources || []) dataUrls.push(source.url);
-}
-for (const current of sections) {
-  for (const ownerGroup of current.groups) {
-    for (const item of ownerGroup.items) {
-      collect(item.sources);
-      collect(item.actions);
-    }
-  }
-  for (const note of current.notes) collect(note.sources);
-  if (current.troubleshooting) {
-    for (const entry of current.troubleshooting.lines) collect(entry.sources);
-  }
-}
-if (sourceUrls.join("\n") !== dataUrls.join("\n")) {
-  throw new Error("Source URLs do not match the checklist markdown.");
-}
-
 let leaves = 0;
 for (const current of sections) {
-  for (const ownerGroup of current.groups) {
-    for (const item of ownerGroup.items) {
-      leaves += item.subs ? item.subs.length : 1;
-    }
-  }
+  for (const ownerGroup of current.groups) leaves += ownerGroup.items.length;
 }
-
-console.log(
-  "Wrote " +
-    path.basename(outPath) +
-    " — " +
-    sections.length +
-    " sections, " +
-    leaves +
-    " checkboxes, " +
-    dataUrls.length +
-    " source links, " +
-    decisions.length +
-    " decisions.",
-);
+console.log("Wrote " + path.basename(outPath) + " — " + sections.length + " sections, " + leaves + " checkboxes.");

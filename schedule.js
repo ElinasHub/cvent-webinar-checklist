@@ -58,7 +58,7 @@
 
   function targetDate(schedule, eventDate) {
     const event = typeof eventDate === "string" ? parseISODate(eventDate) : eventDate;
-    if (!event || !schedule) return null;
+    if (!event || !schedule || schedule.kind === "text") return null;
     if (schedule.kind === "business") return shiftBusinessDays(event, schedule.days);
     return shiftCalendarDays(event, schedule.days);
   }
