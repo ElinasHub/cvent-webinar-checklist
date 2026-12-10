@@ -52,20 +52,50 @@
         eventCode: "",
         landingPage: "",
       },
+      roles: emptyRoles(),
       checks: {},
       notes: {},
+      na: {},
       decisions: {},
+      approvals: emptyApprovals(),
+      legacyNotes: "",
       scheduleOverrides: null,
       briefing: null,
       importSummary: null,
       settings: { certificates: "", polls: "", pollQuestions: "", category: "" },
-      checklistVersion: 10,
+      checklistVersion: 11,
       generated: null,
     };
     if (window.WebinarPresets && presetLibrary) {
       window.WebinarPresets.applyGenerated(webinar, presetLibrary, null, { refreshModerators: true });
     }
     return webinar;
+  }
+
+  function emptyRoles() {
+    return { setup: "", producer: "", qa: "", marketing: "", campaign: "" };
+  }
+
+  function emptyTouch() {
+    return { send: "", asset: "", qa: "" };
+  }
+
+  function emptyApprovals() {
+    return {
+      series: "",
+      jira: "",
+      airtable: "",
+      briefLink: "",
+      eloquaLink: "",
+      followupSend: "",
+      replayCutoff: "",
+      surveyClose: "",
+      campaignLink: "",
+      segmentLink: "",
+      touches: { t1: emptyTouch(), t2: emptyTouch(), t3: emptyTouch() },
+      milestones: {},
+      issues: [],
+    };
   }
 
   function stringField(value) {
@@ -90,6 +120,49 @@
     return out;
   }
 
+  function normalizeRoles(raw, marketingOwner) {
+    const roles = emptyRoles();
+    const source = raw && typeof raw === "object" ? raw : {};
+    Object.keys(roles).forEach(function (key) {
+      roles[key] = stringField(source[key]);
+    });
+    if (!roles.marketing && marketingOwner) roles.marketing = stringField(marketingOwner);
+    return roles;
+  }
+
+  function normalizeApprovals(raw, carriedBroadcast) {
+    const approvals = emptyApprovals();
+    const source = raw && typeof raw === "object" ? raw : {};
+    ["series", "jira", "airtable", "briefLink", "eloquaLink", "followupSend", "replayCutoff", "surveyClose", "campaignLink", "segmentLink"].forEach(function (key) {
+      approvals[key] = stringField(source[key]);
+    });
+    ["t1", "t2", "t3"].forEach(function (key) {
+      const touch = source.touches && source.touches[key] ? source.touches[key] : {};
+      approvals.touches[key] = {
+        send: stringField(touch.send),
+        asset: stringField(touch.asset),
+        qa: stringField(touch.qa),
+      };
+    });
+    const milestones = source.milestones && typeof source.milestones === "object" ? source.milestones : {};
+    Object.keys(milestones).forEach(function (key) {
+      if (typeof milestones[key] === "string") approvals.milestones[key] = milestones[key];
+    });
+    if (!approvals.milestones.broadcast && carriedBroadcast) approvals.milestones.broadcast = carriedBroadcast;
+    if (Array.isArray(source.issues)) {
+      approvals.issues = source.issues.map(function (issue) {
+        if (!issue || typeof issue !== "object") return null;
+        return {
+          id: stringField(issue.id) || "issue-" + Math.random().toString(36).slice(2, 8),
+          issue: stringField(issue.issue),
+          owner: stringField(issue.owner),
+          status: stringField(issue.status),
+        };
+      }).filter(Boolean);
+    }
+    return approvals;
+  }
+
   function normalizeWebinar(raw) {
     if (!raw || typeof raw.id !== "string") return null;
     const source = window.ChecklistMigrate ? window.ChecklistMigrate.migrate(raw) : raw;
@@ -110,9 +183,13 @@
         eventCode: stringField(fields.eventCode),
         landingPage: stringField(fields.landingPage),
       },
+      roles: normalizeRoles(source.roles, fields.marketingOwner),
       checks: boolMap(source.checks),
       notes: stringMap(source.notes),
+      na: stringMap(source.na),
       decisions: stringMap(source.decisions),
+      approvals: normalizeApprovals(source.approvals, source.carriedBroadcast),
+      legacyNotes: stringField(source.legacyNotes),
       scheduleOverrides: source.scheduleOverrides && typeof source.scheduleOverrides === "object" ? source.scheduleOverrides : null,
       briefing: source.briefing && typeof source.briefing === "object" ? source.briefing : null,
       importSummary: source.importSummary && typeof source.importSummary === "object" ? source.importSummary : null,
@@ -122,7 +199,7 @@
         pollQuestions: stringField(settings.pollQuestions),
         category: ["CDI Innovation", "Quality", "Spanish", "Italian", "Other"].indexOf(settings.category) === -1 ? "" : settings.category,
       },
-      checklistVersion: 10,
+      checklistVersion: 11,
       generated: source.generated && typeof source.generated === "object" ? source.generated : null,
     };
     if (window.WebinarPresets && presetLibrary) {
@@ -169,7 +246,8 @@
   function loadPrefs() {
     try {
       const raw = JSON.parse(localStorage.getItem(PREFS_KEY) || "{}");
-      const owner = raw && (raw.owner === "elina" || raw.owner === "lisa") ? raw.owner : "all";
+      const allowed = ["all", "setup", "producer", "qa", "marketing", "campaign"];
+      const owner = raw && allowed.indexOf(raw.owner) !== -1 ? raw.owner : "all";
       return { owner: owner, hideCompleted: !!(raw && raw.hideCompleted) };
     } catch (error) {
       return { owner: "all", hideCompleted: false };
@@ -240,7 +318,7 @@
   function sectionLeaves(section, respectFilter, webinar) {
     const leaves = [];
     section.groups.forEach(function (group) {
-      if (respectFilter && !ownerMatches(group.owner)) return;
+      if (respectFilter && !ownerMatches(group)) return;
       group.items.forEach(function (item) {
         if (!isShown(item.showWhen, webinar)) return;
         if (item.subs && item.subs.length) {
@@ -258,7 +336,7 @@
   function sectionStats(section, webinar, respectFilter) {
     const leaves = sectionLeaves(section, respectFilter, webinar);
     const done = leaves.filter(function (leaf) {
-      return webinar.checks[leaf.id] === true;
+      return leafDone(webinar, leaf.id);
     }).length;
     return { done: done, total: leaves.length };
   }
@@ -280,18 +358,34 @@
     return Math.round((done / total) * 100);
   }
 
-  function ownerMatches(owner) {
-    if (prefs.owner === "all") return true;
-    const name = owner.toLowerCase();
-    if (prefs.owner === "elina") return name.indexOf("elina") !== -1;
-    if (prefs.owner === "lisa") return name.indexOf("lisa") !== -1;
-    return true;
+  function naReason(webinar, id) {
+    const value = webinar.na && webinar.na[id];
+    return typeof value === "string" ? value.trim() : "";
   }
 
-  function ownerClass(owner) {
-    if (owner === "Elina and Lisa") return "owner owner-both";
-    if (owner === "Lisa") return "owner owner-lisa";
-    return "owner owner-elina";
+  function leafDone(webinar, id) {
+    return webinar.checks[id] === true || !!naReason(webinar, id);
+  }
+
+  function ownerMatches(group) {
+    if (!prefs.owner || prefs.owner === "all") return true;
+    const ids = (group && (group.owners || group.ownerIds)) || [];
+    return ids.indexOf(prefs.owner) !== -1;
+  }
+
+  function roleById(id) {
+    const found = (checklist.roles || []).filter(function (role) { return role.id === id; })[0];
+    return found || { id: id, label: id };
+  }
+
+  function roleLabel(webinar, id) {
+    const role = roleById(id);
+    const name = webinar.roles && webinar.roles[id] ? String(webinar.roles[id]).trim() : "";
+    return name ? role.label + " (" + name + ")" : role.label;
+  }
+
+  function ownerClass() {
+    return "owner owner-role";
   }
 
   function shortTitle(title) {
@@ -372,7 +466,17 @@
     section.groups.forEach(function (group) {
       group.items.forEach(function (item) {
         if (!isShown(item.showWhen, webinar)) return;
-        const mine = item.schedule && item.schedule.id ? item.schedule.id === sched.id : sectionScheduleList(section).length === 1;
+        if (item.schedule && item.schedule.id) {
+          if (item.schedule.id === sched.id) items.push(item);
+          return;
+        }
+        const list = sectionScheduleList(section);
+        const text = list.filter(function (entry) { return entry.kind === "text"; })[0];
+        if (text) {
+          if (sched === text) items.push(item);
+          return;
+        }
+        const mine = list.length === 1 || list[0] === sched;
         if (mine) items.push(item);
       });
     });
@@ -384,7 +488,7 @@
     return sectionScheduleList(section).some(function (sched) {
       const items = itemsForSchedule(section, webinar, sched);
       if (!items.length) return false;
-      const open = items.some(function (item) { return webinar.checks[item.id] !== true; });
+      const open = items.some(function (item) { return !leafDone(webinar, item.id); });
       if (!open) return false;
       const date = scheduleDate(sched, webinar, section);
       return date && date.getTime() < schedule.today().getTime();
@@ -401,9 +505,10 @@
       ? "Dry run from the briefing"
       : sched.label;
     const date = scheduleDate(sched, webinar, section);
+    const complete = items.length > 0 && items.every(function (item) { return leafDone(webinar, item.id); });
+    if (sched.kind === "text") return complete ? ["Complete · " + label] : [label];
     if (!date) return ["Add an event date · " + label];
     const when = h("time", { datetime: schedule.formatISODate(date), text: schedule.formatLong(date) });
-    const complete = items.length > 0 && items.every(function (item) { return webinar.checks[item.id] === true; });
     const cmp = date.getTime() - schedule.today().getTime();
     if (complete) return ["Complete · ", when, " · " + label];
     if (cmp < 0) return [h("strong", { class: "overdue-flag", text: "Overdue" }), " · ", when, " · " + label];
@@ -414,11 +519,12 @@
   function targetParts(section, webinar) {
     const nodes = [];
     let overdue = false;
-    sectionScheduleList(section).forEach(function (sched, index) {
-      if (index) nodes.push("; ");
+    sectionScheduleList(section).forEach(function (sched) {
+      if (sched.kind === "text") return;
+      if (nodes.length) nodes.push("; ");
       const items = itemsForSchedule(section, webinar, sched);
       const date = scheduleDate(sched, webinar, section);
-      const open = items.some(function (item) { return webinar.checks[item.id] !== true; });
+      const open = items.some(function (item) { return !leafDone(webinar, item.id); });
       if (open && date && date.getTime() < schedule.today().getTime()) overdue = true;
       oneTargetNodes(sched, webinar, section, items).forEach(function (node) { nodes.push(node); });
     });
@@ -482,15 +588,16 @@
       '<button type="button" id="briefing-btn" class="btn btn-primary btn-upload">Upload briefing</button>' +
       '<p class="upload-help">Creates a new checklist and fills in the webinar details from your brief (.docx).</p>' +
       "</div>" +
-      '<div class="segment checklist-only" role="group" aria-label="Filter by owner">' +
+      '<div class="segment checklist-only" role="group" aria-label="Filter by role">' +
       '<button type="button" id="filter-all">All</button>' +
-      '<button type="button" id="filter-elina">Elina</button>' +
-      '<button type="button" id="filter-lisa">Lisa</button>' +
+      '<button type="button" id="filter-setup">Setup</button>' +
+      '<button type="button" id="filter-producer">Producer</button>' +
+      '<button type="button" id="filter-qa">Tech QA</button>' +
+      '<button type="button" id="filter-marketing">Marketing</button>' +
+      '<button type="button" id="filter-campaign">Campaign</button>' +
       "</div>" +
       '<label class="toggle checklist-only" for="hide-completed"><input id="hide-completed" type="checkbox"> Hide completed</label>' +
       '<div class="toolbar-actions">' +
-      '<button type="button" id="export-btn" class="btn">Export</button>' +
-      '<button type="button" id="import-btn" class="btn">Import</button>' +
       '<button type="button" id="print-btn" class="btn">Print</button>' +
       '<button type="button" id="copy-btn" class="btn">Copy as text</button>' +
       '<button type="button" id="presets-btn" class="btn">Presets</button>' +
@@ -502,14 +609,14 @@
       '<div class="tablist" role="tablist" aria-label="Webinar sections">' +
       '<button type="button" id="tab-checklist" class="tab" role="tab" aria-selected="true" aria-controls="panel-checklist">Checklist</button>' +
       '<button type="button" id="tab-details" class="tab" role="tab" aria-selected="false" aria-controls="panel-details" tabindex="-1">Webinar details</button>' +
+      '<button type="button" id="tab-approvals" class="tab" role="tab" aria-selected="false" aria-controls="panel-approvals" tabindex="-1">Approvals</button>' +
       "</div>" +
       '<div id="panel-checklist" role="tabpanel" aria-labelledby="tab-checklist">' +
       '<p class="compact-header"><span id="compact-summary"></span> <button type="button" id="edit-details" class="summary-edit">Edit details</button></p>' +
       '<p id="next-target" class="next-target"></p>' +
-      '<details id="roles" class="roles"><summary>Roles</summary><div id="roles-body"></div></details>' +
+      '<details id="roles" class="roles"><summary>How to use this checklist</summary><div id="roles-body"></div></details>' +
       '<nav id="jump" class="jump" aria-label="Sections"></nav>' +
       '<div id="sections"></div>' +
-      '<section id="decisions" aria-labelledby="decisions-heading"></section>' +
       "</div>" +
       '<div id="panel-details" class="panel" role="tabpanel" aria-labelledby="tab-details" hidden>' +
       '<form id="webinar-form" autocomplete="off">' +
@@ -524,7 +631,13 @@
       '<div class="field"><label for="event-date">Event date</label><input id="event-date" type="date"><p id="date-warning" class="field-hint" hidden></p></div>' +
       '<div class="field"><label for="time-et">Time (ET) <span class="optional">(optional)</span></label><input id="time-et" type="text" autocomplete="off"></div>' +
       '<div class="field"><label for="cvent-event">Cvent event/template</label><input id="cvent-event" type="text" autocomplete="off"></div>' +
-      '<div class="field"><label for="marketing-owner">Marketing owner</label><input id="marketing-owner" type="text" autocomplete="off"></div>' +
+      '<fieldset class="role-fields"><legend>Role names</legend>' +
+      '<div class="field"><label for="role-setup">Setup owner</label><input id="role-setup" data-role="setup" type="text" autocomplete="off"></div>' +
+      '<div class="field"><label for="role-producer">Live producer</label><input id="role-producer" data-role="producer" type="text" autocomplete="off"></div>' +
+      '<div class="field"><label for="role-qa">Technical QA reviewer</label><input id="role-qa" data-role="qa" type="text" autocomplete="off"></div>' +
+      '<div class="field"><label for="role-marketing">Marketing approver</label><input id="role-marketing" data-role="marketing" type="text" autocomplete="off"></div>' +
+      '<div class="field"><label for="role-campaign">Campaign/tracking owner</label><input id="role-campaign" data-role="campaign" type="text" autocomplete="off"></div>' +
+      "</fieldset>" +
       '<div class="field"><label for="event-code">Cvent code <span class="optional">(optional)</span></label><input id="event-code" type="text" autocomplete="off"></div>' +
       '<div class="field"><label for="event-category">HIS event category</label><select id="event-category">' +
       '<option value="">Not set</option><option>CDI Innovation</option><option>Quality</option><option>Spanish</option><option>Italian</option><option>Other</option>' +
@@ -560,9 +673,10 @@
       '<details id="schedule-help"><summary>How target dates are calculated</summary><ol id="schedule-list"></ol>' +
       '<p class="fine">A section is overdue when it still has open visible items after its target day. Items hidden because certificates or polls are set to No are not counted. Business-day targets skip weekends. Holidays are not skipped.</p></details>' +
       "</div>" +
+      '<div id="panel-approvals" class="panel" role="tabpanel" aria-labelledby="tab-approvals" hidden>' +
+      '<div id="approvals-root"></div></div>' +
       "</main>" +
-      '<footer class="site-footer"><p>Solventum HIS Marketing Ops. Checklist progress is saved in this browser only. Export a JSON file before switching computers or clearing site data.</p></footer>' +
-      '<input id="import-file" class="visually-hidden" type="file" accept="application/json,.json" tabindex="-1" aria-hidden="true">' +
+      '<footer class="site-footer"><p>Solventum HIS Marketing Ops. Checklist progress is saved in this browser only.</p></footer>' +
       '<input id="briefing-file" class="visually-hidden" type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" tabindex="-1" aria-hidden="true">' +
       '<dialog id="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-body">' +
       '<h2 id="confirm-title"></h2><p id="confirm-body"></p>' +
@@ -570,7 +684,7 @@
       '<button type="button" id="confirm-ok" class="btn solid-danger">Delete webinar</button></div></dialog>' +
       '<dialog id="presets-dialog" aria-labelledby="presets-title">' +
       '<h2 id="presets-title">Presets</h2>' +
-      '<p class="fine">Patterns and moderator lists stay in this browser. JSON export includes them. Share links do not.</p>' +
+      '<p class="fine">Patterns and moderator lists stay in this browser. Share links do not include them.</p>' +
       '<div id="presets-editor"></div>' +
       '<div class="dialog-actions"><button type="button" id="presets-close" class="btn">Close</button></div></dialog>';
 
@@ -581,8 +695,8 @@
       });
     });
     const rolesBody = document.getElementById("roles-body");
-    (checklist.roles || []).forEach(function (role) {
-      rolesBody.append(h("p", {}, h("strong", { text: role.title + ". " }), role.text));
+    (checklist.intros || []).forEach(function (text) {
+      rolesBody.append(h("p", { text: text }));
     });
 
     bind();
@@ -612,7 +726,6 @@
       ["event-date", "eventDate"],
       ["time-et", "timeEt"],
       ["cvent-event", "cventEvent"],
-      ["marketing-owner", "marketingOwner"],
       ["event-code", "eventCode"],
       ["landing-page", "landingPage"],
     ];
@@ -638,6 +751,18 @@
         }
         if (pair[1] === "landingPage") syncLanding();
         if (pair[1] === "name" || pair[1] === "eventDate" || pair[1] === "eventCode") renderCompact(current());
+      });
+    });
+    document.querySelectorAll("[data-role]").forEach(function (input) {
+      input.addEventListener("input", function (event) {
+        if (muteForm) return;
+        const webinar = current();
+        if (!webinar.roles) webinar.roles = emptyRoles();
+        webinar.roles[event.target.dataset.role] = event.target.value;
+        if (event.target.dataset.role === "marketing") webinar.fields.marketingOwner = event.target.value;
+        touch();
+        save();
+        renderChecklist();
       });
     });
     document.getElementById("event-category").addEventListener("change", function (event) {
@@ -680,8 +805,11 @@
     });
 
     document.getElementById("filter-all").addEventListener("click", function () { setOwner("all"); });
-    document.getElementById("filter-elina").addEventListener("click", function () { setOwner("elina"); });
-    document.getElementById("filter-lisa").addEventListener("click", function () { setOwner("lisa"); });
+    document.getElementById("filter-setup").addEventListener("click", function () { setOwner("setup"); });
+    document.getElementById("filter-producer").addEventListener("click", function () { setOwner("producer"); });
+    document.getElementById("filter-qa").addEventListener("click", function () { setOwner("qa"); });
+    document.getElementById("filter-marketing").addEventListener("click", function () { setOwner("marketing"); });
+    document.getElementById("filter-campaign").addEventListener("click", function () { setOwner("campaign"); });
     document.getElementById("hide-completed").addEventListener("change", function (event) {
       prefs.hideCompleted = event.target.checked;
       save();
@@ -691,15 +819,6 @@
     document.getElementById("duplicate-btn").addEventListener("click", duplicateCurrent);
     document.getElementById("archive-btn").addEventListener("click", archiveCurrent);
     document.getElementById("delete-btn").addEventListener("click", deleteCurrent);
-    document.getElementById("export-btn").addEventListener("click", exportJson);
-    document.getElementById("import-btn").addEventListener("click", function () {
-      document.getElementById("import-file").click();
-    });
-    document.getElementById("import-file").addEventListener("change", function (event) {
-      const file = event.target.files && event.target.files[0];
-      event.target.value = "";
-      if (file) importJson(file);
-    });
     function openBriefingPicker() {
       document.getElementById("briefing-file").click();
     }
@@ -724,16 +843,22 @@
     document.getElementById("briefing-body").addEventListener("input", onBriefingEdit);
     document.getElementById("tab-checklist").addEventListener("click", function () { setTab("checklist"); });
     document.getElementById("tab-details").addEventListener("click", function () { setTab("details"); });
+    document.getElementById("tab-approvals").addEventListener("click", function () { setTab("approvals"); });
     document.querySelector(".tablist").addEventListener("keydown", function (event) {
+      const tabs = ["checklist", "details", "approvals"];
+      const index = tabs.indexOf(currentTab);
       if (event.key !== "ArrowRight" && event.key !== "ArrowLeft" && event.key !== "Home" && event.key !== "End") return;
       event.preventDefault();
-      const next = event.key === "End" || event.key === "ArrowRight" ? "details" : "checklist";
-      if (event.key === "ArrowRight" && currentTab === "details") return;
-      if (event.key === "ArrowLeft" && currentTab === "checklist") return;
-      const target = event.key === "Home" || event.key === "ArrowLeft" ? "checklist" : "details";
-      setTab(target);
-      document.getElementById(target === "details" ? "tab-details" : "tab-checklist").focus();
+      let next = index;
+      if (event.key === "ArrowRight") next = Math.min(tabs.length - 1, index + 1);
+      if (event.key === "ArrowLeft") next = Math.max(0, index - 1);
+      if (event.key === "Home") next = 0;
+      if (event.key === "End") next = tabs.length - 1;
+      setTab(tabs[next]);
+      document.getElementById("tab-" + tabs[next]).focus();
     });
+    document.getElementById("approvals-root").addEventListener("input", onApprovalsInput);
+    document.getElementById("approvals-root").addEventListener("click", onApprovalsClick);
     document.getElementById("panel-details").addEventListener("change", function (event) {
       if (event.target.name !== "certificates" && event.target.name !== "polls") return;
       const webinar = current();
@@ -747,11 +872,6 @@
       const webinar = current();
       if (!webinar.settings) webinar.settings = { certificates: "", polls: "", pollQuestions: "" };
       webinar.settings.pollQuestions = event.target.value;
-      const existing = webinar.notes["s4-g2-i1"] || "";
-      if (!existing || existing.indexOf("Poll questions:") === 0) {
-        if (event.target.value) webinar.notes["s4-g2-i1"] = "Poll questions:\n" + event.target.value;
-        else delete webinar.notes["s4-g2-i1"];
-      }
       touch(webinar);
       save();
       renderChecklist();
@@ -775,8 +895,9 @@
     document.getElementById("copy-btn").addEventListener("click", copyChecklist);
 
     document.getElementById("sections").addEventListener("change", onCheck);
+    document.getElementById("sections").addEventListener("click", onNaClick);
+    document.getElementById("sections").addEventListener("input", onNaReason);
     document.getElementById("sections").addEventListener("input", onNote);
-    document.getElementById("decisions").addEventListener("input", onDecision);
 
     const dialog = document.getElementById("confirm-dialog");
     document.getElementById("confirm-cancel").addEventListener("click", function () { finishConfirm(false); });
@@ -1120,21 +1241,21 @@
   }
 
   function applyTabUi() {
-    const details = currentTab === "details";
-    document.body.dataset.tab = details ? "details" : "checklist";
-    const checklistTab = document.getElementById("tab-checklist");
-    const detailsTab = document.getElementById("tab-details");
-    checklistTab.setAttribute("aria-selected", details ? "false" : "true");
-    detailsTab.setAttribute("aria-selected", details ? "true" : "false");
-    checklistTab.tabIndex = details ? -1 : 0;
-    detailsTab.tabIndex = details ? 0 : -1;
-    document.getElementById("panel-checklist").hidden = details;
-    document.getElementById("panel-details").hidden = !details;
+    const tab = currentTab === "details" || currentTab === "approvals" ? currentTab : "checklist";
+    document.body.dataset.tab = tab;
+    ["checklist", "details", "approvals"].forEach(function (name) {
+      const button = document.getElementById("tab-" + name);
+      const selected = tab === name;
+      button.setAttribute("aria-selected", selected ? "true" : "false");
+      button.tabIndex = selected ? 0 : -1;
+      document.getElementById("panel-" + name).hidden = !selected;
+    });
   }
 
   function setTab(tab) {
-    currentTab = tab === "details" ? "details" : "checklist";
+    currentTab = tab === "details" || tab === "approvals" ? tab : "checklist";
     applyTabUi();
+    if (currentTab === "approvals") renderApprovals(current());
     syncRoute();
   }
 
@@ -1346,7 +1467,10 @@
     document.getElementById("event-date").value = webinar.fields.eventDate;
     document.getElementById("time-et").value = webinar.fields.timeEt || "";
     document.getElementById("cvent-event").value = webinar.fields.cventEvent;
-    document.getElementById("marketing-owner").value = webinar.fields.marketingOwner;
+    if (!webinar.roles) webinar.roles = emptyRoles();
+    ["setup", "producer", "qa", "marketing", "campaign"].forEach(function (key) {
+      setIfIdle("role-" + key, webinar.roles[key]);
+    });
     document.getElementById("event-code").value = webinar.fields.eventCode;
     const category = document.getElementById("event-category");
     if (category) category.value = (webinar.settings && webinar.settings.category) || "";
@@ -1404,12 +1528,12 @@
 
   function syncFilterUi() {
     document.getElementById("filter-all").setAttribute("aria-pressed", prefs.owner === "all" ? "true" : "false");
-    document.getElementById("filter-elina").setAttribute("aria-pressed", prefs.owner === "elina" ? "true" : "false");
-    document.getElementById("filter-lisa").setAttribute("aria-pressed", prefs.owner === "lisa" ? "true" : "false");
+    ["setup", "producer", "qa", "marketing", "campaign"].forEach(function (key) {
+      document.getElementById("filter-" + key).setAttribute("aria-pressed", prefs.owner === key ? "true" : "false");
+    });
     document.getElementById("hide-completed").checked = prefs.hideCompleted;
     const bits = [];
-    if (prefs.owner === "elina") bits.push("Showing Elina's items, including items shared with Lisa.");
-    else if (prefs.owner === "lisa") bits.push("Showing Lisa's items, including items shared with Elina.");
+    if (prefs.owner && prefs.owner !== "all") bits.push("Showing items for " + roleById(prefs.owner).label + ", including items shared with other roles.");
     else bits.push("Showing every item.");
     if (prefs.hideCompleted) bits.push("Completed items are hidden.");
     bits.push("The top progress bar counts the full checklist.");
@@ -1423,9 +1547,10 @@
     });
     if (item.subs && item.subs.length && !subs.length) return null;
     const leaves = subs.length ? subs : [item];
-    const doneCount = leaves.filter(function (leaf) { return webinar.checks[leaf.id] === true; }).length;
+    const doneCount = leaves.filter(function (leaf) { return leafDone(webinar, leaf.id); }).length;
     const allDone = doneCount === leaves.length;
     if (prefs.hideCompleted && allDone) return null;
+    const reason = naReason(webinar, item.id);
 
     const box = h("input", {
       type: "checkbox",
@@ -1436,9 +1561,10 @@
     if (subs.length) {
       box.checked = allDone;
       box.indeterminate = doneCount > 0 && !allDone;
-    } else if (webinar.checks[item.id]) {
+    } else if (leafDone(webinar, item.id)) {
       box.checked = true;
     }
+    if (reason) box.disabled = true;
 
     const line = h("div", { class: "item-line" },
       h("label", { class: "check" },
@@ -1452,6 +1578,10 @@
     );
     if (item.schedule && item.schedule.label) {
       line.append(h("span", { class: "due-chip", text: item.schedule.label }));
+    }
+    if (!subs.length) {
+      const naButton = h("button", { type: "button", class: "summary-edit", "data-na": item.id }, reason ? "Clear N/A" : "N/A");
+      line.append(naButton);
     }
 
     let subList = null;
@@ -1468,8 +1598,14 @@
     }
 
     const note = noteField(item.id, itemPlain(item), webinar);
+    let naField = null;
+    if (reason) {
+      const input = h("input", { type: "text", "data-na-reason": item.id, "aria-label": "N/A reason", autocomplete: "off" });
+      input.value = webinar.na[item.id] || "";
+      naField = h("p", { class: "na-row" }, h("span", { class: "na-tag", text: "N/A" }), input);
+    }
 
-    return h("li", { class: "item", "data-item": item.id }, line, subList, note);
+    return h("li", { class: "item" + (reason ? " is-na" : ""), "data-item": item.id }, line, naField, subList, note);
   }
 
   function renderCompact(webinar) {
@@ -1529,8 +1665,15 @@
     const sections = document.getElementById("sections");
     sections.replaceChildren();
 
+    let lastPhase = "";
+    if (webinar.legacyNotes) {
+      sections.append(h("section", { class: "callout", id: "legacy-notes" },
+        h("h2", { text: "Notes from the previous checklist" }),
+        h("p", { text: webinar.legacyNotes })
+      ));
+    }
     checklist.sections.forEach(function (section) {
-      const matching = section.groups.filter(function (group) { return ownerMatches(group.owner); });
+      const matching = section.groups.filter(function (group) { return ownerMatches(group); });
       if (!matching.length) return;
       const sectionCount = sectionStats(section, webinar, false);
       if (!sectionCount.total && !(section.notes && section.notes.length)) return;
@@ -1561,8 +1704,13 @@
       const fill = h("span", { class: "progress-fill" });
       bar.append(fill);
       setProgress(bar, fill, visibleCount.done, visibleCount.total, "Section " + section.number + " progress");
+      const ownerLine = (section.owners || []).map(function (id) { return roleLabel(webinar, id); }).join(" / ");
       article.append(h("header", { class: "section-head" },
-        h("div", {}, heading, targetLine),
+        h("div", {},
+          heading,
+          h("p", { class: "role-line", text: ownerLine + (section.timing ? " · " + section.timing : "") }),
+          targetLine
+        ),
         h("div", { class: "section-progress" },
           h("p", { class: "progress-count", text: visibleCount.done + " of " + visibleCount.total }),
           bar
@@ -1575,7 +1723,7 @@
         const items = group.items.map(function (item) { return renderItem(item, webinar); }).filter(Boolean);
         if (!items.length) return;
         visibleItems += items.length;
-        article.append(h("div", { class: "group" }, h("h3", { class: ownerClass(group.owner), text: group.owner }), h("ul", { class: "items" }, items)));
+        article.append(h("div", { class: "group" }, h("ul", { class: "items" }, items)));
       });
       if (!visibleItems) {
         article.append(h("p", { class: "empty-section", text: "All items in this view are complete." }));
@@ -1598,29 +1746,171 @@
           }))
         ));
       }
+      if (section.phase && section.phase !== lastPhase) {
+        lastPhase = section.phase;
+        sections.append(h("h2", { class: "phase-heading", text: section.phase }));
+      }
       sections.append(article);
     });
 
-    const decisionLink = h("a", { href: "#decisions" }, "Decisions");
-    jumpList.append(h("li", {}, decisionLink));
     jump.append(jumpList);
     syncHeaderOffset();
   }
 
-  function renderDecisions(webinar) {
-    const root = document.getElementById("decisions");
-    root.replaceChildren(
-      h("h2", { id: "decisions-heading", text: checklist.decisionsTitle }),
-      h("p", { class: "lede", text: checklist.decisionsHint })
-    );
-    const list = h("ol", { class: "decisions" });
-    checklist.decisions.forEach(function (decision) {
-      const id = "decision-" + decision.id;
-      const area = h("textarea", { id: id, rows: "3", "data-decision": decision.id, placeholder: "Write the answer", spellcheck: "true" });
-      area.value = webinar.decisions[decision.id] || "";
-      list.append(h("li", {}, h("label", { htmlFor: id, text: decision.text }), area));
+  function approvalInput(label, value, attrs) {
+    const input = h("input", Object.assign({ type: "text", autocomplete: "off" }, attrs));
+    input.value = value || "";
+    return h("label", { class: "approval-field", text: label }, input);
+  }
+
+  function renderApprovals(webinar) {
+    const root = document.getElementById("approvals-root");
+    if (!root) return;
+    if (!webinar.approvals) webinar.approvals = emptyApprovals();
+    const approvals = webinar.approvals;
+    const gen = webinar.generated || {};
+    const block = h("div", { class: "approvals" });
+    block.append(h("h2", { text: "Approvals, exceptions and follow-up" }));
+    block.append(h("p", { class: "lede", text: checklist.approvalsNote || "" }));
+    block.append(h("h3", { text: "Event details" }));
+    const details = h("div", { class: "approval-grid" });
+    [
+      ["Webinar title", webinar.fields.name, { "data-field": "name" }],
+      ["Series", approvals.series, { "data-approval": "series" }],
+      ["Date", webinar.fields.eventDate, { "data-field": "eventDate", type: "date" }],
+      ["Time", webinar.fields.timeEt, { "data-field": "timeEt" }],
+      ["Cvent code", webinar.fields.eventCode, { "data-field": "eventCode" }],
+      ["Cvent URL", webinar.fields.landingPage, { "data-field": "landingPage" }],
+      ["Jira", approvals.jira, { "data-approval": "jira" }],
+      ["Airtable", approvals.airtable, { "data-approval": "airtable" }],
+      ["Approved brief link", approvals.briefLink, { "data-approval": "briefLink" }],
+      ["SF L5 name", gen.sfdcName && gen.sfdcName.value, { "data-preset-field": "sfdcName" }],
+      ["SF L5 ID", gen.sfdcId && gen.sfdcId.value, { "data-preset-field": "sfdcId" }],
+      ["Eloqua name", gen.eloquaName && gen.eloquaName.value, { "data-preset-field": "eloquaName" }],
+      ["Eloqua link", approvals.eloquaLink, { "data-approval": "eloquaLink" }],
+      ["Next-day send", approvals.followupSend, { "data-approval": "followupSend" }],
+      ["Replay cutoff", approvals.replayCutoff, { "data-approval": "replayCutoff" }],
+      ["Survey close", approvals.surveyClose, { "data-approval": "surveyClose" }],
+    ].forEach(function (spec) {
+      details.append(approvalInput(spec[0], spec[1], spec[2]));
     });
-    root.append(list);
+    block.append(details);
+    block.append(h("h3", { text: "Invitation tracker" }));
+    const tracker = h("div", { class: "approval-grid" });
+    tracker.append(approvalInput("Campaign link", approvals.campaignLink, { "data-approval": "campaignLink" }));
+    tracker.append(approvalInput("Registered segment link", approvals.segmentLink, { "data-approval": "segmentLink" }));
+    block.append(tracker);
+
+    block.append(h("h3", { text: "Touches" }));
+    const touches = h("table", { class: "approval-table" });
+    touches.append(h("thead", {}, h("tr", {}, ["Touch", "Send date / time zone", "New asset ID / link", "QA / approval"].map(function (label) {
+      return h("th", { scope: "col", text: label });
+    }))));
+    const touchBody = h("tbody");
+    [["t1", "T1"], ["t2", "T2"], ["t3", "T3 (webinar day)"]].forEach(function (pair) {
+      const row = approvals.touches[pair[0]] || emptyTouch();
+      const send = h("input", { type: "text", "data-touch": pair[0], "data-part": "send", "aria-label": pair[1] + " send date", autocomplete: "off" });
+      const asset = h("input", { type: "text", "data-touch": pair[0], "data-part": "asset", "aria-label": pair[1] + " asset", autocomplete: "off" });
+      const qa = h("input", { type: "text", "data-touch": pair[0], "data-part": "qa", "aria-label": pair[1] + " QA", autocomplete: "off" });
+      send.value = row.send || "";
+      asset.value = row.asset || "";
+      qa.value = row.qa || "";
+      touchBody.append(h("tr", {}, h("th", { scope: "row", text: pair[1] }), h("td", {}, send), h("td", {}, asset), h("td", {}, qa)));
+    });
+    touches.append(touchBody);
+    block.append(touches);
+
+    block.append(h("h3", { text: "Decisions and milestones" }));
+    const milestones = h("table", { class: "approval-table" });
+    milestones.append(h("thead", {}, h("tr", {}, ["Decision / milestone", "Owner / target", "Approval date / evidence"].map(function (label) {
+      return h("th", { scope: "col", text: label });
+    }))));
+    const milestoneBody = h("tbody");
+    (checklist.milestones || []).forEach(function (milestone) {
+      const evidence = h("input", { type: "text", "data-milestone": milestone.id, "aria-label": milestone.label + " evidence", autocomplete: "off" });
+      evidence.value = approvals.milestones[milestone.id] || "";
+      milestoneBody.append(h("tr", {},
+        h("th", { scope: "row", text: milestone.label }),
+        h("td", { text: milestone.owner }),
+        h("td", {}, evidence)
+      ));
+    });
+    milestones.append(milestoneBody);
+    block.append(milestones);
+
+    block.append(h("h3", { text: "Open issues and template changes" }));
+    const issues = h("table", { class: "approval-table" });
+    issues.append(h("thead", {}, h("tr", {}, ["Issue / expected vs. observed", "Owner / due date", "Status / evidence"].map(function (label) {
+      return h("th", { scope: "col", text: label });
+    }))));
+    const issueBody = h("tbody");
+    (approvals.issues || []).forEach(function (issue) {
+      const issueInput = h("input", { type: "text", "data-issue": issue.id, "data-part": "issue", "aria-label": "Issue", autocomplete: "off" });
+      const ownerInput = h("input", { type: "text", "data-issue": issue.id, "data-part": "owner", "aria-label": "Owner and due date", autocomplete: "off" });
+      const statusInput = h("input", { type: "text", "data-issue": issue.id, "data-part": "status", "aria-label": "Status and evidence", autocomplete: "off" });
+      issueInput.value = issue.issue || "";
+      ownerInput.value = issue.owner || "";
+      statusInput.value = issue.status || "";
+      issueBody.append(h("tr", {},
+        h("td", {}, issueInput),
+        h("td", {}, ownerInput),
+        h("td", {}, statusInput, h("button", { type: "button", class: "summary-edit", "data-issue-remove": issue.id }, "Remove"))
+      ));
+    });
+    issues.append(issueBody);
+    block.append(issues);
+    block.append(h("button", { type: "button", class: "btn", id: "add-issue" }, "Add issue"));
+    root.replaceChildren(block);
+  }
+
+  function onApprovalsInput(event) {
+    const webinar = current();
+    if (!webinar.approvals) webinar.approvals = emptyApprovals();
+    const target = event.target;
+    if (target.dataset.field) {
+      webinar.fields[target.dataset.field] = target.value;
+      if (target.dataset.field === "name") document.title = displayName(webinar) + " · Cvent Webinar Checklist";
+      if (target.dataset.field === "eventDate") {
+        applyTypePresets(webinar, { refreshModerators: false });
+        renderChecklist();
+      }
+    }
+    if (target.dataset.approval) webinar.approvals[target.dataset.approval] = target.value;
+    if (target.dataset.presetField && webinar.generated && webinar.generated[target.dataset.presetField]) {
+      webinar.generated[target.dataset.presetField].value = target.value;
+      webinar.generated[target.dataset.presetField].origin = "edited";
+    }
+    if (target.dataset.touch && target.dataset.part) {
+      webinar.approvals.touches[target.dataset.touch][target.dataset.part] = target.value;
+    }
+    if (target.dataset.milestone) webinar.approvals.milestones[target.dataset.milestone] = target.value;
+    if (target.dataset.issue && target.dataset.part) {
+      const row = webinar.approvals.issues.filter(function (issue) { return issue.id === target.dataset.issue; })[0];
+      if (row) row[target.dataset.part] = target.value;
+    }
+    touch(webinar);
+    save();
+    if (target.dataset.field) fillForm(webinar);
+  }
+
+  function onApprovalsClick(event) {
+    const webinar = current();
+    if (!webinar.approvals) webinar.approvals = emptyApprovals();
+    if (event.target.id === "add-issue") {
+      webinar.approvals.issues.push({ id: "issue-" + Date.now().toString(36), issue: "", owner: "", status: "" });
+      touch(webinar);
+      save();
+      renderApprovals(webinar);
+      return;
+    }
+    if (event.target.dataset.issueRemove) {
+      webinar.approvals.issues = webinar.approvals.issues.filter(function (issue) {
+        return issue.id !== event.target.dataset.issueRemove;
+      });
+      touch(webinar);
+      save();
+      renderApprovals(webinar);
+    }
   }
 
   function onWebinarPresetInput(event) {
@@ -1882,7 +2172,7 @@
     renderBriefing(webinar);
     applyTabUi();
     renderChecklist();
-    renderDecisions(webinar);
+    renderApprovals(webinar);
     syncRoute();
   }
 
@@ -1912,6 +2202,7 @@
       });
     } else if (input.checked) {
       webinar.checks[id] = true;
+      if (webinar.na) delete webinar.na[id];
     } else {
       delete webinar.checks[id];
     }
@@ -2018,6 +2309,35 @@
     setStatus("Imported " + webinars.length + (webinars.length === 1 ? " webinar." : " webinars."));
   }
 
+  function onNaClick(event) {
+    const button = event.target.closest("[data-na]");
+    if (!button) return;
+    const webinar = current();
+    if (!webinar.na) webinar.na = {};
+    const id = button.getAttribute("data-na");
+    if (naReason(webinar, id)) delete webinar.na[id];
+    else {
+      webinar.na[id] = "N/A";
+      delete webinar.checks[id];
+    }
+    touch(webinar);
+    save();
+    renderChecklist();
+  }
+
+  function onNaReason(event) {
+    if (!event.target.dataset || !event.target.dataset.naReason) return;
+    const webinar = current();
+    if (!webinar.na) webinar.na = {};
+    const id = event.target.dataset.naReason;
+    if (event.target.value.trim()) {
+      webinar.na[id] = event.target.value;
+      delete webinar.checks[id];
+    } else delete webinar.na[id];
+    touch(webinar);
+    save();
+  }
+
   function sourceLines(sources, indent) {
     const lines = [];
     sources.forEach(function (source) {
@@ -2038,7 +2358,9 @@
       "Event date: " + fields.eventDate,
       "Time (ET): " + (fields.timeEt || ""),
       "Cvent event/template: " + fields.cventEvent,
-      "Marketing owner: " + fields.marketingOwner,
+      "Roles: " + (checklist.roles || []).map(function (role) {
+        return role.label + "=" + ((webinar.roles && webinar.roles[role.id]) || "");
+      }).join("; "),
       "Cvent event code: " + fields.eventCode,
       "Landing page link: " + fields.landingPage,
       "",
@@ -2050,7 +2372,10 @@
       const date = sectionTargetDate(section, webinar);
       lines.push("");
       lines.push(section.number + ". " + section.title);
-      if (date) {
+      lines.push((section.owners || []).map(function (id) { return roleLabel(webinar, id); }).join(" / ") + (section.timing ? " · " + section.timing : ""));
+      if (section.schedule && section.schedule.kind === "text" && !date) {
+        lines.push("Timing: " + section.schedule.label);
+      } else if (date) {
         let extra = sectionTargetLabel(section, webinar);
         if (sectionIsOverdue(section, webinar, complete)) extra += ", overdue";
         else if (complete) extra += ", complete";
@@ -2059,7 +2384,6 @@
         lines.push("Target: set an event date (" + section.schedule.label + ")");
       }
       section.groups.forEach(function (group) {
-        lines.push(group.owner);
         group.items.forEach(function (item) {
           if (!isShown(item.showWhen, webinar)) return;
           const subs = (item.subs || []).filter(function (sub) {
@@ -2073,7 +2397,9 @@
               lines.push("    " + (webinar.checks[sub.id] ? "[x] " : "[ ] ") + sub.text);
             });
           } else {
-            lines.push((webinar.checks[item.id] ? "[x] " : "[ ] ") + item.text);
+            const mark = naReason(webinar, item.id) ? "[N/A] " : (webinar.checks[item.id] ? "[x] " : "[ ] ");
+            lines.push(mark + item.text);
+            if (naReason(webinar, item.id)) lines.push("    N/A: " + naReason(webinar, item.id));
           }
           sourceLines(item.sources, "    ").forEach(function (line) { lines.push(line); });
           if (webinar.notes[item.id]) lines.push("    Note: " + webinar.notes[item.id].replace(/\s+/g, " ").trim());
@@ -2142,7 +2468,7 @@
       }
       area.remove();
     }
-    setStatus(copied ? "Copied the full checklist as text." : "Could not copy. Use Print or Export instead.");
+    setStatus(copied ? "Copied the full checklist as text." : "Could not copy. Use Print instead.");
   }
 
   function printChecklist() {

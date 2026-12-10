@@ -251,11 +251,103 @@
     "s9-g3-i3": null,
   };
 
-  function remapCarry(bag, map) {
+  /* Current checklist ids (after version 10) that are the same task in the
+     13-section master. Everything else starts unchecked. Notes that do not
+     map are kept on the webinar as legacyNotes. */
+  const ITEM_MAP_V11 = {
+    "s1-g1-i1": "s1-g1-i2",
+    "s1-g1-i2": "s1-g1-i3",
+    "s1-g1-i3": "s1-g1-i4",
+    "s1-g1-i4": "s1-g1-i5",
+    "s1-g1-i5": "s1-g1-i6",
+    "s2-g1-i1": "s2-g1-i1",
+    "s2-g1-i2": "s2-g1-i2",
+    "s2-g1-i3": "s2-g1-i2",
+    "s2-g1-i4": "s2-g1-i3",
+    "s2-g1-i5": "s2-g1-i4",
+    "s2-g1-i6": "s2-g1-i4",
+    "s3-g1-i1": "s3-g1-i1",
+    "s3-g1-i2": "s4-g1-i1",
+    "s3-g1-i3": "s4-g1-i2",
+    "s3-g1-i4": "s4-g1-i3",
+    "s3-g1-i5": "s4-g1-i5",
+    "s3-g1-i6": "s4-g1-i4",
+    "s4-g1-i1": "s3-g1-i2",
+    "s4-g1-i2": "s3-g1-i3",
+    "s4-g1-i3": "s3-g1-i4",
+    "s4-g1-i4": "s3-g1-i5",
+    "s4-g2-i1": "s5-g1-i3",
+    "s5-g1-i1": "s6-g1-i1",
+    "s5-g1-i2": "s6-g1-i1",
+    "s5-g1-i3": "s6-g1-i5",
+    "s5-g1-i4": "s6-g1-i6",
+    "s5-g1-i5": "s6-g1-i2",
+    "s6-g1-i1": "s8-g1-i7",
+    "s6-g1-i2": "s6-g1-i3",
+    "s7-g1-i1": "s7-g1-i1",
+    "s7-g1-i2": "s7-g1-i3",
+    "s7-g2-i1": "s7-g1-i3",
+    "s8-g1-i1": "s11-g1-i1",
+    "s8-g1-i2": "s11-g1-i2",
+    "s8-g2-i1": "s11-g1-i3",
+    "s9-g1-i1": "s12-g1-i2",
+    "s9-g2-i1": "s12-g1-i3",
+    "s9-g2-i2": "s13-g1-i4",
+    "s9-g3-i1": "s12-g1-i4",
+    "s9-g3-i2": "s13-g1-i1",
+    "s9-g3-i3": "s13-g1-i3",
+  };
+
+  function applyV11(next, earlierOrphans) {
+    const checks = {};
+    const notes = {};
+    const orphans = (earlierOrphans || []).slice();
+    function take(bag, destBag, isNote) {
+      Object.keys(bag || {}).forEach(function (key) {
+        const known = Object.prototype.hasOwnProperty.call(ITEM_MAP_V11, key);
+        if (known) {
+          const dest = ITEM_MAP_V11[key];
+          if (!dest) return;
+          const incoming = bag[key];
+          if (destBag[dest] == null || destBag[dest] === "" || destBag[dest] === false) destBag[dest] = incoming;
+          else if (incoming === true) destBag[dest] = true;
+          else if (typeof destBag[dest] === "string" && typeof incoming === "string" && incoming && destBag[dest] !== incoming) {
+            destBag[dest] = destBag[dest] + "\n" + incoming;
+          }
+          return;
+        }
+        if (/^s\d+-/.test(key) || /^d\d+$/.test(key)) {
+          if (isNote && bag[key]) orphans.push(String(bag[key]));
+          return;
+        }
+        destBag[key] = bag[key];
+      });
+    }
+    take(next.checks, checks, false);
+    take(next.notes, notes, true);
+    const decisions = next.decisions || {};
+    if (decisions.d1) orphans.push(String(decisions.d1));
+    if (decisions.d2) {
+      orphans.push(String(decisions.d2));
+      if (!next.carriedBroadcast) next.carriedBroadcast = String(decisions.d2);
+    }
+    next.checks = checks;
+    next.notes = notes;
+    next.decisions = {};
+    if (orphans.length) {
+      const block = orphans.filter(Boolean).join("\n\n");
+      next.legacyNotes = next.legacyNotes ? next.legacyNotes + "\n\n" + block : block;
+    }
+  }
+
+  function remapCarry(bag, map, orphans) {
     const out = {};
     Object.keys(bag || {}).forEach(function (key) {
       const dest = Object.prototype.hasOwnProperty.call(map, key) ? map[key] : key;
-      if (!dest) return;
+      if (!dest) {
+        if (orphans && typeof bag[key] === "string" && bag[key]) orphans.push(bag[key]);
+        return;
+      }
       const incoming = bag[key];
       if (out[dest] == null || out[dest] === "" || out[dest] === false) {
         out[dest] = incoming;
@@ -273,7 +365,7 @@
   }
 
   function migrate(raw) {
-    if (!raw || raw.checklistVersion >= 10) return raw;
+    if (!raw || raw.checklistVersion >= 11) return raw;
     const next = copy(raw);
     if (!(raw.checklistVersion >= 2)) {
       next.checks = remap(raw.checks, ITEM_MAP_V2, true);
@@ -311,21 +403,29 @@
         next.scheduleOverrides = overrides;
       }
     }
+    const keptNotes = [];
     if (!(raw.checklistVersion >= 7)) {
       next.checks = remapCarry(next.checks, ITEM_MAP_V7);
-      next.notes = remapCarry(next.notes, ITEM_MAP_V7);
+      next.notes = remapCarry(next.notes, ITEM_MAP_V7, keptNotes);
     }
     if (!(raw.checklistVersion >= 8)) {
       next.checks = remapCarry(next.checks, ITEM_MAP_V8);
-      next.notes = remapCarry(next.notes, ITEM_MAP_V8);
+      next.notes = remapCarry(next.notes, ITEM_MAP_V8, keptNotes);
     }
     if (!(raw.checklistVersion >= 9)) {
       next.checks = remapCarry(next.checks, ITEM_MAP_V9);
-      next.notes = remapCarry(next.notes, ITEM_MAP_V9);
+      next.notes = remapCarry(next.notes, ITEM_MAP_V9, keptNotes);
     }
-    next.checks = remapCarry(next.checks, ITEM_MAP_V10);
-    next.notes = remapCarry(next.notes, ITEM_MAP_V10);
-    next.checklistVersion = 10;
+    if (!(raw.checklistVersion >= 10)) {
+      const handoffCheck = next.checks && next.checks["s9-g3-i3"];
+      const handoffNote = next.notes && next.notes["s9-g3-i3"];
+      next.checks = remapCarry(next.checks, ITEM_MAP_V10);
+      next.notes = remapCarry(next.notes, ITEM_MAP_V10, keptNotes);
+      if (handoffCheck) next.checks["s9-g3-i3"] = handoffCheck;
+      if (handoffNote) next.notes["s9-g3-i3"] = handoffNote;
+    }
+    applyV11(next, keptNotes);
+    next.checklistVersion = 11;
     return next;
   }
 

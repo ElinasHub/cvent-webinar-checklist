@@ -1,6 +1,6 @@
 # Cvent Webinar Checklist
 
-Internal checklist for Solventum HIS Marketing Ops. Elina Glazer and Lisa Paulenich use it to run each Cvent webinar.
+Internal checklist for Solventum HIS Marketing Ops. The setup owner and live producer use it to run each Cvent webinar.
 
 Live site, after the one-time Pages setup below: [https://elinashub.github.io/cvent-webinar-checklist/](https://elinashub.github.io/cvent-webinar-checklist/)
 
@@ -18,18 +18,18 @@ The site is a static page. Paths are relative, so the same files work on your co
 
 ## Use the checklist
 
-There is no backend. Webinars, checks, notes, and decisions stay in this browser. Export a JSON file before you switch computers or clear site data.
+There is no backend. Webinars, checks, notes, and approvals stay in this browser.
 
 - Create a webinar and fill in Webinar, Event date, Cvent event/template, and Marketing owner. Cvent event code and landing page link are optional.
-- Work the 11 sections. Where an item lists parts separated by semicolons, those parts are sub-checkboxes. Teams references are **Source** links and open in a new tab.
+- Work the 13 sections. Each line is one checkbox. Mark an item N/A with a short reason when it does not apply; N/A counts as complete.
 - Notes and the troubleshooting block stay as reference text. Each checklist item also has its own note field.
-- **Decisions to finalize** are open questions with free-text answers, saved with that webinar.
-- Filter by All, Elina, or Lisa. Elina and Lisa both see the shared items. Hide completed items when you want a shorter list.
+- Record approvals, touch dates, and open issues on the Approvals tab.
+- Filter by role. Shared items stay visible to each role on them. Hide completed items when you want a shorter list.
 - Each section shows a target date counted back from the event date, and an Overdue flag when unfinished work is past that date. Open **How target dates are calculated** on the webinar for the exact rule.
 - Use **Upload briefing** to choose a Cvent / Quality Webinar Request `.docx`. That creates a new checklist and fills in the webinar details from the brief. It does not check any boxes. A `.docx` can contain names and emails; nothing from a briefing is stored in this repository.
-- Each checklist has its own address (`#/w/...`). **Copy link** opens it in this browser. **Copy share link** puts that webinar in the address so someone else, such as Lisa, can import it. The share link contains the webinar's details.
+- Each checklist has its own address (`#/w/...`). **Copy link** opens it in this browser. **Copy share link** puts that webinar in the address so someone else can import it. The share link contains the webinar's details.
 - Use the webinar switcher to create, switch, duplicate, archive, or delete. Deleting asks you to confirm.
-- Export JSON for a backup and import it in another browser. Print, or copy the checklist as text, when you need a copy outside the page.
+- Print, or copy the checklist as text, when you need a copy outside the page.
 
 ## Run it locally
 
