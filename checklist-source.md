@@ -29,17 +29,17 @@ Owners: setup
 - Overview → Set up event → Use template. Filter HIS Templates; leave Event Category blank. Select HIS Webinar Template USA Quality or HIS Webinar Template USA CDI; regional EMEA: HIS Webinar Template EMEA.
 - Confirm EVENT TEMPLATE, title, start/end and event time zone. Verify Meeting, Virtual, language, country, HIS, region, External and Cvent against the brief. Verify the planner name and approved webinar mailbox.
 - Review inherited Email and Attendee Hub Notifications settings. Create event; reopen Overview and verify event code and request link.
-- Details → Event Features: Registration, Website, Speakers, Agenda, Attendee Hub, Surveys and Assessments. Details → Event Information: description, event data, Salesforce/Eloqua/Airtable/category; check integrations if required.
-- Event Settings → Users. Add any approved reporting users who are missing and verify their reporting access.
+- Overview → Feature Status: leave Website Not live (close it if it shows Live). Only Registration and the Attendee Hub Website go live. Do not make Event App live.
 
 3. Website, Speakers and Agenda
 
 Timing: Continue in the same setup pass
 Owners: setup
-- Website → Site Designer → Summary: update approved public title, date/time, long description, month headline, branding, presenter content and Register now CTA. Preview desktop/narrow layouts.
-- Speakers → Speaker List: add approved names, emails, titles, companies, bios, headshots; Speakers category and Display to Attendees. Preview speaker cards; flag missing assets.
+- Speakers → Speaker List: add approved names, emails, titles, companies, bios, headshots; Speakers category and Display to Attendees. Flag missing assets. To reorder (for example a customer first): Actions → Set order, drag and drop.
 - Agenda → Session List: create or reuse the Included Virtual live session. Enter the title, approved description, date/time and How to Join instructions. Assign speakers and set Display on agenda to Yes. Reopen the session and verify its schedule against the event.
-- Live session → Video Settings → Edit → Session Setup: Live → Live stream → Studio → Cvent Video Player; record Yes; Available as an on-demand video. Save and reopen.
+- Agenda → Session List → live session → Video Settings → Session Setup: Live; Session Type Live stream; Video Streaming Tool Studio; Video Player Cvent Video Player; Record Yes; Recording availability: Available as an on-demand video; Include recording in library: Don't include in the library, only in the session details; Stream to additional platforms: No.
+- Live producer, only if there is a dry run: Agenda → Session List → add the dry run session (put "Dry run" at the start of the title). Use the same Video Settings as the live session.
+- Live producer: Agenda → Session List → live session → Resources: add the slide PDF and any resource links.
 - Set 30-day replay plan with the live producer. Use Archive Date only if Hub can close then; otherwise schedule manual replay disable. Keep survey access until approved survey close date.
 
 Phase: Cvent registration and Attendee Hub
@@ -60,7 +60,7 @@ Timing: Complete in the same setup pass
 Owners: setup, producer
 - Live session → Attendee Hub → Approved Moderators. Assign the approved host, presenter and moderator roles. Grant Video host access to the designated live producer and anyone approved to run the broadcast. Grant Audience engagement access to the people assigned to manage Q&A or polls. Save and verify each person's permissions.
 - Send approved presenter instructions and the correct Hub access link when available.
-- Attendee Hub → Website and App: preview the live session, access, visibility, links and resources. Add approved PDFs and resource links, check the attendance certificate PDF from the live producer and configure approved polls and Q&A.
+- Attendee Hub → Website and App → live session: add the slide PDF and resource links again here, and set up polls if there are any.
 - Attendee Hub → Website and App → Activate the Attendee Website. Confirm the website shows as active and verify the attendee link through the approved test route. Open public registration separately after launch QA.
 - Log any missing speaker assets, approved copy, links or resources and continue with the available setup. Recheck affected pages and access when the missing items arrive.
 
@@ -81,7 +81,8 @@ Owners: setup, producer
 
 Timing: Configure during setup when approved questions are available. Complete survey QA before launch if required, otherwise 10 days before the webinar.
 Owners: setup
-- Surveys → Feedback Surveys → Open Survey Designer: select intended chapter; check questions/title/instructions, all registrants including no-shows; availability Always where supported, close one calendar month after event.
+- Surveys → Feedback Surveys → Open Survey Designer: select the intended chapter; check questions, title and instructions.
+- Cvent Home → hover Session Feedback → gear: Survey is always available, Automatically closes one month after the webinar date. Update selection: select the live session.
 - Session Feedback: associate actual live session and verify Session Registrants are eligible. General Event Feedback: verify Event Registrants and opening/closing rules. Never assign to every session as a fallback; flag unsupported requirements.
 - Activate/publish approved chapter and verify correct follow-up evaluation link. Test attendee/no-show paths and saved test response; agree with moderator when survey is prompted live.
 
@@ -127,7 +128,7 @@ Phase: Rehearsal, live event and closeout
 
 Timing: 3 business days and 1–2 business days before
 Owners: producer, setup, qa
-- Create/reuse private Optional dry-run session, hidden from agenda; add speakers/testers and approved permissions. Mirror live production settings, Q&A; resources not required in dry run. {target:rehearsal}
+- Dry run, if there is one: register the speakers and moderators first, then Attendees → select them → Bulk action → Update session registration → add them to the dry run session. Add them as moderators on both sessions. Resources not required in dry run. {target:rehearsal}
 - Load PDF slides, background and stock content; test AV, slide control, recording, backup, join, Q&A, polls and evaluation. Try alternate browser/private window and check VPN if access fails. {target:rehearsal}
 - Setup owner and live producer complete final end-to-end QA: registration/confirmation/calendar, reminders, join, survey, follow-up preview/replay destination; verify links, dates, audience, support/run of show. Retest changes; obtain final broadcast go/no-go from the technical QA reviewer or designated approver. {target:qa}
 

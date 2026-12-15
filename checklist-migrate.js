@@ -340,6 +340,30 @@
     }
   }
 
+  /* Version 12 ids. Removed rows are null so their notes are kept.
+     New rows (Feature Status, dry run, resources, survey close) have no old id. */
+  const ITEM_MAP_V12 = {
+    "s2-g1-i4": null,
+    "s2-g1-i5": null,
+    "s3-g1-i1": null,
+    "s3-g1-i2": "s3-g1-i1",
+    "s3-g1-i3": "s3-g1-i2",
+    "s3-g1-i4": "s3-g1-i3",
+    "s3-g1-i5": "s3-g1-i6",
+    "s7-g1-i2": "s7-g1-i3",
+    "s7-g1-i3": "s7-g1-i4",
+  };
+
+  function applyV12(next) {
+    const kept = [];
+    next.checks = remapCarry(next.checks, ITEM_MAP_V12);
+    next.notes = remapCarry(next.notes, ITEM_MAP_V12, kept);
+    next.na = remapCarry(next.na, ITEM_MAP_V12, kept);
+    if (!kept.length) return;
+    const block = kept.filter(Boolean).join("\n\n");
+    next.legacyNotes = next.legacyNotes ? next.legacyNotes + "\n\n" + block : block;
+  }
+
   function remapCarry(bag, map, orphans) {
     const out = {};
     Object.keys(bag || {}).forEach(function (key) {
@@ -365,8 +389,13 @@
   }
 
   function migrate(raw) {
-    if (!raw || raw.checklistVersion >= 11) return raw;
+    if (!raw || raw.checklistVersion >= 12) return raw;
     const next = copy(raw);
+    if (raw.checklistVersion >= 11) {
+      applyV12(next);
+      next.checklistVersion = 12;
+      return next;
+    }
     if (!(raw.checklistVersion >= 2)) {
       next.checks = remap(raw.checks, ITEM_MAP_V2, true);
       next.notes = remap(raw.notes, ITEM_MAP_V2, true);
@@ -425,7 +454,8 @@
       if (handoffNote) next.notes["s9-g3-i3"] = handoffNote;
     }
     applyV11(next, keptNotes);
-    next.checklistVersion = 11;
+    applyV12(next);
+    next.checklistVersion = 12;
     return next;
   }
 
