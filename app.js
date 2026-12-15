@@ -63,7 +63,7 @@
       briefing: null,
       importSummary: null,
       settings: { certificates: "", polls: "", pollQuestions: "", category: "" },
-      checklistVersion: 11,
+      checklistVersion: 12,
       generated: null,
     };
     if (window.WebinarPresets && presetLibrary) {
@@ -199,7 +199,7 @@
         pollQuestions: stringField(settings.pollQuestions),
         category: ["CDI Innovation", "Quality", "Spanish", "Italian", "Other"].indexOf(settings.category) === -1 ? "" : settings.category,
       },
-      checklistVersion: 11,
+      checklistVersion: 12,
       generated: source.generated && typeof source.generated === "object" ? source.generated : null,
     };
     if (window.WebinarPresets && presetLibrary) {

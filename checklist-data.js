@@ -210,7 +210,7 @@
               "id": "s2-g1-i3"
             },
             {
-              "text": "Details → Event Features: Registration, Website, Speakers, Agenda, Attendee Hub, Surveys and Assessments. Details → Event Information: description, event data, Salesforce/Eloqua/Airtable/category; check integrations if required.",
+              "text": "Overview → Feature Status: leave Website Not live (close it if it shows Live). Only Registration and the Attendee Hub Website go live. Do not make Event App live.",
               "showWhen": null,
               "schedule": null,
               "scheduleId": null,
@@ -218,16 +218,6 @@
               "sources": [],
               "actions": [],
               "id": "s2-g1-i4"
-            },
-            {
-              "text": "Event Settings → Users. Add any approved reporting users who are missing and verify their reporting access.",
-              "showWhen": null,
-              "schedule": null,
-              "scheduleId": null,
-              "subs": null,
-              "sources": [],
-              "actions": [],
-              "id": "s2-g1-i5"
             }
           ]
         }
@@ -265,7 +255,7 @@
           ],
           "items": [
             {
-              "text": "Website → Site Designer → Summary: update approved public title, date/time, long description, month headline, branding, presenter content and Register now CTA. Preview desktop/narrow layouts.",
+              "text": "Speakers → Speaker List: add approved names, emails, titles, companies, bios, headshots; Speakers category and Display to Attendees. Flag missing assets. To reorder (for example a customer first): Actions → Set order, drag and drop.",
               "showWhen": null,
               "schedule": null,
               "scheduleId": null,
@@ -275,7 +265,7 @@
               "id": "s3-g1-i1"
             },
             {
-              "text": "Speakers → Speaker List: add approved names, emails, titles, companies, bios, headshots; Speakers category and Display to Attendees. Preview speaker cards; flag missing assets.",
+              "text": "Agenda → Session List: create or reuse the Included Virtual live session. Enter the title, approved description, date/time and How to Join instructions. Assign speakers and set Display on agenda to Yes. Reopen the session and verify its schedule against the event.",
               "showWhen": null,
               "schedule": null,
               "scheduleId": null,
@@ -285,7 +275,7 @@
               "id": "s3-g1-i2"
             },
             {
-              "text": "Agenda → Session List: create or reuse the Included Virtual live session. Enter the title, approved description, date/time and How to Join instructions. Assign speakers and set Display on agenda to Yes. Reopen the session and verify its schedule against the event.",
+              "text": "Agenda → Session List → live session → Video Settings → Session Setup: Live; Session Type Live stream; Video Streaming Tool Studio; Video Player Cvent Video Player; Record Yes; Recording availability: Available as an on-demand video; Include recording in library: Don't include in the library, only in the session details; Stream to additional platforms: No.",
               "showWhen": null,
               "schedule": null,
               "scheduleId": null,
@@ -295,7 +285,7 @@
               "id": "s3-g1-i3"
             },
             {
-              "text": "Live session → Video Settings → Edit → Session Setup: Live → Live stream → Studio → Cvent Video Player; record Yes; Available as an on-demand video. Save and reopen.",
+              "text": "Live producer, only if there is a dry run: Agenda → Session List → add the dry run session (put \"Dry run\" at the start of the title). Use the same Video Settings as the live session.",
               "showWhen": null,
               "schedule": null,
               "scheduleId": null,
@@ -305,7 +295,7 @@
               "id": "s3-g1-i4"
             },
             {
-              "text": "Set 30-day replay plan with the live producer. Use Archive Date only if Hub can close then; otherwise schedule manual replay disable. Keep survey access until approved survey close date.",
+              "text": "Live producer: Agenda → Session List → live session → Resources: add the slide PDF and any resource links.",
               "showWhen": null,
               "schedule": null,
               "scheduleId": null,
@@ -313,6 +303,16 @@
               "sources": [],
               "actions": [],
               "id": "s3-g1-i5"
+            },
+            {
+              "text": "Set 30-day replay plan with the live producer. Use Archive Date only if Hub can close then; otherwise schedule manual replay disable. Keep survey access until approved survey close date.",
+              "showWhen": null,
+              "schedule": null,
+              "scheduleId": null,
+              "subs": null,
+              "sources": [],
+              "actions": [],
+              "id": "s3-g1-i6"
             }
           ]
         }
@@ -457,7 +457,7 @@
               "id": "s5-g1-i2"
             },
             {
-              "text": "Attendee Hub → Website and App: preview the live session, access, visibility, links and resources. Add approved PDFs and resource links, check the attendance certificate PDF from the live producer and configure approved polls and Q&A.",
+              "text": "Attendee Hub → Website and App → live session: add the slide PDF and resource links again here, and set up polls if there are any.",
               "showWhen": null,
               "schedule": null,
               "scheduleId": null,
@@ -634,7 +634,7 @@
           ],
           "items": [
             {
-              "text": "Surveys → Feedback Surveys → Open Survey Designer: select intended chapter; check questions/title/instructions, all registrants including no-shows; availability Always where supported, close one calendar month after event.",
+              "text": "Surveys → Feedback Surveys → Open Survey Designer: select the intended chapter; check questions, title and instructions.",
               "showWhen": null,
               "schedule": null,
               "scheduleId": null,
@@ -644,7 +644,7 @@
               "id": "s7-g1-i1"
             },
             {
-              "text": "Session Feedback: associate actual live session and verify Session Registrants are eligible. General Event Feedback: verify Event Registrants and opening/closing rules. Never assign to every session as a fallback; flag unsupported requirements.",
+              "text": "Cvent Home → hover Session Feedback → gear: Survey is always available, Automatically closes one month after the webinar date. Update selection: select the live session.",
               "showWhen": null,
               "schedule": null,
               "scheduleId": null,
@@ -654,7 +654,7 @@
               "id": "s7-g1-i2"
             },
             {
-              "text": "Activate/publish approved chapter and verify correct follow-up evaluation link. Test attendee/no-show paths and saved test response; agree with moderator when survey is prompted live.",
+              "text": "Session Feedback: associate actual live session and verify Session Registrants are eligible. General Event Feedback: verify Event Registrants and opening/closing rules. Never assign to every session as a fallback; flag unsupported requirements.",
               "showWhen": null,
               "schedule": null,
               "scheduleId": null,
@@ -662,6 +662,16 @@
               "sources": [],
               "actions": [],
               "id": "s7-g1-i3"
+            },
+            {
+              "text": "Activate/publish approved chapter and verify correct follow-up evaluation link. Test attendee/no-show paths and saved test response; agree with moderator when survey is prompted live.",
+              "showWhen": null,
+              "schedule": null,
+              "scheduleId": null,
+              "subs": null,
+              "sources": [],
+              "actions": [],
+              "id": "s7-g1-i4"
             }
           ]
         }
@@ -991,7 +1001,7 @@
           ],
           "items": [
             {
-              "text": "Create/reuse private Optional dry-run session, hidden from agenda; add speakers/testers and approved permissions. Mirror live production settings, Q&A; resources not required in dry run.",
+              "text": "Dry run, if there is one: register the speakers and moderators first, then Attendees → select them → Bulk action → Update session registration → add them to the dry run session. Add them as moderators on both sessions. Resources not required in dry run.",
               "showWhen": null,
               "schedule": {
                 "kind": "business",
